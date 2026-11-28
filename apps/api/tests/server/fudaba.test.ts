@@ -8943,6 +8943,40 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                     exempt.card.credits.map((credit) => credit.displayName),
                     ['Illustrator']
                 );
+                // Case-only content edits publish without review and keep the
+                // owner's new casing on the live row.
+                const restyled = await fixture.fudaba.updateCardMetadataForOwner({
+                    ...draft,
+                    cardId,
+                    ownerAccountId: ownerId,
+                    producerName: draft.producerName.toUpperCase(),
+                    seriesCodes: ['765', 'cg'],
+                    favoriteCharacterIds: [900_001, 900_002],
+                    exchangeMode: 'auto',
+                    madeOn: '2024-05',
+                    groupName: 'Group',
+                    producerReading: 'ぷろでゅーさー',
+                    madeWithAi: true,
+                    credits: [
+                        {
+                            accountId: null,
+                            displayName: 'Illustrator',
+                            url: null,
+                            roles: ['illustration']
+                        }
+                    ],
+                    expectedRevision: exempt.card.revision,
+                    updatedAt: MEDIA_UPDATED_AT
+                });
+                assert.equal(restyled.status, 'saved');
+                if (restyled.status !== 'saved') return;
+                assert.equal(restyled.card.publication_status, 'published');
+                assert.equal(restyled.card.review_status ?? null, null);
+                assert.equal(
+                    restyled.card.producer_name,
+                    draft.producerName.toUpperCase()
+                );
+
                 // A bio edit is content, so it parks in the review queue instead.
                 const staged = await fixture.fudaba.updateCardMetadataForOwner({
                     ...draft,
@@ -8956,7 +8990,7 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                     producerReading: 'ぷろでゅーさー',
                     madeWithAi: true,
                     bio: 'Rewritten profile',
-                    expectedRevision: exempt.card.revision,
+                    expectedRevision: restyled.card.revision,
                     updatedAt: MEDIA_UPDATED_AT
                 });
                 assert.equal(staged.status, 'saved');
@@ -8971,6 +9005,7 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                         ...draft,
                         cardId,
                         ownerAccountId: ownerId,
+                        producerName: restyled.card.producer_name,
                         seriesCodes: ['765', 'cg'],
                         favoriteCharacterIds: [900_001, 900_002],
                         exchangeMode: 'auto',

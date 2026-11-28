@@ -3859,18 +3859,24 @@ export class SqlFudabaRepository implements FudabaRepository {
                 // written to the live row right away, and a staged payload (if one
                 // exists) carries the same values so publishing cannot revert them.
                 if (current?.publication_status === "published" && !needsReview) {
+                    // Case and whitespace-only upgrades still land on the live
+                    // row; the reviewer never saw a content change.
                     const sort = namecardSortKey(
-                        current.producer_name ?? null,
+                        payload.producer_name,
                         payload.producer_reading,
                     );
                     const exempt = await database
                         .prepare(
                             `UPDATE fudaba_cards
-                 SET producer_reading=?, sort_name_key=?, sort_name_bucket=?,
+                 SET producer_name=?, bio=?, trade_note=?,
+                     producer_reading=?, sort_name_key=?, sort_name_bucket=?,
                      made_on=?, group_name=?, is_original=?, made_with_ai=?,
                      visible=?, exchange_mode=?,
                      pending_payload=CASE WHEN pending_payload IS NULL THEN NULL
                          ELSE pending_payload || jsonb_build_object(
+                             'producer_name', CAST(? AS text),
+                             'bio', CAST(? AS text),
+                             'trade_note', CAST(? AS text),
                              'producer_reading', CAST(? AS text),
                              'made_on', CAST(? AS text),
                              'group_name', CAST(? AS text),
@@ -3893,6 +3899,9 @@ export class SqlFudabaRepository implements FudabaRepository {
                  RETURNING ${CARD_COLUMNS}`,
                         )
                         .bind(
+                            payload.producer_name,
+                            payload.bio,
+                            payload.trade_note,
                             payload.producer_reading,
                             sort.key,
                             sort.bucket,
@@ -3902,6 +3911,9 @@ export class SqlFudabaRepository implements FudabaRepository {
                             this.bindBoolean(payload.made_with_ai),
                             this.bindBoolean(payload.visible),
                             payload.exchange_mode,
+                            payload.producer_name,
+                            payload.bio,
+                            payload.trade_note,
                             payload.producer_reading,
                             payload.made_on,
                             payload.group_name,

@@ -57,6 +57,18 @@ function text(value: string | null | undefined): string {
 }
 
 /**
+ * Comparison used only to decide whether a reviewed field changed. Case,
+ * full-width forms, spacing and line-break layout are not content: `A  B\nC`
+ * and `a b c` compare equal. The stored text still keeps the owner's casing.
+ */
+function contentSignature(value: string | null | undefined): string {
+    return text(value)
+        .normalize('NFKC')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+}
+
+/**
  * `true` when the submitted fields contain a content change, i.e. the card has to
  * go through review. Changes limited to `CARD_REVIEW_EXEMPT_FIELDS` return
  * `false` and are applied to the live row right away.
@@ -163,13 +175,20 @@ function requiresCardReview(
     // an accessory detail and publishes at once.
     if (
         (current.isGroupCard || next.is_group_card) &&
-        text(current.groupName) !== text(next.group_name)
+        contentSignature(current.groupName) !== contentSignature(next.group_name)
     ) {
         return true;
     }
-    if (text(current.producerName) !== text(next.producer_name)) return true;
-    if (text(current.bio) !== text(next.bio)) return true;
-    if (text(current.tradeNote) !== text(next.trade_note)) return true;
+    if (
+        contentSignature(current.producerName) !==
+        contentSignature(next.producer_name)
+    ) {
+        return true;
+    }
+    if (contentSignature(current.bio) !== contentSignature(next.bio)) return true;
+    if (contentSignature(current.tradeNote) !== contentSignature(next.trade_note)) {
+        return true;
+    }
     return current.isOriginal !== next.is_original;
 }
 

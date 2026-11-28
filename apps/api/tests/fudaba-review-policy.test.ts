@@ -155,6 +155,41 @@ test('trailing whitespace is not a content change', () => {
     assert.equal(requiresCardReview(live, submission({ bio: '   ' })), true);
 });
 
+test('case and layout changes are not content changes', () => {
+    assert.equal(
+        requiresCardReview(live, submission({ producer_name: 'p' })),
+        false
+    );
+    assert.equal(
+        requiresCardReview(live, submission({ bio: 'BIO' })),
+        false
+    );
+    assert.equal(
+        requiresCardReview(live, submission({ trade_note: 'note\n' })),
+        false
+    );
+    assert.equal(
+        requiresCardReview(
+            { ...live, bio: 'first\nsecond' },
+            submission({ bio: 'first  second' })
+        ),
+        false
+    );
+    // A group card rename only needs a reviewer when the text itself changes.
+    assert.equal(
+        requiresCardReview(
+            { ...live, isGroupCard: true, groupName: 'Group' },
+            submission({ is_group_card: true, group_name: 'group' })
+        ),
+        false
+    );
+    assert.equal(
+        requiresCardReview(live, submission({ producer_name: 'P2' })),
+        true
+    );
+    assert.equal(requiresCardReview(live, submission({ bio: 'Bio 2' })), true);
+});
+
 const artwork: CardSubmissionSnapshot = {
     producerName: 'P',
     producerReading: 'ぴー',
