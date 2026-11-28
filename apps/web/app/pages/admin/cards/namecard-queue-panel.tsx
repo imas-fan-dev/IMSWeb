@@ -35,7 +35,7 @@ export function NamecardQueuePanel({
     <>
       <AdminPanel
         title="名片队列"
-        description={`每条投稿包含正面和背面两张图片 · 共 ${pageInfo.total} 条记录`}
+        description={`每条投稿可包含单页或多页名片图片 · 共 ${pageInfo.total} 条记录`}
         icon={ContactRoundIcon}
       >
         <div ref={listFocusRef} tabIndex={-1} aria-label="名片队列内容">

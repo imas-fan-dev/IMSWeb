@@ -118,7 +118,7 @@ describe("AdminNamecardManagePage", () => {
 
     expect(await screen.findByText("名片队列")).toBeInTheDocument()
     expect(
-      screen.getByText("每条投稿包含正面和背面两张图片 · 共 2 条记录")
+      screen.getByText("每条投稿可包含单页或多页名片图片 · 共 2 条记录")
     ).toBeInTheDocument()
     expect(screen.getByText("新版本")).toBeInTheDocument()
     expect(screen.getByText("名片 #794")).toBeInTheDocument()
@@ -217,7 +217,9 @@ describe("AdminNamecardManagePage", () => {
     )
 
     await user.type(screen.getByPlaceholderText("按昵称检索用户"), "Producer")
-    await user.click(await screen.findByRole("button", { name: /Producer One/ }))
+    await user.click(
+      await screen.findByRole("button", { name: /Producer One/ })
+    )
 
     await waitFor(() => {
       expect(listCalls().at(-1)!.searchParams.get("owner")).toBe("account-1")

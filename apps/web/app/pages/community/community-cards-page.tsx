@@ -1009,7 +1009,7 @@ export default function CommunityCardsPage() {
               <EmptyDescription>
                 {filtered
                   ? "换个筛选条件试试。"
-                  : "你可以提交第一张双面制作人名片。"}
+                  : "你可以提交第一张制作人名片。"}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

@@ -120,7 +120,7 @@ export function CardWorkspace({
             </EmptyMedia>
             <EmptyTitle>选择一张名片</EmptyTitle>
             <EmptyDescription>
-              从清单选择名片以查看正反面和编辑资料。
+              从清单选择名片以查看页面素材和编辑资料。
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -165,7 +165,7 @@ export function CardWorkspace({
                 {creating ? "新建名片" : "名片详情与编辑"}
               </DialogTitle>
               <DialogDescription className="sr-only">
-                查看双面素材与名片资料。
+                查看页面素材与名片资料。
               </DialogDescription>
               {selectedCard || creating ? (
                 <CardEditorHeading card={selectedCard} creating={creating} />

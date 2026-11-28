@@ -1164,7 +1164,7 @@ describe("AccountMeWorkspace", () => {
     await waitFor(() => {
       expect(apiMocks.deleteFudabaCard).toHaveBeenCalledWith("card-new", 0)
     })
-    expect(await screen.findByText("还没有交换名片")).toBeVisible()
+    expect(await screen.findByText("还没有名片")).toBeVisible()
   })
 
   it("does not let a late creation hijack a later existing-card selection", async () => {

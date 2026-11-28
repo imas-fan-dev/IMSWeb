@@ -903,11 +903,11 @@ export function CardManager({
             <EmptyMedia variant="icon">
               <FileImageIcon aria-hidden="true" />
             </EmptyMedia>
-            <EmptyTitle>还没有交换名片</EmptyTitle>
+            <EmptyTitle>还没有名片</EmptyTitle>
             <EmptyDescription>
               {readOnly
-                ? "名片创建开放后，可以在这里建立双面名片。"
-                : "建立第一张双面名片，保存后会先进入草稿状态。"}
+                ? "名片创建开放后，可以在这里建立名片。"
+                : "建立第一张名片，保存后会先进入草稿状态。"}
             </EmptyDescription>
           </EmptyHeader>
           {!readOnly ? (

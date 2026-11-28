@@ -449,7 +449,7 @@ function ProfileWorkspace({
             </EmptyMedia>
             <EmptyTitle>请先登录平台帐号</EmptyTitle>
             <EmptyDescription>
-              登录后可以维护制作人资料、双面名片与交换状态。
+              登录后可以维护制作人资料、名片与交换状态。
             </EmptyDescription>
           </EmptyHeader>
           <NavigationLink to="/account/login" className={buttonVariants()}>
@@ -514,7 +514,7 @@ function ProfileWorkspace({
             </EmptyTitle>
             <EmptyDescription>
               {closed
-                ? "功能开放后，可以在这里维护制作人资料和双面名片。"
+                ? "功能开放后，可以在这里维护制作人资料和名片。"
                 : state.error || "请稍后重新载入。"}
             </EmptyDescription>
           </EmptyHeader>

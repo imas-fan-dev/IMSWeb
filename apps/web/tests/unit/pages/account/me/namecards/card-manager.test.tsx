@@ -206,9 +206,12 @@ describe("CardManager view modes", () => {
       within(mobileTitleRow).getByRole("button", { name: "经典" })
     ).toBeVisible()
     expect(
-      within(screen.getByTestId("card-manager-controls")).queryByRole("button", {
-        name: "经典",
-      })
+      within(screen.getByTestId("card-manager-controls")).queryByRole(
+        "button",
+        {
+          name: "经典",
+        }
+      )
     ).toBeNull()
     unmount()
 
@@ -231,9 +234,9 @@ describe("CardManager view modes", () => {
     const { unmount } = render(<CardManager {...managerProps()} />)
 
     // 标题行照常滚走；工具栏 + 批量区自己吸顶（网页端偏移是站点页头的高度）。
-    expect(screen.getByTestId("card-manager-title-row").className).not.toContain(
-      "sticky"
-    )
+    expect(
+      screen.getByTestId("card-manager-title-row").className
+    ).not.toContain("sticky")
     const controls = screen.getByTestId("card-manager-controls")
     expect(controls.className).toContain("sticky")
     expect(controls.className).toContain("top-16")
@@ -294,7 +297,7 @@ describe("CardManager empty state", () => {
     const user = userEvent.setup()
     const { onCreate } = renderManager({ cards: [], layout: null })
 
-    expect(screen.getByText("还没有交换名片")).toBeVisible()
+    expect(screen.getByText("还没有名片")).toBeVisible()
     await user.click(screen.getAllByRole("button", { name: "新建名片" })[0]!)
 
     expect(onCreate).toHaveBeenCalledOnce()
