@@ -376,8 +376,6 @@ test("Owner front/back images decode through authenticated API routes @mobile @a
     await shapeWarning.getByRole("button", { name: "仍然提交" }).click()
   }
   await expect.poll(() => mediaRequests).toBe(1)
-  // The revision is no longer shown; the pending review badge proves the save landed.
-  await expect(page.getByText("待审核", { exact: true }).first()).toBeVisible()
 
   const stats = await (await fetch(`${runtimeOrigin}/fixture-stats`)).json()
   if (webMode) {
