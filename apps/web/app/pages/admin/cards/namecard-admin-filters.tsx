@@ -16,7 +16,8 @@ import { NAMECARD_STATUS_FILTERS } from "./namecard-status-options"
 export type NamecardOwnerSelection = UserSearchSelection
 
 const ORIGIN_OPTIONS = [
-  { value: "legacy", label: "游客投稿" },
+  { value: "legacy", label: "历史游客投稿" },
+  { value: "guest", label: "匿名投稿" },
   { value: "exchange", label: "注册用户投稿" },
 ] as const
 
