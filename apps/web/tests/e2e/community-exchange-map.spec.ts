@@ -1172,7 +1172,9 @@ test("offers office creation at a right-clicked position and keyboard-selected m
   api,
   isMobile,
 }, testInfo) => {
-  installEmptyWikiCatalogMock(api)
+  // The shared header may or may not finish its catalog request before this
+  // map-focused test ends; the test does not depend on the catalog.
+  installEmptyWikiCatalogMock(api, { min: 0, max: 1 })
   let writtenCreateIntent: string | null = null
   await page.exposeBinding("__recordOfficeCreateIntent", (_, value: string) => {
     writtenCreateIntent = value
