@@ -168,7 +168,6 @@ function ProfileWorkspace({
   const [state, setState] = useState<WorkspaceState>(initialState)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-  const [loadingDetail, setLoadingDetail] = useState(false)
   /** 名片管理器的编辑草稿有没有未保存改动（由 `CardManager` 上抛）。 */
   const [cardDraftDirty, setCardDraftDirty] = useState(false)
   const [confirmDiscardReload, setConfirmDiscardReload] = useState(false)
@@ -287,7 +286,6 @@ function ProfileWorkspace({
       return
     }
     detailGeneration.current += 1
-    setLoadingDetail(false)
     // 名片墙的「新建名片」用 ?card=new 直接打开编辑器。
     if (activeSection === "namecards" && requestedCard === NEW_CARD_QUERY) {
       setCreating(true)
@@ -328,7 +326,6 @@ function ProfileWorkspace({
     detailGeneration.current += 1
     setCreating(false)
     setSelectedCardId(null)
-    setLoadingDetail(false)
     closingNavigationRef.current = !embedded
     syncCardQuery(null)
   }
@@ -372,15 +369,10 @@ function ProfileWorkspace({
     const generation = ++detailGeneration.current
     setSelectedCardId(cardId)
     setCreating(false)
-    setLoadingDetail(true)
-    try {
-      const result = await getFudabaOwnerCard(cardId).send()
-      if (detailGeneration.current !== generation) return result.card
-      replaceCard(result.card)
-      return result.card
-    } finally {
-      if (detailGeneration.current === generation) setLoadingDetail(false)
-    }
+    const result = await getFudabaOwnerCard(cardId).send()
+    if (detailGeneration.current !== generation) return result.card
+    replaceCard(result.card)
+    return result.card
   }
 
   function createCard(
@@ -725,7 +717,6 @@ function ProfileWorkspace({
                   accountId={profileAccountId ?? null}
                   selectedCardId={selectedCardId}
                   creating={creating}
-                  loadingDetail={loadingDetail}
                   profile={state.profile}
                   series={state.series}
                   readOnly={exchangeReadOnly}
@@ -738,7 +729,6 @@ function ProfileWorkspace({
                     detailGeneration.current += 1
                     setCreating(true)
                     setSelectedCardId(null)
-                    setLoadingDetail(false)
                   }}
                   onCreated={(card) =>
                     createCard(

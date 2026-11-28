@@ -7,7 +7,6 @@ import {
   DialogDescription,
   DialogBody,
 } from "~/components/ui/dialog"
-import { Skeleton } from "~/components/ui/skeleton"
 import type {
   FudabaOwnerCard,
   FudabaSeries,
@@ -25,7 +24,6 @@ export function CardWorkspace({
   accountId,
   selectedCardId,
   creating,
-  loadingDetail,
   profile,
   series,
   readOnly,
@@ -51,7 +49,6 @@ export function CardWorkspace({
   accountId: string | null
   selectedCardId: string | null
   creating: boolean
-  loadingDetail: boolean
   profile: PlatformProfile
   series: FudabaSeries[]
   readOnly: boolean
@@ -79,15 +76,9 @@ export function CardWorkspace({
   const selectedCard = cards.find((card) => card.id === selectedCardId) ?? null
 
   const mapDialog = useExchangeMapDialog()
-  const editor = (
-    <div className="min-w-0">
-      {loadingDetail && !selectedCard ? (
-        <div aria-label="正在载入名片" className="flex flex-col gap-4">
-          <Skeleton className="h-10 w-48" />
-          <Skeleton className="aspect-3/2 w-full" />
-          <Skeleton className="h-72 w-full" />
-        </div>
-      ) : selectedCard || creating ? (
+  const editor =
+    selectedCard || creating ? (
+      <div className="min-w-0">
         <CardEditor
           key={creating ? "new" : selectedCard?.id}
           card={selectedCard}
@@ -103,9 +94,8 @@ export function CardWorkspace({
           onReload={onReload}
           onWriteClosed={onWriteClosed}
         />
-      ) : null}
-    </div>
-  )
+      </div>
+    ) : null
   const open = active && Boolean(creating || selectedCard)
   return (
     <div className="min-w-0">
