@@ -172,7 +172,9 @@ describe("AppTabBar platform material", () => {
     select("/community/exchange")
     expect(screen.getByTestId("location").textContent).toBe("/")
     select("/community")
-    expect(screen.getByTestId("location")).toHaveTextContent("/community")
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent("/community")
+    )
     await waitFor(() => {
       expect(nativeMocks.update).toHaveBeenLastCalledWith(
         expect.objectContaining({
