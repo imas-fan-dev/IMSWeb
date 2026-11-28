@@ -714,7 +714,7 @@ test.describe("account personal workspace", () => {
     await expect(
       page
         .getByRole("dialog", { name: "名片详情与编辑" })
-        .getByText(/名片 #\d+ · 版本 \d+/)
+        .getByText(/名片 #\d+/)
     ).toBeVisible()
     await expect(page.getByRole("textbox", { name: "显示名称" })).toBeHidden()
     await page.screenshot({

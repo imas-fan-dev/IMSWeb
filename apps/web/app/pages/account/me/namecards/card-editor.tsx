@@ -659,7 +659,7 @@ function CardEditorNotices({ notices }: { notices: readonly EditorNotice[] }) {
 }
 
 /**
- * 标题区：主标题随场景变化，副标题是名片编号与版本，状态徽标只在名片管理页
+ * 标题区：主标题随场景变化，副标题是名片编号，状态徽标只在名片管理页
  * 与后台出现；右侧的时间数据在窄屏时换行到下一行。
  */
 export function CardEditorHeading({
@@ -681,8 +681,8 @@ export function CardEditorHeading({
             {creating
               ? "填写以下信息后提交审核，审核通过前只有你自己能看到这张名片。"
               : card
-                ? `名片 #${card.cardNumber} · 版本 ${card.revision}`
-                : "名片 #— · 版本 0"}
+                ? `名片 #${card.cardNumber}`
+                : "名片 #—"}
           </p>
           {!creating && card ? <PublicationBadge card={card} /> : null}
         </div>

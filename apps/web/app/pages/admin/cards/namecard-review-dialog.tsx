@@ -83,9 +83,17 @@ export function diffFields(
     render: (values: readonly string[]) => string = RAW_LABELS.seriesList
   ) => listRow(label, before, after, render, submitted)
   return [
-    text("团体名片", YES_NO(current.isGroupCard === true), YES_NO(next.isGroupCard === true)),
+    text(
+      "团体名片",
+      YES_NO(current.isGroupCard === true),
+      YES_NO(next.isGroupCard === true)
+    ),
     text("制作人名称", current.producerName ?? "", next.producerName ?? ""),
-    text("制作人读音", current.producerReading ?? "", next.producerReading ?? ""),
+    text(
+      "制作人读音",
+      current.producerReading ?? "",
+      next.producerReading ?? ""
+    ),
     text("所属团体", current.groupName ?? "", next.groupName ?? ""),
     text("制作日期", current.madeOn ?? "", next.madeOn ?? ""),
     list("企划", current.seriesCodes, next.seriesCodes, labels.seriesList),
@@ -95,7 +103,11 @@ export function diffFields(
     text("原创标记", DECLARED(current.isOriginal), DECLARED(next.isOriginal)),
     text("AI 标记", DECLARED(current.madeWithAi), DECLARED(next.madeWithAi)),
     text("交换说明", current.tradeNote ?? "", next.tradeNote ?? ""),
-    text("交换模式", EXCHANGE_MODES[current.exchangeMode], EXCHANGE_MODES[next.exchangeMode]),
+    text(
+      "交换模式",
+      EXCHANGE_MODES[current.exchangeMode],
+      EXCHANGE_MODES[next.exchangeMode]
+    ),
     text("公开显示", YES_NO(current.visible), YES_NO(next.visible)),
   ]
 }
@@ -145,11 +157,7 @@ export function NamecardReviewDialog({
         <DialogHeader>
           <DialogTitle>名片 #{card?.id ?? ""}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <span>
-              {card
-                ? `${card.producerName ?? `名片 #${card.id}`} · 版本 ${diff?.revision ?? card.revision}`
-                : ""}
-            </span>
+            <span>{card ? (card.producerName ?? `名片 #${card.id}`) : ""}</span>
             {card ? (
               <NamecardStatusBadge
                 status={card.status}
@@ -190,7 +198,8 @@ export function NamecardReviewDialog({
           rejecting={!card || card.status !== "pending"}
           onApprove={() => {
             // 两版对比读到的 revision 比列表行新，冲突重试才有意义。
-            if (card) onApprove({ ...card, revision: diff?.revision ?? card.revision })
+            if (card)
+              onApprove({ ...card, revision: diff?.revision ?? card.revision })
           }}
           onReject={() => {
             if (card) onReject(card)

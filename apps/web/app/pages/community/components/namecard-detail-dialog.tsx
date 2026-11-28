@@ -252,14 +252,12 @@ export function NamecardDetailDialog({
    * 名片册的交接：把【交换】换成【隐藏/取消隐藏】。传 `null` 表示这条是自己的名片
    * （PRD §5），两个按钮都不出现；不传则是墙 / 主页的常规详情窗。
    */
-  collection?:
-    | {
-        hidden: boolean
-        /** 写请求在飞时禁用，避免连点。 */
-        busy: boolean
-        onToggleHidden: () => void
-      }
-    | null
+  collection?: {
+    hidden: boolean
+    /** 写请求在飞时禁用，避免连点。 */
+    busy: boolean
+    onToggleHidden: () => void
+  } | null
   /**
    * 名片册里原卡已被属主下线（`available: false`）时置 true：交换墙的媒体
    * 只剩「持有者可读」，App 里没有 cookie，必须让图片走平台凭据。
@@ -383,8 +381,7 @@ export function NamecardDetailDialog({
             aria-label="名片编号信息"
           >
             <span className="whitespace-nowrap">
-              名片 #{card?.cardNumber ?? card?.id ?? ""} · 版本{" "}
-              {card?.revision ?? 0}
+              名片 #{card?.cardNumber ?? card?.id ?? ""}
             </span>
             {card ? <NamecardClaimBadge card={card} layout="inline" /> : null}
             {card?.isOriginal ? (
@@ -427,9 +424,10 @@ export function NamecardDetailDialog({
                       : undefined
                   }
                   previewLabel={(index) =>
-                    `放大制作人名片 ${card.id} ${
-                      namecardPageLabel(index, mediaSlots.length)
-                    }`
+                    `放大制作人名片 ${card.id} ${namecardPageLabel(
+                      index,
+                      mediaSlots.length
+                    )}`
                   }
                 />
               ) : null}
