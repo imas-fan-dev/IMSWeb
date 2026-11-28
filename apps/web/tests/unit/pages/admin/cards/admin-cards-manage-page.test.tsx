@@ -142,25 +142,25 @@ describe("AdminNamecardManagePage", () => {
       expect(last.searchParams.get("query")).toBe("Zhei")
     })
 
-    await user.click(screen.getByRole("checkbox", { name: "历史游客投稿" }))
+    await user.click(screen.getByRole("checkbox", { name: "历史投稿" }))
     await waitFor(() => {
       const last = cardsOnly(fetchMock).at(-1)!
       expect(last.searchParams.get("origin")).toBe("legacy")
     })
 
-    await user.click(screen.getByRole("checkbox", { name: "匿名投稿" }))
+    await user.click(screen.getByRole("checkbox", { name: "游客投稿" }))
     await waitFor(() => {
       const last = cardsOnly(fetchMock).at(-1)!
       expect(last.searchParams.get("origin")).toBe("legacy,guest")
     })
 
-    await user.click(screen.getByRole("checkbox", { name: "注册用户投稿" }))
+    await user.click(screen.getByRole("checkbox", { name: "用户投稿" }))
     await waitFor(() => {
       const last = cardsOnly(fetchMock).at(-1)!
       expect(last.searchParams.get("origin")).toBe("legacy,guest,exchange")
     })
 
-    await user.click(screen.getByRole("checkbox", { name: "历史游客投稿" }))
+    await user.click(screen.getByRole("checkbox", { name: "历史投稿" }))
     await waitFor(() => {
       const last = cardsOnly(fetchMock).at(-1)!
       expect(last.searchParams.get("origin")).toBe("guest,exchange")
