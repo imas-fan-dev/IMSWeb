@@ -7,15 +7,6 @@ import {
   DialogDescription,
   DialogBody,
 } from "~/components/ui/dialog"
-import { FileImageIcon } from "lucide-react"
-
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty"
 import { Skeleton } from "~/components/ui/skeleton"
 import type {
   FudabaOwnerCard,
@@ -112,19 +103,7 @@ export function CardWorkspace({
           onReload={onReload}
           onWriteClosed={onWriteClosed}
         />
-      ) : (
-        <Empty className="min-h-80 border-y">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FileImageIcon aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>选择一张名片</EmptyTitle>
-            <EmptyDescription>
-              从清单选择名片以查看名片素材和编辑资料。
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      )}
+      ) : null}
     </div>
   )
   const open = active && Boolean(creating || selectedCard)
