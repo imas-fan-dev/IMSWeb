@@ -151,8 +151,18 @@ test('trailing whitespace is not a content change', () => {
         requiresCardReview(live, submission({ bio: ' bio ', trade_note: '\tnote' })),
         false
     );
-    // Blanking a reviewed field is still a content change.
-    assert.equal(requiresCardReview(live, submission({ bio: '   ' })), true);
+    // Clearing a reviewed field (or whitespace only) is exempt.
+    assert.equal(requiresCardReview(live, submission({ bio: '   ' })), false);
+    assert.equal(requiresCardReview(live, submission({ bio: '' })), false);
+    assert.equal(requiresCardReview(live, submission({ trade_note: '' })), false);
+    // Adding text to an empty field is still content.
+    assert.equal(
+        requiresCardReview(
+            { ...live, bio: '' },
+            submission({ bio: 'Added later' })
+        ),
+        true
+    );
 });
 
 test('case and layout changes are not content changes', () => {
@@ -172,6 +182,21 @@ test('case and layout changes are not content changes', () => {
         requiresCardReview(
             { ...live, bio: 'first\nsecond' },
             submission({ bio: 'first  second' })
+        ),
+        false
+    );
+    // Inserting or removing a space is layout, not content.
+    assert.equal(
+        requiresCardReview(
+            { ...live, producerName: 'PP' },
+            submission({ producer_name: 'P P' })
+        ),
+        false
+    );
+    assert.equal(
+        requiresCardReview(
+            { ...live, producerName: 'P P' },
+            submission({ producer_name: 'PP' })
         ),
         false
     );

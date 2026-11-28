@@ -58,14 +58,29 @@ function text(value: string | null | undefined): string {
 
 /**
  * Comparison used only to decide whether a reviewed field changed. Case,
- * full-width forms, spacing and line-break layout are not content: `A  B\nC`
- * and `a b c` compare equal. The stored text still keeps the owner's casing.
+ * full-width forms and every kind of whitespace are ignored: `AB`, `A B`,
+ * `A\nB` and `a  b` all compare equal. The stored text keeps what the owner
+ * submitted.
  */
 function contentSignature(value: string | null | undefined): string {
-    return text(value)
+    return (value ?? '')
         .normalize('NFKC')
-        .replace(/\s+/g, ' ')
+        .replace(/\s+/g, '')
         .toLowerCase();
+}
+
+/**
+ * Clearing a reviewed field (or submitting only whitespace) is layout-only:
+ * the owner is not adding content, so no reviewer is needed. Adding text to an
+ * empty field still is a content change.
+ */
+function isReviewedContentChange(
+    current: string | null | undefined,
+    next: string | null | undefined
+): boolean {
+    const nextSignature = contentSignature(next);
+    if (nextSignature === '') return false;
+    return contentSignature(current) !== nextSignature;
 }
 
 /**
@@ -175,20 +190,15 @@ function requiresCardReview(
     // an accessory detail and publishes at once.
     if (
         (current.isGroupCard || next.is_group_card) &&
-        contentSignature(current.groupName) !== contentSignature(next.group_name)
+        isReviewedContentChange(current.groupName, next.group_name)
     ) {
         return true;
     }
-    if (
-        contentSignature(current.producerName) !==
-        contentSignature(next.producer_name)
-    ) {
+    if (isReviewedContentChange(current.producerName, next.producer_name)) {
         return true;
     }
-    if (contentSignature(current.bio) !== contentSignature(next.bio)) return true;
-    if (contentSignature(current.tradeNote) !== contentSignature(next.trade_note)) {
-        return true;
-    }
+    if (isReviewedContentChange(current.bio, next.bio)) return true;
+    if (isReviewedContentChange(current.tradeNote, next.trade_note)) return true;
     return current.isOriginal !== next.is_original;
 }
 
