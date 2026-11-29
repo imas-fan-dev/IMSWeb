@@ -84,6 +84,9 @@ describe("AdminChronicleEditorPage", () => {
 
     expect(await screen.findByDisplayValue("已载入的编年史")).toBeVisible()
     expect(screen.getByRole("button", { name: "保存草稿" })).toBeVisible()
+    expect(
+      screen.getByText("文章内容").closest('[data-slot="card"]')
+    ).toHaveClass("overflow-visible")
     expect(mocks.createChronicle).not.toHaveBeenCalled()
   })
 

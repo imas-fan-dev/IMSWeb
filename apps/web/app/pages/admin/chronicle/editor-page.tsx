@@ -293,6 +293,7 @@ export default function AdminChronicleEditorPage({
       <AdminPanel
         title="文章内容"
         description="发布编年史必须填写年份和来源类型。"
+        className="flex min-w-0 flex-col overflow-visible"
       >
         <div className="grid gap-5">
           <AdminField label="标题">
