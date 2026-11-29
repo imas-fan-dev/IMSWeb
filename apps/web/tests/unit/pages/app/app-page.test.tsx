@@ -1,8 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react"
-import { MemoryRouter } from "react-router"
+import { fireEvent, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import AppDownloadPage, { meta } from "~/pages/app"
+import { renderPage as renderAtRoute } from "../../support/harness"
 import {
   appDownloads,
   appReleaseUrl,
@@ -10,11 +10,7 @@ import {
 } from "~/pages/app/app-release"
 
 function renderPage() {
-  return render(
-    <MemoryRouter initialEntries={["/app"]}>
-      <AppDownloadPage />
-    </MemoryRouter>
-  )
+  return renderAtRoute(<AppDownloadPage />, { route: "/app" })
 }
 
 describe("App download page", () => {
