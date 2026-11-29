@@ -84,6 +84,10 @@ export function RichTextEditor({
   const [uploading, setUploading] = useState(false)
   const [altOpen, setAltOpen] = useState(false)
   const [altValue, setAltValue] = useState("")
+  const [linkOpen, setLinkOpen] = useState(false)
+  const [linkValue, setLinkValue] = useState("")
+  const [linkError, setLinkError] = useState<string | null>(null)
+  const [linkHasExisting, setLinkHasExisting] = useState(false)
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
@@ -240,23 +244,41 @@ export function RichTextEditor({
     setAltOpen(false)
   }
 
-  function setLink() {
+  function openLinkDialog() {
     if (!editor) return
-    const previous = editor.getAttributes("link").href as string | undefined
-    const href = window.prompt("请输入站内路径或 HTTP(S) 链接", previous ?? "")
-    if (href === null) return
-    const value = href.trim()
+    const href = editor.getAttributes("link").href
+    const existing = typeof href === "string" ? href : ""
+    setLinkValue(existing)
+    setLinkHasExisting(Boolean(existing))
+    setLinkError(null)
+    setLinkOpen(true)
+  }
+
+  function applyLink() {
+    if (!editor) return
+    const value = linkValue.trim()
     if (!value) {
       editor.chain().focus().extendMarkRange("link").unsetLink().run()
+      setLinkOpen(false)
       return
     }
-    if (!/^(?:https?:\/\/|\/(?!\/))/i.test(value)) return
+    if (!/^(?:https?:\/\/|\/(?!\/))/i.test(value)) {
+      setLinkError("链接需以 http://、https:// 或站内 / 路径开头")
+      return
+    }
     editor
       .chain()
       .focus()
       .extendMarkRange("link")
       .setLink({ href: value })
       .run()
+    setLinkOpen(false)
+  }
+
+  function removeLink() {
+    if (!editor) return
+    editor.chain().focus().extendMarkRange("link").unsetLink().run()
+    setLinkOpen(false)
   }
 
   const articleEditor = variant === "article"
@@ -438,7 +460,7 @@ export function RichTextEditor({
               type="button"
               size="icon-sm"
               variant={editor.isActive("link") ? "secondary" : "ghost"}
-              onClick={setLink}
+              onClick={openLinkDialog}
               aria-pressed={editor.isActive("link")}
               aria-label="链接"
             >
@@ -546,6 +568,59 @@ export function RichTextEditor({
             </Button>
             <Button type="button" onClick={saveImageAlt}>
               保存说明
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={linkOpen}
+        onOpenChange={(open) => {
+          setLinkOpen(open)
+          if (!open) setLinkError(null)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>插入链接</DialogTitle>
+            <DialogDescription>
+              支持完整的 http(s) 地址，或以 / 开头的站内路径。
+            </DialogDescription>
+          </DialogHeader>
+          <label className="grid gap-2 text-sm font-medium">
+            链接地址
+            <Input
+              value={linkValue}
+              maxLength={2000}
+              autoFocus
+              aria-label="链接地址"
+              aria-invalid={Boolean(linkError)}
+              placeholder="https://example.com 或 /events/123"
+              onChange={(event) => {
+                setLinkValue(event.target.value)
+                setLinkError(null)
+              }}
+            />
+          </label>
+          {linkError ? (
+            <p role="alert" className="text-xs text-destructive">
+              {linkError}
+            </p>
+          ) : null}
+          <DialogFooter>
+            {linkHasExisting ? (
+              <Button type="button" variant="ghost" onClick={removeLink}>
+                移除链接
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setLinkOpen(false)}
+            >
+              取消
+            </Button>
+            <Button type="button" onClick={applyLink}>
+              应用链接
             </Button>
           </DialogFooter>
         </DialogContent>

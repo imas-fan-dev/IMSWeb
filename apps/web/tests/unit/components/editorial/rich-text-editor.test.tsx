@@ -6,6 +6,23 @@ import { RichTextEditor } from "~/components/editorial/rich-text-editor"
 const emptyDoc = { type: "doc", content: [] }
 
 describe("RichTextEditor", () => {
+  it("validates links in a dialog instead of a browser prompt", async () => {
+    render(<RichTextEditor value={emptyDoc} onChange={vi.fn()} />)
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "链接" })).toBeVisible()
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "链接" }))
+    fireEvent.change(screen.getByRole("textbox", { name: "链接地址" }), {
+      target: { value: "javascript:alert(1)" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "应用链接" }))
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "链接需以 http://、https:// 或站内 / 路径开头"
+    )
+  })
+
   it("uploads an image file pasted into the body", async () => {
     const onChange = vi.fn()
     const onUpload = vi.fn().mockResolvedValue({
