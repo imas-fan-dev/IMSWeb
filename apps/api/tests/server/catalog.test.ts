@@ -6,6 +6,7 @@ import {
     adminCatalogSchema,
     catalogBirthdaysSchema,
     adminCatalogHttpErrorSchema,
+    adminCatalogMutationSchema,
     adminCatalogCreateCharacterResponseSchema,
     adminCatalogStoryTargetResponseSchema,
 } from '@imsweb/contracts/catalog';
@@ -33,6 +34,7 @@ import {
     createNamecardAdminFixture,
     insertNamecardAgency,
     namecardActorHeaders,
+    namecardAuditRows,
     namecardJsonInit,
     seedNamecardCharacter,
     seedNamecardUnit,
@@ -1013,6 +1015,106 @@ describe.skipIf(!postgresIntegrationEnabled())(
                     [p.id],
                 ),
             ).toEqual({ cv_name: '测试声优', voice_status: 'voiced' });
+        });
+
+        test('toggles identity status without removing it from the admin catalog', async () => {
+            const initial = (await catalog.snapshot()).characters.find(
+                (c) => c.id === characterId,
+            )!;
+            const route = adminApiPath('/catalog/character-status');
+            const body = {
+                ownerId: characterId,
+                revision: initial.revision,
+                retired: true,
+            };
+            expect(
+                (
+                    await testRequest(
+                        fixture.app,
+                        route,
+                        namecardJsonInit('PUT', {}, body),
+                    )
+                ).status,
+            ).toBe(401);
+            const editor = await namecardActorHeaders(fixture, fixture.editor);
+            expect(
+                (
+                    await testRequest(
+                        fixture.app,
+                        route,
+                        namecardJsonInit('PUT', editor, body),
+                    )
+                ).status,
+            ).toBe(403);
+            const noCsrf = { Cookie: headers.Cookie };
+            expect(
+                (
+                    await testRequest(
+                        fixture.app,
+                        route,
+                        namecardJsonInit('PUT', noCsrf, body),
+                    )
+                ).status,
+            ).toBe(403);
+            const retired = await assertContractJson(
+                await testRequest(
+                    fixture.app,
+                    route,
+                    namecardJsonInit('PUT', headers, body),
+                ),
+                200,
+                adminCatalogMutationSchema,
+            );
+            expect(retired).toEqual({ success: true });
+            let character = (await catalog.snapshot()).characters.find(
+                (c) => c.id === characterId,
+            )!;
+            expect(character).toMatchObject({
+                retired: true,
+                revision: initial.revision + 1,
+            });
+            expect(
+                (
+                    await testRequest(
+                        fixture.app,
+                        route,
+                        namecardJsonInit('PUT', headers, body),
+                    )
+                ).status,
+            ).toBe(409);
+            expect(
+                await assertContractJson(
+                    await testRequest(
+                        fixture.app,
+                        route,
+                        namecardJsonInit('PUT', headers, {
+                            ...body,
+                            revision: character.revision,
+                            retired: false,
+                        }),
+                    ),
+                    200,
+                    adminCatalogMutationSchema,
+                ),
+            ).toEqual({ success: true });
+            character = (await catalog.snapshot()).characters.find(
+                (c) => c.id === characterId,
+            )!;
+            expect(character).toMatchObject({
+                retired: false,
+                revision: initial.revision + 2,
+            });
+            expect(
+                (
+                    await namecardAuditRows(
+                        fixture.connection,
+                        'catalog_character_restore',
+                    )
+                )[0],
+            ).toMatchObject({
+                target: String(characterId),
+                username: 'namecard-operator',
+            });
         });
 
         test('retains retired favorites already selected by a card but refuses new retired selections', async () => {

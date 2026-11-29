@@ -1,5 +1,6 @@
 import {
     adminCatalogBindingRequestSchema,
+    adminCatalogCharacterStatusRequestSchema,
     adminCatalogStoryTargetRequestSchema,
     adminCatalogGroupKindRequestSchema,
     adminCatalogProfileRequestSchema,
@@ -23,6 +24,7 @@ import { handleServeAdminCatalogProfileImage } from '@/domains/admin/catalog/han
 import { catalogValidationError } from '@/domains/admin/catalog/request';
 import { handleCreateAdminCatalogCharacter } from '@/domains/admin/catalog/handlers/create-character';
 import { handleSetAdminCatalogDefaultProfile } from '@/domains/admin/catalog/handlers/set-default-profile';
+import { handleSetAdminCatalogCharacterStatus } from '@/domains/admin/catalog/handlers/set-character-status';
 import { handleEnsureCharacterStoryTarget } from '@/domains/admin/catalog/handlers/ensure-story-target';
 
 const validation = { errorBody: catalogValidationError };
@@ -47,6 +49,17 @@ export function registerAdminCatalogRoutes(app: ImsHonoApp): void {
             validation,
         ),
         handleCreateAdminCatalogCharacter,
+    );
+    app.put(
+        `${base}/character-status`,
+        backofficeAuth,
+        opOnly,
+        backofficeCsrf,
+        jsonSchemaValidator(
+            adminCatalogCharacterStatusRequestSchema,
+            validation,
+        ),
+        handleSetAdminCatalogCharacterStatus,
     );
     app.put(
         `${base}/default-profile`,

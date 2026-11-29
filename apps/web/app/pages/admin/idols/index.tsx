@@ -1,5 +1,11 @@
 import { PlusIcon, RefreshCwIcon } from "lucide-react"
-import { startTransition, useCallback, useEffect, useState } from "react"
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import {
   Navigate,
   useLocation,
@@ -39,7 +45,7 @@ import {
   catalogWorkspaceList,
   characterWorkspaceAddress,
 } from "./catalog-workspace-model"
-import { CatalogCharacterRetireButton } from "./components/catalog-character-retire-button"
+import { CatalogCharacterStatusToggle } from "./components/catalog-character-status-toggle"
 
 export function meta() {
   return [{ title: "角色档案 | IMSWeb" }]
@@ -78,7 +84,18 @@ function CatalogWorkspace() {
   const kind = params.get("kind") === "group" ? "group" : "character"
   const query = params.get("query") ?? ""
   const category = params.get("category") ?? "all"
+  const status = params.get("status")
+  const statusFilter =
+    status === "active" || status === "retired" ? status : "all"
   const includeMissing = params.get("includeMissing") === "1"
+  // 搜索框保留本地输入值，组字时不会触发路由重渲染；URL 查询从外部变化时在这里同步。
+  const [searchInput, setSearchInput] = useState(query)
+  const [syncedQuery, setSyncedQuery] = useState(query)
+  if (syncedQuery !== query) {
+    setSyncedQuery(query)
+    setSearchInput(query)
+  }
+  const composingSearch = useRef(false)
   const project = params.has("projectId")
     ? catalog?.projects.find((p) => String(p.id) === params.get("projectId"))
     : catalog?.projects[0]
@@ -95,6 +112,7 @@ function CatalogWorkspace() {
     projectId: project?.id,
     query,
     category,
+    status: statusFilter,
     includeMissing,
     ownerId: params.get("ownerId"),
     page: params.get("page"),
@@ -103,6 +121,19 @@ function CatalogWorkspace() {
     kind === "character"
       ? catalog?.characters.find((owner) => owner.id === selected?.id)
       : null
+
+  // 组字期间只更新本地输入值；路由重渲染会打断中文输入法，因此只在组字结束后提交 URL。
+  function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const value = event.target.value
+    setSearchInput(value)
+    const native = event.nativeEvent
+    if (
+      composingSearch.current ||
+      ("isComposing" in native && native.isComposing)
+    )
+      return
+    filter("query", value)
+  }
 
   function filter(key: string, value: string) {
     setCreating(false)
@@ -204,6 +235,30 @@ function CatalogWorkspace() {
             </SelectContent>
           </Select>
         </Field>
+        <Field>
+          <FieldLabel htmlFor="catalog-workspace-status">使用状态</FieldLabel>
+          <Select
+            items={[
+              { value: "all", label: "全部状态" },
+              { value: "active", label: "使用中" },
+              { value: "retired", label: "已停用" },
+            ]}
+            value={statusFilter}
+            disabled={busy}
+            onValueChange={(value) =>
+              filter("status", value === "all" ? "" : (value ?? ""))
+            }
+          >
+            <SelectTrigger id="catalog-workspace-status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部状态</SelectItem>
+              <SelectItem value="active">使用中</SelectItem>
+              <SelectItem value="retired">已停用</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
         {kind === "character" ? (
           <Field>
             <FieldLabel htmlFor="catalog-workspace-category">
@@ -239,10 +294,18 @@ function CatalogWorkspace() {
           <FieldLabel htmlFor="catalog-workspace-search">搜索资料</FieldLabel>
           <Input
             id="catalog-workspace-search"
-            value={query}
+            value={searchInput}
             disabled={busy}
             placeholder="中文名、日文名、英文名或别名"
-            onChange={(event) => filter("query", event.target.value)}
+            onChange={handleSearchChange}
+            onCompositionStart={() => {
+              composingSearch.current = true
+            }}
+            onCompositionEnd={(event) => {
+              composingSearch.current = false
+              setSearchInput(event.currentTarget.value)
+              filter("query", event.currentTarget.value)
+            }}
           />
         </Field>
       </div>
@@ -384,6 +447,18 @@ function CatalogWorkspace() {
                 className="min-w-0"
                 contentClassName="p-4 sm:p-6"
               >
+                {canWrite && selectedCharacter ? (
+                  <CatalogCharacterStatusToggle
+                    key={`${selectedCharacter.id}/${selectedCharacter.revision}`}
+                    owner={selectedCharacter}
+                    disabled={busy}
+                    onBusyChange={setBusy}
+                    onChanged={async () => {
+                      filter("ownerId", String(selectedCharacter.id))
+                      await load()
+                    }}
+                  />
+                ) : null}
                 <CatalogProfileEditor
                   key={`${kind}/${selected.id}/${project.id}`}
                   kind={kind}
@@ -399,20 +474,6 @@ function CatalogWorkspace() {
                     filter("ownerId", String(selected.id))
                   }}
                 />
-                {canWrite && selectedCharacter && !selectedCharacter.retired ? (
-                  <div className="mt-6 border-t pt-4">
-                    <CatalogCharacterRetireButton
-                      key={selectedCharacter.id}
-                      owner={selectedCharacter}
-                      disabled={busy}
-                      onBusyChange={setBusy}
-                      onRetired={async () => {
-                        filter("ownerId", String(selectedCharacter.id))
-                        await load()
-                      }}
-                    />
-                  </div>
-                ) : null}
               </AdminPanel>
             ) : (
               <AdminEmptyState

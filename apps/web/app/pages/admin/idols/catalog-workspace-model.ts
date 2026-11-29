@@ -20,12 +20,13 @@ export function catalogWorkspaceList(
     projectId: number | undefined
     query: string
     category: string
+    status: "all" | "active" | "retired"
     includeMissing: boolean
     ownerId: string | null
     page: string | null
   }
 ) {
-  const { kind, projectId, category, includeMissing, ownerId } = options
+  const { kind, projectId, category, status, includeMissing, ownerId } = options
   const owners =
     (kind === "character" ? catalog?.characters : catalog?.groups) ?? []
   const query = options.query.trim().toLocaleLowerCase()
@@ -43,7 +44,7 @@ export function catalogWorkspaceList(
   const candidates = owners
     .filter(
       (owner) =>
-        !owner.retired &&
+        (status === "all" || owner.retired === (status === "retired")) &&
         (includeMissing ||
           owner.profiles.some((p) => p.projectId === projectId)) &&
         [

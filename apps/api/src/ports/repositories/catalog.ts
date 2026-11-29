@@ -3,6 +3,7 @@ import type {
     AdminCatalogStoryTargetResponse,
     AdminCatalogBindingRequest,
     AdminCatalogCreateCharacterRequest,
+    AdminCatalogCharacterStatusRequest,
     AdminCatalogDefaultProfileRequest,
     AdminCatalogGroupKindRequest,
     AdminCatalogMediaRequest,
@@ -41,6 +42,9 @@ export interface CatalogRepository {
         actorId: number,
     ): Promise<{ characterId: number; profileId: number }>;
     setDefaultProfile(input: AdminCatalogDefaultProfileRequest): Promise<void>;
+    setCharacterRetired(
+        input: AdminCatalogCharacterStatusRequest,
+    ): Promise<void>;
     saveProfile(input: AdminCatalogProfileRequest): Promise<void>;
     saveBinding(input: AdminCatalogBindingRequest): Promise<void>;
     saveGroupKind(input: AdminCatalogGroupKindRequest): Promise<void>;
