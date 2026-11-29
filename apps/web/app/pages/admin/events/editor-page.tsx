@@ -33,7 +33,7 @@ import {
 } from "~/components/ui/dialog"
 import { Input } from "~/components/ui/input"
 import { Textarea } from "~/components/ui/textarea"
-import { adminErrorMessage } from "~/lib/admin-error"
+import { adminConflictRevision, adminErrorMessage } from "~/lib/admin-error"
 import {
   createAdminCommunityPost,
   getAdminCommunityPost,
@@ -426,7 +426,9 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
     }
   }
 
-  async function persist(): Promise<EditorialArticle | null> {
+  async function persist(
+    revisionOverride?: number
+  ): Promise<EditorialArticle | null> {
     if (!title.trim()) {
       toast.error("请先填写文章标题")
       return null
@@ -440,7 +442,7 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
     }
     const result = await updateAdminCommunityPost(
       Number(current.id),
-      payload(current.revision)
+      payload(revisionOverride ?? current.revision)
     ).send()
     const next = {
       ...current,
@@ -456,10 +458,10 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
     return next
   }
 
-  async function save(status?: "publish" | "unpublish") {
+  async function save(status?: "publish" | "unpublish", revision?: number) {
     setSaving(true)
     try {
-      const current = await persist()
+      const current = await persist(revision)
       if (!current) return
       if (status) {
         const result = await setAdminCommunityPostStatus(
@@ -481,6 +483,17 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
             : "草稿已保存"
       )
     } catch (error) {
+      const latestRevision = adminConflictRevision(error)
+      if (latestRevision !== null && article) {
+        toast.error("内容已被其他操作更新", {
+          description: "当前修改尚未保存，覆盖保存会替换服务器上的最新版本。",
+          action: {
+            label: "覆盖保存",
+            onClick: () => void save(status, latestRevision),
+          },
+        })
+        return
+      }
       toast.error(adminErrorMessage(error))
     } finally {
       setSaving(false)

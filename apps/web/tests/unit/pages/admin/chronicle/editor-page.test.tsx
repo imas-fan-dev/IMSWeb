@@ -1,7 +1,8 @@
-import { screen } from "@testing-library/react"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import type { ComponentProps } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { ApiError } from "~/lib/api"
 import { makeEditorialArticle } from "@/mocks/data/editorial"
 import { renderPage } from "@/tests/unit/support/harness"
 import AdminChronicleEditorPage from "~/pages/admin/chronicle/editor-page"
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   getLiveEvents: vi.fn(),
   navigate: vi.fn(),
   setStatus: vi.fn(),
+  toastError: vi.fn(),
   updateChronicle: vi.fn(),
   uploadAsset: vi.fn(),
 }))
@@ -28,6 +30,10 @@ vi.mock("~/lib/api", async (importOriginal) => ({
 
 vi.mock("~/lib/navigation/use-navigation", () => ({
   useNavigation: () => mocks.navigate,
+}))
+
+vi.mock("sonner", () => ({
+  toast: { error: mocks.toastError, success: vi.fn() },
 }))
 
 function renderEditor() {
@@ -47,11 +53,14 @@ describe("AdminChronicleEditorPage", () => {
     mocks.getLiveEvents.mockReturnValue({
       send: () => Promise.resolve([]),
     })
+    mocks.toastError.mockReset()
+    mocks.updateChronicle.mockReset()
   })
 
   it("does not show the draft form until the chronicle has loaded", async () => {
-    let resolveLoad: (value: ReturnType<typeof makeEditorialArticle>) => void =
-      () => undefined
+    let resolveLoad: (
+      value: ReturnType<typeof makeEditorialArticle>
+    ) => void = () => undefined
     const pending = new Promise<ReturnType<typeof makeEditorialArticle>>(
       (resolve) => {
         resolveLoad = resolve
@@ -76,6 +85,46 @@ describe("AdminChronicleEditorPage", () => {
     expect(await screen.findByDisplayValue("已载入的编年史")).toBeVisible()
     expect(screen.getByRole("button", { name: "保存草稿" })).toBeVisible()
     expect(mocks.createChronicle).not.toHaveBeenCalled()
+  })
+
+  it("offers an overwrite save with the server revision after a conflict", async () => {
+    mocks.getChronicle.mockReturnValue({
+      send: () =>
+        Promise.resolve(makeEditorialArticle({ id: 43, article_id: 43 })),
+    })
+    mocks.updateChronicle
+      .mockReturnValueOnce({
+        send: () =>
+          Promise.reject(
+            new ApiError("请求失败（HTTP 409）", {
+              kind: "http",
+              status: 409,
+              payload: { error: "内容已被其他操作更新", revision: 7 },
+            })
+          ),
+      })
+      .mockReturnValueOnce({ send: () => Promise.resolve({ revision: 8 }) })
+    renderEditor()
+
+    fireEvent.click(await screen.findByRole("button", { name: "保存草稿" }))
+
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        "内容已被其他操作更新",
+        expect.objectContaining({
+          action: expect.objectContaining({ label: "覆盖保存" }),
+        })
+      )
+    )
+    const options = mocks.toastError.mock.calls[0]?.[1] as {
+      action: { onClick: () => void }
+    }
+    options.action.onClick()
+
+    await waitFor(() => expect(mocks.updateChronicle).toHaveBeenCalledTimes(2))
+    expect(mocks.updateChronicle.mock.calls[1]?.[1]).toEqual(
+      expect.objectContaining({ revision: 7 })
+    )
   })
 
   it("shows a retry state instead of a draft that could create a duplicate", async () => {

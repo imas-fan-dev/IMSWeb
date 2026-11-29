@@ -33,3 +33,21 @@ export function adminErrorMessage(error: unknown) {
 
   return error.message || FALLBACK_MESSAGE
 }
+
+/**
+ * Returns the server revision for a bare editorial version conflict. Business
+ * 409s carry their own message and must not be retried as a revision conflict.
+ */
+export function adminConflictRevision(error: unknown): number | null {
+  if (!isApiError(error) || error.status !== 409) return null
+  const payload = error.payload
+  if (!payload || typeof payload !== "object" || "message" in payload) {
+    return null
+  }
+  const revision = (payload as { revision?: unknown }).revision
+  return typeof revision === "number" &&
+    Number.isSafeInteger(revision) &&
+    revision >= 0
+    ? revision
+    : null
+}

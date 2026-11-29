@@ -15,7 +15,7 @@ import {
 import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { Textarea } from "~/components/ui/textarea"
-import { adminErrorMessage } from "~/lib/admin-error"
+import { adminConflictRevision, adminErrorMessage } from "~/lib/admin-error"
 import {
   createAdminEditorialChronicle,
   getAdminEditorialChronicle,
@@ -159,7 +159,10 @@ export default function AdminChronicleEditorPage({
     return uploadEditorialAsset(id, file, "body", "编年史图片").send()
   }
 
-  async function save(nextStatus?: "publish" | "unpublish" | "archive") {
+  async function save(
+    nextStatus?: "publish" | "unpublish" | "archive",
+    revisionOverride?: number
+  ) {
     if (!isNew && (!article || loading)) {
       toast.error(
         loading ? "编年史正在加载，请稍候" : "编年史尚未加载完成，请重试"
@@ -188,7 +191,7 @@ export default function AdminChronicleEditorPage({
         summary,
         coverUrl: coverUrl || null,
         bodyJson: body,
-        revision: current.revision,
+        revision: revisionOverride ?? current.revision,
         occurredOn,
         endedOn: endedOn || null,
         datePrecision,
@@ -230,6 +233,17 @@ export default function AdminChronicleEditorPage({
       toast.success(nextStatus === "publish" ? "编年史已发布" : "草稿已保存")
       if (nextStatus) navigate("/admin/chronicle")
     } catch (error) {
+      const latestRevision = adminConflictRevision(error)
+      if (latestRevision !== null && article) {
+        toast.error("内容已被其他操作更新", {
+          description: "当前修改尚未保存，覆盖保存会替换服务器上的最新版本。",
+          action: {
+            label: "覆盖保存",
+            onClick: () => void save(nextStatus, latestRevision),
+          },
+        })
+        return
+      }
       toast.error(adminErrorMessage(error))
     } finally {
       setSaving(false)
