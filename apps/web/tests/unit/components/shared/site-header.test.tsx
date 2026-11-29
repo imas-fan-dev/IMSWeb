@@ -52,6 +52,15 @@ describe("SiteHeader", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("places the mobile app entry beside the site mark", () => {
+    render(<SiteHeader />, { wrapper: TestProviders })
+
+    const appEntry = screen.getByRole("button", { name: "APP下载" })
+    expect(appEntry).toHaveAttribute("href", "/app")
+    expect(appEntry).toHaveClass("lg:hidden")
+    expect(appEntry.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+  })
+
   it("keeps only primary destinations in the global navigation", () => {
     render(<SiteHeader />, { wrapper: TestProviders })
 

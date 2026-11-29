@@ -27,10 +27,10 @@ import {
 
 const installSteps = {
   ios: [
-    "在电脑上安装 Sideloadly，并用数据线连接设备、信任这台电脑。",
-    "把 .ipa 拖入 Sideloadly，选择设备后输入 Apple ID，开始签名安装。",
-    "在设备的“设置 → 通用 → VPN 与设备管理”中信任你的开发者证书。",
-    "签名到期前重复以上步骤覆盖安装，应用数据不会丢失。",
+    "在电脑上安装 iLoader，并用数据线连接设备、信任这台电脑。Windows 需先安装 iTunes。",
+    "打开 iLoader，登录 Apple ID，选择已连接的设备，再选择 Install IPA 并选中下载的 .ipa 文件。",
+    "在设备的“设置 → 通用 → VPN 与设备管理”中信任开发者证书；iOS 16 及以上还需开启“开发者模式”。",
+    "免费 Apple ID 的签名有效期为 7 天，到期前用 iLoader 重新安装。",
   ],
   android: [
     "下载 .apk 后，在浏览器或文件管理器中允许安装未知来源应用。",
@@ -192,6 +192,42 @@ export default function AppDownloadPage() {
             )
           })}
         </div>
+
+        <section
+          aria-labelledby="sidestore-heading"
+          className="mt-8 rounded-xl border bg-muted/20 p-5"
+        >
+          <h3 id="sidestore-heading" className="text-sm font-semibold">
+            iOS：使用 SideStore 自动续签
+          </h3>
+          <p className="mt-2 text-sm/6 text-muted-foreground">
+            SideStore 可以管理并自动刷新通过它安装的 IPA。若想使用自动续签，
+            请先用 iLoader 安装 SideStore，再从 SideStore 安装 IMSWeb。
+          </p>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm/6 text-muted-foreground">
+            <li>
+              打开 iLoader，选择设备并执行 Install
+              SideStore，按提示在设备上信任开发者证书并开启开发者模式。
+            </li>
+            <li>
+              打开 SideStore，登录同一个 Apple ID，连接 LocalDevVPN，并先刷新
+              SideStore 自身。
+            </li>
+            <li>
+              在 SideStore 的 My Apps 中点击添加，选择已下载的 IMSWeb .ipa
+              安装；通过 iLoader 直接安装的 IMSWeb 不会由 SideStore 自动续签。
+            </li>
+            <li>
+              保持 LocalDevVPN 与后台刷新可用。SideStore
+              会在签名到期前尝试自动刷新； 若系统限制了后台执行，请在到期前打开
+              SideStore 手动刷新。
+            </li>
+          </ol>
+          <p className="mt-3 text-xs text-muted-foreground">
+            免费 Apple ID 同时最多保留 3 个自签应用（包括 SideStore 本身），
+            并受每周 10 个 App ID 的限制。
+          </p>
+        </section>
 
         <Alert className="mt-8">
           <InfoIcon aria-hidden="true" />

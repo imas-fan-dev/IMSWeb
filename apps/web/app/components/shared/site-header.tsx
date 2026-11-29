@@ -1,4 +1,9 @@
-import { BookOpenTextIcon, HouseIcon, MenuIcon } from "lucide-react"
+import {
+  BookOpenTextIcon,
+  HouseIcon,
+  MenuIcon,
+  SmartphoneIcon,
+} from "lucide-react"
 import {
   useLayoutEffect,
   useRef,
@@ -182,6 +187,15 @@ export function SiteHeader({
             {t("brand.name")}
           </span>
         </NavigationLink>
+
+        <Button
+          render={<NavigationLink to="/app" title={t("footer.appDownload")} />}
+          nativeButton={false}
+          className="lg:hidden"
+        >
+          <SmartphoneIcon aria-hidden="true" />
+          {t("footer.appDownload")}
+        </Button>
 
         <nav
           className="ml-auto hidden items-center lg:flex"

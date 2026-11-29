@@ -53,7 +53,7 @@ export function PlatformAccountMenu() {
           <Button
             type="button"
             variant="outline"
-            size="icon-lg"
+            size="icon"
             className="shrink-0"
             aria-label={triggerLabel}
           />

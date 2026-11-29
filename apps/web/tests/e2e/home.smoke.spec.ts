@@ -474,17 +474,23 @@ test.describe("home smoke", () => {
         directory.getByRole("link", { name: /剧情站/ })
       ).toHaveAttribute("href", "/wiki")
 
+      if (isMobile) {
+        await expect(
+          page
+            .getByRole("banner")
+            .getByRole("button", { name: /APP下载|Download app/ })
+        ).toHaveAttribute("href", "/app")
+      }
       await expect(
         page.getByRole("contentinfo").getByRole("link", {
           name: /剧情站|Story Archive/,
         })
-      ).toHaveAttribute("href", "/wiki/")
-      if (process.env.CAPTURE_HEADER_QA === "1") {
-        await page.getByRole("contentinfo").scrollIntoViewIfNeeded()
-        await page.screenshot({
-          path: `/tmp/imsweb-footer-story-site-${isMobile ? "mobile" : "desktop"}.png`,
+      ).toHaveCount(0)
+      await expect(
+        page.getByRole("contentinfo").getByRole("button", {
+          name: /APP下载|Download app/,
         })
-      }
+      ).toHaveCount(0)
       await expect(
         directory.locator('a[href="/community/cards"]')
       ).toBeVisible()

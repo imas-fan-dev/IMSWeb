@@ -19,17 +19,8 @@ export function SiteFooter() {
           <NavigationLink to="/about" className="hover:text-foreground">
             {t("footer.about")}
           </NavigationLink>
-          <NavigationLink to="/app" className="hover:text-foreground">
-            {t("footer.app")}
-          </NavigationLink>
           <NavigationLink to="/admin/login" className="hover:text-foreground">
             {t("footer.admin")}
-          </NavigationLink>
-          <NavigationLink
-            to="/wiki/"
-            className="inline-flex items-center gap-1 hover:text-foreground"
-          >
-            {t("navigation.storySite")}
           </NavigationLink>
           <NavigationLink to="/policy" className="hover:text-foreground">
             {t("footer.policy")}

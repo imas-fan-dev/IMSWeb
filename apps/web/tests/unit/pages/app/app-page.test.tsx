@@ -49,8 +49,18 @@ describe("App download page", () => {
     renderPage()
 
     expect(screen.getByRole("heading", { name: "安装步骤" })).toBeTruthy()
-    expect(screen.getAllByText(/Sideloadly/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/免费 Apple ID 的签名有效期为 7 天/)).toBeTruthy()
+    expect(screen.getAllByText(/iLoader/).length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole("heading", { name: "iOS：使用 SideStore 自动续签" })
+    ).toBeTruthy()
+    expect(
+      screen.getByText(
+        /通过 iLoader 直接安装的 IMSWeb 不会由 SideStore 自动续签/
+      )
+    ).toBeTruthy()
+    expect(
+      screen.getAllByText(/免费 Apple ID 的签名有效期为 7 天/).length
+    ).toBeGreaterThan(0)
     expect(screen.getByRole("alert")).toHaveTextContent("已知限制")
   })
 
