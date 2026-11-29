@@ -59,6 +59,10 @@ const SPA_ROUTE_CASES: Record<
         positive: ['/admin', '/admin/', '/admin/login', '/admin/login/', '/admin/chronicle/pending'],
         negative: ['/admin%2Flogin', '/ad%6Din/login', '/admin//']
     },
+    policy: {
+        positive: ['/policy', '/policy/'],
+        negative: ['/policy/extra', '/policy//']
+    },
     'information/:contentId': {
         positive: ['/information/info-example-001'],
         negative: ['/information/one/two']
