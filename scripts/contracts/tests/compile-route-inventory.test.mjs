@@ -141,17 +141,17 @@ test.describe('route inventory compiler', () => {
     ));
 
     assert.deepEqual(current.counts, {
-      mountedRegistrations: 456,
-      mountedMethodPaths: 350,
+      mountedRegistrations: 457,
+      mountedMethodPaths: 351,
       noInputRoutes: 106,
-      requestCarriers: 465,
+      requestCarriers: 466,
       policies: {
-        reject: 128,
+        reject: 129,
         "accept-and-project": 223,
         passthrough: 17,
         "non-object-applicable": 97,
       },
-      responses: { total: 898, json: 828, nonJson: 70 },
+      responses: { total: 899, json: 829, nonJson: 70 },
       unresolved: 0,
     });
     assert.deepEqual(current.baseline, {
@@ -166,6 +166,7 @@ test.describe('route inventory compiler', () => {
       { module: "@imsweb/contracts/fudaba", symbol: "adminFudabaGuestSubmissionSettingsRequestSchema", kind: "json", method: "PUT", path: "/api/admin/cards/guest-submission", carriers: 1, policy: "reject", actualCarriers: 1 },
       { module: "@imsweb/contracts/catalog", symbol: "adminCatalogStoryTargetRequestSchema", kind: "json", method: "POST", path: "/api/admin/catalog/story-target", carriers: 1, policy: "reject", actualCarriers: 1 },
       { module: "@imsweb/contracts/catalog", symbol: "adminCatalogCreateCharacterRequestSchema", kind: "json", method: "POST", path: "/api/admin/catalog/characters", carriers: 1, policy: "reject", actualCarriers: 1 },
+      { module: "@imsweb/contracts/catalog", symbol: "adminCatalogCharacterStatusRequestSchema", kind: "json", method: "PUT", path: "/api/admin/catalog/character-status", carriers: 1, policy: "reject", actualCarriers: 1 },
       { module: "@imsweb/contracts/catalog", symbol: "adminCatalogDefaultProfileRequestSchema", kind: "json", method: "PUT", path: "/api/admin/catalog/default-profile", carriers: 1, policy: "reject", actualCarriers: 1 },
       { module: "@imsweb/contracts/catalog", symbol: "adminCatalogProfileRequestSchema", kind: "json", method: "PUT", path: "/api/admin/catalog/profiles", carriers: 1, policy: "reject", actualCarriers: 1 },
       { module: "@imsweb/contracts/catalog", symbol: "adminCatalogGroupKindRequestSchema", kind: "json", method: "PUT", path: "/api/admin/catalog/group-kind", carriers: 1, policy: "reject", actualCarriers: 1 },

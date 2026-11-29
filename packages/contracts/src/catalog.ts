@@ -197,6 +197,9 @@ export type AdminCatalogStoryTargetResponse = z.infer<typeof adminCatalogStoryTa
 export const adminCatalogDefaultProfileRequestSchema = z
   .object({ ownerId: id, profileId: id, revision })
   .strict();
+export const adminCatalogCharacterStatusRequestSchema = z
+  .object({ ownerId: id, revision, retired: z.boolean() })
+  .strict();
 export type AdminCatalogCreateCharacterRequest = z.infer<
   typeof adminCatalogCreateCharacterRequestSchema
 >;
@@ -205,6 +208,9 @@ export type AdminCatalogCreateCharacterResponse = z.infer<
 >;
 export type AdminCatalogDefaultProfileRequest = z.infer<
   typeof adminCatalogDefaultProfileRequestSchema
+>;
+export type AdminCatalogCharacterStatusRequest = z.infer<
+  typeof adminCatalogCharacterStatusRequestSchema
 >;
 
 export const adminCatalogBindingRequestSchema = z

@@ -39,7 +39,7 @@ import {
   catalogWorkspaceList,
   characterWorkspaceAddress,
 } from "./catalog-workspace-model"
-import { CatalogCharacterRetireButton } from "./components/catalog-character-retire-button"
+import { CatalogCharacterStatusToggle } from "./components/catalog-character-status-toggle"
 
 export function meta() {
   return [{ title: "角色档案 | IMSWeb" }]
@@ -78,6 +78,9 @@ function CatalogWorkspace() {
   const kind = params.get("kind") === "group" ? "group" : "character"
   const query = params.get("query") ?? ""
   const category = params.get("category") ?? "all"
+  const status = params.get("status")
+  const statusFilter =
+    status === "active" || status === "retired" ? status : "all"
   const includeMissing = params.get("includeMissing") === "1"
   const project = params.has("projectId")
     ? catalog?.projects.find((p) => String(p.id) === params.get("projectId"))
@@ -95,6 +98,7 @@ function CatalogWorkspace() {
     projectId: project?.id,
     query,
     category,
+    status: statusFilter,
     includeMissing,
     ownerId: params.get("ownerId"),
     page: params.get("page"),
@@ -201,6 +205,30 @@ function CatalogWorkspace() {
                   {p.name}
                 </SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="catalog-workspace-status">使用状态</FieldLabel>
+          <Select
+            items={[
+              { value: "all", label: "全部状态" },
+              { value: "active", label: "使用中" },
+              { value: "retired", label: "已停用" },
+            ]}
+            value={statusFilter}
+            disabled={busy}
+            onValueChange={(value) =>
+              filter("status", value === "all" ? "" : (value ?? ""))
+            }
+          >
+            <SelectTrigger id="catalog-workspace-status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部状态</SelectItem>
+              <SelectItem value="active">使用中</SelectItem>
+              <SelectItem value="retired">已停用</SelectItem>
             </SelectContent>
           </Select>
         </Field>
@@ -384,6 +412,18 @@ function CatalogWorkspace() {
                 className="min-w-0"
                 contentClassName="p-4 sm:p-6"
               >
+                {canWrite && selectedCharacter ? (
+                  <CatalogCharacterStatusToggle
+                    key={`${selectedCharacter.id}/${selectedCharacter.revision}`}
+                    owner={selectedCharacter}
+                    disabled={busy}
+                    onBusyChange={setBusy}
+                    onChanged={async () => {
+                      filter("ownerId", String(selectedCharacter.id))
+                      await load()
+                    }}
+                  />
+                ) : null}
                 <CatalogProfileEditor
                   key={`${kind}/${selected.id}/${project.id}`}
                   kind={kind}
@@ -399,20 +439,6 @@ function CatalogWorkspace() {
                     filter("ownerId", String(selected.id))
                   }}
                 />
-                {canWrite && selectedCharacter && !selectedCharacter.retired ? (
-                  <div className="mt-6 border-t pt-4">
-                    <CatalogCharacterRetireButton
-                      key={selectedCharacter.id}
-                      owner={selectedCharacter}
-                      disabled={busy}
-                      onBusyChange={setBusy}
-                      onRetired={async () => {
-                        filter("ownerId", String(selectedCharacter.id))
-                        await load()
-                      }}
-                    />
-                  </div>
-                ) : null}
               </AdminPanel>
             ) : (
               <AdminEmptyState

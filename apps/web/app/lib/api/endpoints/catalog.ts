@@ -6,6 +6,7 @@ import {
   adminCatalogMutationSchema,
   adminCatalogSchema,
   adminCatalogCreateCharacterResponseSchema,
+  type AdminCatalogCharacterStatusRequest,
   type AdminCatalogCreateCharacterRequest,
   type AdminCatalogDefaultProfileRequest,
   type AdminCatalogBindingRequest,
@@ -61,6 +62,20 @@ export function createAdminCatalogCharacter(
     `${path}/characters`,
     input,
     parsed(adminCatalogCreateCharacterResponseSchema, {
+      errorSchema: adminCatalogHttpErrorSchema,
+      meta: withBackofficeCsrf(),
+      name: PUBLIC_CACHE_INVALIDATION_SOURCE.wiki,
+    })
+  )
+}
+
+export function setAdminCatalogCharacterStatus(
+  input: AdminCatalogCharacterStatusRequest
+) {
+  return adminApiClient.Put(
+    `${path}/character-status`,
+    input,
+    parsed(adminCatalogMutationSchema, {
       errorSchema: adminCatalogHttpErrorSchema,
       meta: withBackofficeCsrf(),
       name: PUBLIC_CACHE_INVALIDATION_SOURCE.wiki,

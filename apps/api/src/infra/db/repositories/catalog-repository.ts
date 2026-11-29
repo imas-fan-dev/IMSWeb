@@ -2,6 +2,7 @@ import type {
     AdminCatalogBindingRequest,
     AdminCatalogStoryTargetResponse,
     AdminCatalogCreateCharacterRequest,
+    AdminCatalogCharacterStatusRequest,
     AdminCatalogDefaultProfileRequest,
     AdminCatalogGroupKindRequest,
     AdminCatalogMediaRequest,
@@ -201,6 +202,40 @@ export class SqlCatalogRepository implements CatalogRepository {
                 profiles: groupProfiles.filter((p) => p.ownerId === g.id),
             })),
         };
+    }
+
+    async setCharacterRetired(
+        input: AdminCatalogCharacterStatusRequest,
+    ): Promise<void> {
+        await this.database.transaction(async (database) => {
+            const owner = await queryOne<{
+                revision: number;
+                retired: boolean;
+                is_fallback: boolean;
+            }>(
+                database,
+                `SELECT c.revision,c.deleted_at IS NOT NULL AS retired,p.is_fallback
+                 FROM catalog_characters c
+                 JOIN catalog_character_project_profiles p ON p.id=c.default_profile_id
+                 WHERE c.id=? FOR UPDATE OF c`,
+                [input.ownerId],
+            );
+            if (!owner) fail('人物不存在', 404);
+            if (owner.revision !== input.revision)
+                fail('人物状态已变更，请刷新后重试');
+            if (input.retired && owner.is_fallback)
+                fail('通用兜底人物不能停用', 400);
+            if (owner.retired === input.retired) return;
+            await executeSql(
+                database,
+                input.retired
+                    ? `UPDATE catalog_characters SET deleted_at=CURRENT_TIMESTAMP,
+                         updated_at=CURRENT_TIMESTAMP,revision=revision+1 WHERE id=?`
+                    : `UPDATE catalog_characters SET deleted_at=NULL,
+                         updated_at=CURRENT_TIMESTAMP,revision=revision+1 WHERE id=?`,
+                [input.ownerId],
+            );
+        });
     }
 
     async saveProfile(input: AdminCatalogProfileRequest): Promise<void> {

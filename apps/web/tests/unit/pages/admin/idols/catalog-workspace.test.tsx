@@ -14,6 +14,7 @@ import {
 } from "@/tests/unit/support/auth-cookies"
 import { I18nTestProvider, renderPage } from "@/tests/unit/support/harness"
 import type {
+  AdminCatalogCharacterStatusRequest,
   AdminCatalogCreateCharacterRequest,
   AdminCatalogProfileRequest,
   AdminSession,
@@ -119,9 +120,32 @@ describe("central idol project workspace", () => {
     expect(
       screen.queryByRole("button", { name: "保存档案" })
     ).not.toBeInTheDocument()
+    expect(screen.getByRole("checkbox", { name: "停用人物" })).toBeChecked()
+    expect(screen.getByRole("checkbox", { name: "停用人物" })).toBeEnabled()
+  })
+
+  it("keeps retired identities listed and filters them by status", async () => {
+    const data = createAdminCatalog()
+    data.characters[0].retired = true
+    installFetchMock(async () => jsonResponse(data))
+    show("op", "/admin/idols?projectId=1")
+    const user = userEvent.setup()
     expect(
-      screen.queryByRole("button", { name: "停用人物" })
-    ).not.toBeInTheDocument()
+      await screen.findByRole("button", { name: /天海春香（已停用）/ })
+    ).toBeVisible()
+    await user.click(screen.getByRole("combobox", { name: "使用状态" }))
+    await user.click(await screen.findByRole("option", { name: "使用中" }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /天海春香（已停用）/ })
+      ).not.toBeInTheDocument()
+    )
+    expect(screen.getByText("没有符合条件的资料。")).toBeVisible()
+    await user.click(screen.getByRole("combobox", { name: "使用状态" }))
+    await user.click(await screen.findByRole("option", { name: "已停用" }))
+    expect(
+      await screen.findByRole("button", { name: /天海春香（已停用）/ })
+    ).toBeVisible()
   })
 
   it.each([
@@ -137,32 +161,40 @@ describe("central idol project workspace", () => {
     }
   )
 
-  it("retires the identity from the same workspace with its current revision", async () => {
+  it("toggles retirement and restoration from the same workspace", async () => {
     const data = createAdminCatalog()
     data.characters[0].revision = 6
-    const writes: string[] = []
+    const writes: AdminCatalogCharacterStatusRequest[] = []
     installFetchMock(async (input, init) => {
       const request = requestFrom(input, init)
-      if (request.method === "DELETE") {
-        writes.push(new URL(request.url).pathname)
-        expect(new URL(request.url).searchParams.get("revision")).toBe("6")
+      if (request.method === "PUT") {
+        expect(new URL(request.url).pathname).toBe(
+          "/api/admin/catalog/character-status"
+        )
         expect(request.headers.get("x-csrftoken")).toBe("catalog-csrf")
-        data.characters[0].retired = true
-        return jsonResponse({ success: true, id: 20 })
+        const body: AdminCatalogCharacterStatusRequest = await request.json()
+        writes.push(body)
+        data.characters[0].retired = body.retired
+        data.characters[0].revision = body.revision + 1
+        return jsonResponse({ success: true })
       }
       return jsonResponse(data)
     })
     show()
     const user = userEvent.setup()
-    await user.click(await screen.findByRole("button", { name: "停用人物" }))
-    expect(screen.getByRole("alertdialog")).toHaveTextContent(
-      "已有名片和认领关联继续保留"
-    )
-    await user.click(screen.getByRole("button", { name: "确认停用" }))
+    await user.click(await screen.findByRole("checkbox", { name: "停用人物" }))
     await waitFor(() =>
       expect(screen.getByLabelText("CV（声优）")).toBeDisabled()
     )
-    expect(writes).toEqual(["/api/admin/cards/characters/20"])
+    expect(writes).toEqual([{ ownerId: 20, revision: 6, retired: true }])
+    await user.click(screen.getByRole("checkbox", { name: "停用人物" }))
+    await waitFor(() =>
+      expect(screen.getByLabelText("CV（声优）")).toBeEnabled()
+    )
+    expect(writes).toEqual([
+      { ownerId: 20, revision: 6, retired: true },
+      { ownerId: 20, revision: 7, retired: false },
+    ])
   })
 
   it("keeps the same character selected when switching to another project", async () => {

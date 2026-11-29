@@ -71,6 +71,7 @@ describe("catalogWorkspaceList character ordering", () => {
       projectId: 1,
       query: "",
       category: "all",
+      status: "all",
       includeMissing: false,
       ownerId: null,
       page: null,
