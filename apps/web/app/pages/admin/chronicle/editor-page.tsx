@@ -238,7 +238,12 @@ export default function AdminChronicleEditorPage({
             />
           </AdminField>
           <AdminField label="正文">
-            <RichTextEditor value={body} onChange={setBody} onUpload={upload} />
+            <RichTextEditor
+              value={body}
+              onChange={setBody}
+              onUpload={upload}
+              uploadDisabled={!article}
+            />
           </AdminField>
         </div>
       </AdminPanel>

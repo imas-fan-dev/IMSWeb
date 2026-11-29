@@ -489,10 +489,7 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
 
   async function upload(file: File, usage: "cover" | "body") {
     const articleId = Number(article?.article_id)
-    if (!articleId) {
-      toast.error("请先保存草稿，再上传图片")
-      throw new Error("文章尚未创建")
-    }
+    if (!articleId) throw new Error("请先保存草稿，再上传图片")
     const asset = await uploadEditorialAsset(
       articleId,
       file,
@@ -809,6 +806,7 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
                   markDirty()
                 }}
                 onUpload={(file) => upload(file, "body")}
+                uploadDisabled={!article}
               />
             </section>
             <p className="mt-6 border-t pt-4 text-xs text-muted-foreground">

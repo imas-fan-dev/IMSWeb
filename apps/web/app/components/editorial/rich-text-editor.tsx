@@ -19,8 +19,10 @@ import {
   Undo2Icon,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 
 import { Button } from "~/components/ui/button"
+import { adminErrorMessage } from "~/lib/admin-error"
 
 type Asset = { id: number; public_path: string; alt_text: string }
 
@@ -29,12 +31,16 @@ export function RichTextEditor({
   onChange,
   onUpload,
   allowImages = true,
+  uploadDisabled = false,
+  uploadDisabledHint = "请先保存草稿，再上传图片",
   variant = "default",
 }: {
   value: Record<string, unknown>
   onChange: (value: Record<string, unknown>) => void
   onUpload?: (file: File) => Promise<Asset>
   allowImages?: boolean
+  uploadDisabled?: boolean
+  uploadDisabledHint?: string
   variant?: "default" | "article"
 }) {
   const fileRef = useRef<HTMLInputElement>(null)
@@ -78,6 +84,10 @@ export function RichTextEditor({
 
   async function insertImage(file: File | undefined) {
     if (!file || !editor || !onUpload) return
+    if (uploadDisabled) {
+      toast.error(uploadDisabledHint)
+      return
+    }
     setUploading(true)
     try {
       const asset = await onUpload(file)
@@ -93,6 +103,8 @@ export function RichTextEditor({
           },
         } as never)
         .run()
+    } catch (error) {
+      toast.error(adminErrorMessage(error))
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ""
@@ -340,7 +352,8 @@ export function RichTextEditor({
                     ? "ml-auto border-primary/20 bg-background/80 hover:bg-primary/8"
                     : undefined
                 }
-                disabled={uploading}
+                disabled={uploading || uploadDisabled}
+                title={uploadDisabled ? uploadDisabledHint : undefined}
                 onClick={() => fileRef.current?.click()}
               >
                 <ImagePlusIcon data-icon="inline-start" />
