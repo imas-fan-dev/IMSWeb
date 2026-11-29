@@ -81,7 +81,7 @@ describe("PlatformAccountMenu", () => {
     renderMenu()
 
     const trigger = screen.getByRole("button", { name: "帐号：未登录" })
-    expect(trigger).toHaveClass("size-9")
+    expect(trigger).toHaveClass("size-8")
     await userEvent.click(trigger)
 
     expect(screen.getByText("未登录")).toBeVisible()
@@ -100,7 +100,7 @@ describe("PlatformAccountMenu", () => {
     renderMenu()
 
     const trigger = screen.getByRole("button", { name: "帐号状态加载中" })
-    expect(trigger).toHaveClass("size-9")
+    expect(trigger).toHaveClass("size-8")
     await userEvent.click(trigger)
     expect(screen.getByText("正在载入帐号")).toBeVisible()
   })
@@ -114,7 +114,7 @@ describe("PlatformAccountMenu", () => {
     const trigger = screen.getByRole("button", {
       name: "帐号：Platform Producer",
     })
-    expect(trigger).toHaveClass("size-9")
+    expect(trigger).toHaveClass("size-8")
     await userEvent.click(trigger)
 
     expect(screen.getByText("Platform Producer")).toBeVisible()
