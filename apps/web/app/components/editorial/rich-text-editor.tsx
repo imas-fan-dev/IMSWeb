@@ -70,6 +70,7 @@ export function RichTextEditor({
 }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const valueRef = useRef(value)
+  const syncingRef = useRef(false)
   const [uploading, setUploading] = useState(false)
   const editor = useEditor({
     immediatelyRender: false,
@@ -152,8 +153,8 @@ export function RichTextEditor({
     },
     content: value,
     onUpdate: ({ editor: current }) => {
+      if (syncingRef.current) return
       const next = current.getJSON() as Record<string, unknown>
-      // setContent from the controlled value must not mark the draft dirty.
       if (JSON.stringify(next) !== JSON.stringify(valueRef.current)) {
         onChange(next)
       }
@@ -167,7 +168,11 @@ export function RichTextEditor({
   useEffect(() => {
     if (!editor) return
     const current = JSON.stringify(editor.getJSON())
-    if (current !== JSON.stringify(value)) editor.commands.setContent(value)
+    if (current !== JSON.stringify(value)) {
+      syncingRef.current = true
+      editor.commands.setContent(value)
+      syncingRef.current = false
+    }
   }, [editor, value])
 
   async function insertImages(files: File[]) {

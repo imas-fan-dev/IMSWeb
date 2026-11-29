@@ -106,6 +106,12 @@ describe("AdminChronicleEditorPage", () => {
       screen.getByText("文章内容").closest('[data-slot="card"]')
     ).toHaveClass("overflow-visible")
     expect(mocks.createChronicle).not.toHaveBeenCalled()
+    expect(mocks.blockerWhen).toBe(false)
+
+    fireEvent.change(screen.getByDisplayValue("已载入的编年史"), {
+      target: { value: "改了标题" },
+    })
+    expect(mocks.blockerWhen).toBe(true)
   })
 
   it("offers an overwrite save with the server revision after a conflict", async () => {
