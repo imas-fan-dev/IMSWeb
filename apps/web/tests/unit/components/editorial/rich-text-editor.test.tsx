@@ -40,6 +40,18 @@ describe("RichTextEditor", () => {
         '"type":"image"'
       )
     })
-    expect(screen.getByAltText("正文图片")).toBeInTheDocument()
+    const image = screen.getByAltText("正文图片")
+    fireEvent.click(image)
+    const altButton = screen.getByRole("button", { name: "图片说明" })
+    await waitFor(() => expect(altButton).toBeEnabled())
+    fireEvent.click(altButton)
+    fireEvent.change(screen.getByRole("textbox", { name: "图片说明" }), {
+      target: { value: "舞台全景" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "保存说明" }))
+
+    await waitFor(() =>
+      expect(screen.getByAltText("舞台全景")).toBeInTheDocument()
+    )
   })
 })

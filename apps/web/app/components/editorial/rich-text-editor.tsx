@@ -6,6 +6,7 @@ import {
   BoldIcon,
   Heading2Icon,
   Heading3Icon,
+  ImageIcon,
   ImagePlusIcon,
   ItalicIcon,
   LinkIcon,
@@ -23,6 +24,15 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { Button } from "~/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog"
+import { Input } from "~/components/ui/input"
 import { adminErrorMessage } from "~/lib/admin-error"
 
 type Asset = { id: number; public_path: string; alt_text: string }
@@ -72,6 +82,8 @@ export function RichTextEditor({
   const valueRef = useRef(value)
   const syncingRef = useRef(false)
   const [uploading, setUploading] = useState(false)
+  const [altOpen, setAltOpen] = useState(false)
+  const [altValue, setAltValue] = useState("")
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
@@ -209,6 +221,23 @@ export function RichTextEditor({
   async function insertImage(file: File | undefined) {
     if (!file) return
     await insertImages([file])
+  }
+
+  function openImageAlt() {
+    if (!editor) return
+    const alt = editor.getAttributes("image").alt
+    setAltValue(typeof alt === "string" ? alt : "")
+    setAltOpen(true)
+  }
+
+  function saveImageAlt() {
+    if (!editor) return
+    editor
+      .chain()
+      .focus()
+      .updateAttributes("image", { alt: altValue.trim() })
+      .run()
+    setAltOpen(false)
   }
 
   function setLink() {
@@ -436,6 +465,21 @@ export function RichTextEditor({
           </div>
           {allowImages && onUpload ? (
             <>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={!editor.isActive("image")}
+                title={
+                  editor.isActive("image")
+                    ? "编辑选中图片的说明"
+                    : "先选中正文中的图片"
+                }
+                onClick={openImageAlt}
+              >
+                <ImageIcon data-icon="inline-start" />
+                图片说明
+              </Button>
               <input
                 ref={fileRef}
                 type="file"
@@ -471,6 +515,41 @@ export function RichTextEditor({
             : "min-h-64 max-w-none p-4 focus-within:outline-none [&_.ProseMirror_a]:font-medium [&_.ProseMirror_a]:break-all [&_.ProseMirror_a]:text-primary [&_.ProseMirror_a]:underline [&_.ProseMirror_a]:decoration-primary/50 [&_.ProseMirror_a]:underline-offset-4 [&_.ProseMirror_a:hover]:decoration-primary [&_.ProseMirror_h2]:mt-6 [&_.ProseMirror_h2]:text-xl/7 [&_.ProseMirror_h2]:font-semibold [&_.ProseMirror_h3]:mt-4 [&_.ProseMirror_h3]:text-lg/6 [&_.ProseMirror_h3]:font-semibold [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_ol]:my-3 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_ol_ol]:my-1 [&_.ProseMirror_ol_ul]:my-1 [&_.ProseMirror_ul]:my-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ul_ol]:my-1 [&_.ProseMirror_ul_ul]:my-1"
         }
       />
+      <Dialog open={altOpen} onOpenChange={setAltOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>图片说明</DialogTitle>
+            <DialogDescription>
+              描述图片内容，供屏幕阅读器使用。最多 240 个字符。
+            </DialogDescription>
+          </DialogHeader>
+          <label className="grid gap-2 text-sm font-medium">
+            说明文字
+            <Input
+              value={altValue}
+              maxLength={240}
+              autoFocus
+              aria-label="图片说明"
+              onChange={(event) => setAltValue(event.target.value)}
+            />
+          </label>
+          <p className="text-right text-xs text-muted-foreground">
+            {altValue.length}/240
+          </p>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setAltOpen(false)}
+            >
+              取消
+            </Button>
+            <Button type="button" onClick={saveImageAlt}>
+              保存说明
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
