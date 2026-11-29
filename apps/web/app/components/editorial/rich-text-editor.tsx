@@ -1,3 +1,4 @@
+import { publicUploadsPath } from "@imsweb/contracts/paths"
 import { useEditor, EditorContent } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import Image from "@tiptap/extension-image"
@@ -25,6 +26,29 @@ import { Button } from "~/components/ui/button"
 import { adminErrorMessage } from "~/lib/admin-error"
 
 type Asset = { id: number; public_path: string; alt_text: string }
+
+const ARTICLE_ASSET_PREFIX = `${publicUploadsPath("/articles")}/`
+
+function imageFiles(data: DataTransfer | null | undefined): File[] {
+  return Array.from(data?.files ?? []).filter((file) =>
+    file.type.startsWith("image/")
+  )
+}
+
+function withoutInvalidImages(html: string): {
+  html: string
+  removed: number
+} {
+  if (!html.trim()) return { html: "", removed: 0 }
+  const parsed = new DOMParser().parseFromString(html, "text/html")
+  const images = Array.from(parsed.querySelectorAll("img"))
+  const invalid = images.filter(
+    (image) =>
+      !(image.getAttribute("src") ?? "").startsWith(ARTICLE_ASSET_PREFIX)
+  )
+  invalid.forEach((image) => image.remove())
+  return { html: parsed.body.innerHTML, removed: invalid.length }
+}
 
 export function RichTextEditor({
   value,
@@ -58,10 +82,56 @@ export function RichTextEditor({
       }),
       Image.extend({
         addAttributes() {
-          return { ...this.parent?.(), assetId: { default: null } }
+          return {
+            ...this.parent?.(),
+            assetId: {
+              default: null,
+              parseHTML: (element) => element.getAttribute("data-asset-id"),
+              renderHTML: (attributes) =>
+                attributes.assetId
+                  ? { "data-asset-id": attributes.assetId }
+                  : {},
+            },
+          }
         },
       }).configure({ allowBase64: false }),
     ],
+    editorProps: {
+      handlePaste: (_view, event) => {
+        if (!allowImages) return false
+        const files = imageFiles(event.clipboardData)
+        if (files.length > 0) {
+          event.preventDefault()
+          void insertImages(files)
+          return true
+        }
+        const html = event.clipboardData?.getData("text/html") ?? ""
+        if (!/<img\b/i.test(html)) return false
+        event.preventDefault()
+        const cleaned = withoutInvalidImages(html)
+        if (cleaned.html) {
+          editor?.commands.insertContent(cleaned.html)
+        }
+        if (cleaned.removed > 0) {
+          toast.error("外部图片无法直接粘贴，请使用“插入图片”上传")
+        }
+        return true
+      },
+      handleDrop: (_view, event) => {
+        if (!allowImages) return false
+        const files = imageFiles(event.dataTransfer)
+        if (files.length > 0) {
+          event.preventDefault()
+          void insertImages(files)
+          return true
+        }
+        const html = event.dataTransfer?.getData("text/html") ?? ""
+        if (!/<img\b/i.test(html)) return false
+        event.preventDefault()
+        toast.error("外部图片无法直接拖入，请使用“插入图片”上传")
+        return true
+      },
+    },
     content: value,
     onUpdate: ({ editor: current }) => {
       const next = current.getJSON() as Record<string, unknown>
@@ -82,33 +152,40 @@ export function RichTextEditor({
     if (current !== JSON.stringify(value)) editor.commands.setContent(value)
   }, [editor, value])
 
-  async function insertImage(file: File | undefined) {
-    if (!file || !editor || !onUpload) return
+  async function insertImages(files: File[]) {
+    if (!editor || !onUpload || files.length === 0) return
     if (uploadDisabled) {
       toast.error(uploadDisabledHint)
       return
     }
     setUploading(true)
     try {
-      const asset = await onUpload(file)
-      editor
-        .chain()
-        .focus()
-        .insertContent({
-          type: "image",
-          attrs: {
-            src: asset.public_path,
-            alt: asset.alt_text,
-            assetId: asset.id,
-          },
-        } as never)
-        .run()
+      for (const file of files) {
+        const asset = await onUpload(file)
+        editor
+          .chain()
+          .focus()
+          .insertContent({
+            type: "image",
+            attrs: {
+              src: asset.public_path,
+              alt: asset.alt_text,
+              assetId: asset.id,
+            },
+          } as never)
+          .run()
+      }
     } catch (error) {
       toast.error(adminErrorMessage(error))
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ""
     }
+  }
+
+  async function insertImage(file: File | undefined) {
+    if (!file) return
+    await insertImages([file])
   }
 
   function setLink() {
