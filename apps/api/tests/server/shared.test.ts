@@ -80,6 +80,44 @@ import { test } from 'vitest';
             );
         });
 
+        test('editorial writes use the larger article body limit', async () => {
+            const app = new Hono<AppEnvironment>();
+            app.use('*', jsonBodyLimit());
+            app.put(adminApiPath('/community-posts/1'), (c) => c.json({ reached: true }));
+
+            const accepted = JSON.stringify({ body: 'x'.repeat(150 * 1024) });
+            const acceptedResponse = await app.request(
+                adminApiPath('/community-posts/1'),
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Content-Length': String(accepted.length),
+                    },
+                    body: accepted,
+                },
+            );
+            assert.equal(acceptedResponse.status, 200);
+
+            const rejected = JSON.stringify({ body: 'x'.repeat(601 * 1024) });
+            const rejectedResponse = await app.request(
+                adminApiPath('/community-posts/1'),
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Content-Length': String(rejected.length),
+                    },
+                    body: rejected,
+                },
+            );
+            await assertRawJsonConforms(rejectedResponse.clone(), 413, errorResponseSchema);
+            assert.match(
+                ((await rejectedResponse.json()) as { error: string }).error,
+                /600 KiB/,
+            );
+        });
+
         test('central application JSON errors conform to the common error contract', async () => {
             const app = createHonoApp(() => ({}));
             app.get('/api/contract-error/:status', (c) => {

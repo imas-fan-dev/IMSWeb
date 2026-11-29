@@ -6,6 +6,7 @@ import { isDynamicBusinessRequest, validatedRequestPath } from '@/middleware/rat
 
 export const JSON_BODY_MAX_BYTES = 100 * 1024;
 export const INFORMATION_JSON_BODY_MAX_BYTES = 600 * 1024;
+export const EDITORIAL_JSON_BODY_MAX_BYTES = 600 * 1024;
 
 function isJsonContentType(value: string | undefined): boolean {
     if (!value) return false;
@@ -47,7 +48,7 @@ function shouldLimitBody(request: Request, pathname: string): boolean {
 
 function tooLarge(maxBytes: number): Response {
     const body = {
-        error: `JSON body exceeds ${maxBytes} byte limit`,
+        error: `请求正文过大，最多 ${Math.floor(maxBytes / 1024)} KiB`,
     } satisfies ErrorResponse;
     return Response.json(
         body,
@@ -55,12 +56,24 @@ function tooLarge(maxBytes: number): Response {
     );
 }
 
+function isEditorialWrite(method: string, pathname: string): boolean {
+    if (!['POST', 'PUT'].includes(method.toUpperCase())) return false;
+    return ['/community-posts', '/events', '/chronicle'].some((base) => {
+        const prefix = adminApiPath(base);
+        return pathname === prefix || pathname.startsWith(`${prefix}/`);
+    });
+}
+
 function routeBodyMaxBytes(request: Request, pathname: string, fallback: number): number {
+    const method = request.method.toUpperCase();
     if (
-        ['POST', 'PUT'].includes(request.method.toUpperCase()) &&
+        ['POST', 'PUT'].includes(method) &&
         (pathname === adminApiPath('/information') || pathname.startsWith(adminApiPath('/information/')))
     ) {
         return INFORMATION_JSON_BODY_MAX_BYTES;
+    }
+    if (isEditorialWrite(method, pathname)) {
+        return EDITORIAL_JSON_BODY_MAX_BYTES;
     }
     return fallback;
 }
