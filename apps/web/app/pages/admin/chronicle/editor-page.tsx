@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { FileTextIcon, LoaderCircleIcon } from "lucide-react"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { useNavigation } from "~/lib/navigation/use-navigation"
 import { toast } from "sonner"
 
 import { RichTextEditor } from "~/components/editorial/rich-text-editor"
 import {
+  AdminEmptyState,
   AdminField,
   AdminPageHeader,
   AdminPanel,
@@ -32,6 +34,7 @@ export default function AdminChronicleEditorPage({
 }: Route.ComponentProps) {
   const navigate = useNavigation()
   const isNew = params.entryId === "new"
+  const entryId = Number(params.entryId)
   const [article, setArticle] = useState<EditorialArticle | null>(null)
   const [title, setTitle] = useState("")
   const [sourceType, setSourceType] = useState<"official" | "community">(
@@ -53,12 +56,26 @@ export default function AdminChronicleEditorPage({
   )
   const [liveSearch, setLiveSearch] = useState("")
   const [selectedLive, setSelectedLive] = useState<LiveEvent | null>(null)
+  const [loadState, setLoadState] = useState<{
+    entryId: number | null
+    loading: boolean
+    error: string | null
+  }>(() => ({
+    entryId: isNew ? null : entryId,
+    loading: !isNew,
+    error: null,
+  }))
+  const loading = !isNew && (loadState.entryId !== entryId || loadState.loading)
+  const loadError =
+    !isNew && loadState.entryId === entryId ? loadState.error : null
+  const [reloadKey, setReloadKey] = useState(0)
+  const createdIdRef = useRef<number | null>(null)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (isNew) return
     let active = true
-    void getAdminEditorialChronicle(Number(params.entryId))
+    void getAdminEditorialChronicle(entryId)
       .send()
       .then((value) => {
         if (!active) return
@@ -73,6 +90,7 @@ export default function AdminChronicleEditorPage({
         setEndedOn(value.ended_on ?? "")
         setLocation(value.location ?? "")
         setTimelineOrder(String(value.timeline_order ?? 0))
+        setLoadState({ entryId, loading: false, error: null })
         if (value.live_source_id) {
           const [year = "0", month = "0", day = "0"] = (
             value.live_date ?? "0-0-0"
@@ -91,11 +109,16 @@ export default function AdminChronicleEditorPage({
           })
         }
       })
-      .catch((error) => toast.error(adminErrorMessage(error)))
+      .catch((error) => {
+        if (!active) return
+        const message = adminErrorMessage(error) ?? "无法读取编年史"
+        setLoadState({ entryId, loading: false, error: message })
+        toast.error(message)
+      })
     return () => {
       active = false
     }
-  }, [isNew, params.entryId])
+  }, [entryId, isNew, reloadKey])
 
   useEffect(() => {
     let active = true
@@ -137,6 +160,16 @@ export default function AdminChronicleEditorPage({
   }
 
   async function save(nextStatus?: "publish" | "unpublish" | "archive") {
+    if (!isNew && (!article || loading)) {
+      toast.error(
+        loading ? "编年史正在加载，请稍候" : "编年史尚未加载完成，请重试"
+      )
+      return
+    }
+    if (!article && createdIdRef.current) {
+      toast.error("编年史已创建，正在重新载入，请稍后保存")
+      return
+    }
     setSaving(true)
     try {
       let current = article
@@ -145,9 +178,10 @@ export default function AdminChronicleEditorPage({
           title,
           sourceType
         ).send()
+        createdIdRef.current = created.id
+        navigate(`/admin/chronicle/${created.id}`, { replace: true })
         current = await getAdminEditorialChronicle(created.id).send()
         setArticle(current)
-        navigate(`/admin/chronicle/${created.id}`, { replace: true })
       }
       const result = await updateAdminEditorialChronicle(Number(current.id), {
         title,
@@ -201,6 +235,34 @@ export default function AdminChronicleEditorPage({
       setSaving(false)
     }
   }
+
+  if (!isNew && loading)
+    return (
+      <div className="flex min-h-80 items-center justify-center text-sm text-muted-foreground">
+        <LoaderCircleIcon className="mr-2 size-4 animate-spin" />
+        正在打开编年史编辑器
+      </div>
+    )
+  if (!isNew && loadError)
+    return (
+      <div className="flex flex-col items-center gap-3">
+        <AdminEmptyState
+          icon={FileTextIcon}
+          title="无法打开编年史"
+          description={loadError}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setLoadState({ entryId, loading: true, error: null })
+            setReloadKey((value) => value + 1)
+          }}
+        >
+          重试
+        </Button>
+      </div>
+    )
 
   return (
     <div className="flex flex-col gap-7">
