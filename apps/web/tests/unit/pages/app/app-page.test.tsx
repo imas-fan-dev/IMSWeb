@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import AppDownloadPage, { meta } from "~/pages/app"
@@ -43,50 +43,6 @@ describe("App download page", () => {
     expect(appReleaseUrl).toBe(
       "https://github.com/imas-fan-dev/IMSWeb/releases/tag/app-v0.1.0"
     )
-  })
-
-  it("introduces the two launched features without the unreleased map", () => {
-    renderPage()
-    const featureSection = screen.getByRole("region", {
-      name: "装进手机之后",
-    })
-
-    expect(
-      within(featureSection).getByRole("heading", {
-        name: /初次见面/,
-      })
-    ).toBeTruthy()
-    expect(
-      within(featureSection).getByRole("heading", {
-        name: /舞台内外/,
-      })
-    ).toBeTruthy()
-    expect(
-      within(featureSection)
-        .getByRole("link", { name: "逛逛名片墙" })
-        .getAttribute("href")
-    ).toBe("/community/cards")
-    expect(
-      within(featureSection)
-        .getByRole("link", { name: "进入剧情站" })
-        .getAttribute("href")
-    ).toBe("/wiki")
-    expect(within(featureSection).queryByText(/交换地图/)).toBeNull()
-  })
-
-  it("switches the feature preview manually", () => {
-    renderPage()
-    const storiesButton = screen.getByRole("button", { name: "剧情站" })
-    const storiesChapter = screen
-      .getByRole("heading", { name: /舞台内外/ })
-      .closest("article")
-
-    expect(storiesChapter).toHaveAttribute("data-active", "false")
-
-    fireEvent.click(storiesButton)
-
-    expect(storiesButton).toHaveAttribute("aria-pressed", "true")
-    expect(storiesChapter).toHaveAttribute("data-active", "true")
   })
 
   it("documents installation and the unsigned iOS limitation", () => {

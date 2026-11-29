@@ -17,7 +17,6 @@ import { Card, CardContent } from "~/components/ui/card"
 import { cn } from "~/lib/utils"
 import { siteSeoOrigin } from "~/lib/site-seo"
 
-import { AppFeatureShowcase } from "./app-feature-showcase"
 import {
   appDownloads,
   appRelease,
@@ -166,8 +165,6 @@ export default function AppDownloadPage() {
           })}
         </div>
       </section>
-
-      <AppFeatureShowcase />
 
       <section
         aria-labelledby="install-heading"
