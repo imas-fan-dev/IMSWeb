@@ -32,9 +32,13 @@ export const emptyArticleDocument: Record<string, unknown> = {
     content: []
 };
 
-function walk(value: unknown, images: ArticleImageReference[]): void {
+function walk(
+    value: unknown,
+    images: ArticleImageReference[],
+    allowImages: boolean
+): void {
     if (Array.isArray(value)) {
-        value.forEach((item) => walk(item, images));
+        value.forEach((item) => walk(item, images, allowImages));
         return;
     }
     if (!value || typeof value !== 'object') return;
@@ -43,6 +47,7 @@ function walk(value: unknown, images: ArticleImageReference[]): void {
         invalidRequest(`正文包含不支持的节点: ${record.type}`);
     }
     if (record.type === 'image') {
+        if (!allowImages) invalidRequest('正文包含不支持的节点: image');
         const attrs = record.attrs;
         if (!attrs || typeof attrs !== 'object') invalidRequest('正文图片缺少素材信息');
         const imageAttrs = attrs as Record<string, unknown>;
@@ -62,10 +67,13 @@ function walk(value: unknown, images: ArticleImageReference[]): void {
             invalidRequest('链接只允许 HTTP(S) 或站内路径');
         }
     }
-    Object.values(record).forEach((child) => walk(child, images));
+    Object.values(record).forEach((child) => walk(child, images, allowImages));
 }
 
-export function validateArticleBody(value: unknown): {
+export function validateArticleBody(
+    value: unknown,
+    options: { allowImages?: boolean } = {}
+): {
     document: Record<string, unknown>;
     images: ArticleImageReference[];
 } {
@@ -75,7 +83,7 @@ export function validateArticleBody(value: unknown): {
     const document = value as Record<string, unknown>;
     if (document.type !== 'doc') invalidRequest('正文根节点必须是 doc');
     const images: ArticleImageReference[] = [];
-    walk(document, images);
+    walk(document, images, options.allowImages !== false);
     return { document, images };
 }
 

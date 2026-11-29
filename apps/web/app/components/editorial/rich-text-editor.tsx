@@ -28,17 +28,21 @@ export function RichTextEditor({
   value,
   onChange,
   onUpload,
+  allowImages = true,
   variant = "default",
 }: {
   value: Record<string, unknown>
   onChange: (value: Record<string, unknown>) => void
-  onUpload: (file: File) => Promise<Asset>
+  onUpload?: (file: File) => Promise<Asset>
+  allowImages?: boolean
   variant?: "default" | "article"
 }) {
   const fileRef = useRef<HTMLInputElement>(null)
+  const valueRef = useRef(value)
   const [uploading, setUploading] = useState(false)
   const editor = useEditor({
     immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -51,9 +55,18 @@ export function RichTextEditor({
       }).configure({ allowBase64: false }),
     ],
     content: value,
-    onUpdate: ({ editor: current }) =>
-      onChange(current.getJSON() as Record<string, unknown>),
+    onUpdate: ({ editor: current }) => {
+      const next = current.getJSON() as Record<string, unknown>
+      // setContent from the controlled value must not mark the draft dirty.
+      if (JSON.stringify(next) !== JSON.stringify(valueRef.current)) {
+        onChange(next)
+      }
+    },
   })
+
+  useEffect(() => {
+    valueRef.current = value
+  }, [value])
 
   useEffect(() => {
     if (!editor) return
@@ -62,7 +75,7 @@ export function RichTextEditor({
   }, [editor, value])
 
   async function insertImage(file: File | undefined) {
-    if (!file || !editor) return
+    if (!file || !editor || !onUpload) return
     setUploading(true)
     try {
       const asset = await onUpload(file)
@@ -119,205 +132,228 @@ export function RichTextEditor({
     <div
       className={
         articleEditor
-          ? "overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-[0_18px_45px_rgb(37_129_199/0.08)] transition-shadow focus-within:border-primary/35 focus-within:shadow-[0_22px_55px_rgb(37_129_199/0.14)]"
-          : "overflow-hidden rounded-lg border"
+          ? "overflow-visible rounded-2xl border border-primary/15 bg-card shadow-[0_18px_45px_rgb(37_129_199/0.08)] transition-shadow focus-within:border-primary/35 focus-within:shadow-[0_22px_55px_rgb(37_129_199/0.14)]"
+          : "overflow-visible rounded-lg border"
       }
     >
-      {articleEditor ? (
-        <div className="flex h-1.5">
-          <span className="flex-1 bg-franchise-765" />
-          <span className="flex-1 bg-franchise-ml" />
-          <span className="flex-1 bg-franchise-sidem" />
-          <span className="flex-1 bg-franchise-sc" />
-        </div>
-      ) : null}
-      {articleEditor ? (
-        <div className="flex items-center justify-between gap-3 border-b border-primary/10 bg-primary/4 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary/10 text-primary">
-              <SparklesIcon className="size-3.5" />
-            </span>
-            <div>
-              <p className="text-xs font-semibold tracking-[0.12em] text-primary">
-                ARTICLE CANVAS
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">正文编辑器</p>
-            </div>
-          </div>
-          <p className="hidden text-xs text-muted-foreground sm:block">
-            使用工具栏排版，图片会保存到站内素材库
-          </p>
-        </div>
-      ) : null}
       <div
-        className={
-          articleEditor
-            ? "flex flex-wrap items-center gap-1 border-b bg-muted/35 px-3 py-2.5"
-            : "flex flex-wrap gap-1 border-b bg-muted/20 p-2"
-        }
+        className="sticky z-20 bg-card"
+        style={{ top: "var(--rich-text-editor-sticky-top, 4rem)" }}
       >
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("bold") ? "secondary" : "ghost"}
-            onClick={() => editor.chain().focus().toggleBold().run()}
-            aria-label="粗体"
-          >
-            <BoldIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("italic") ? "secondary" : "ghost"}
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-            aria-label="斜体"
-          >
-            <ItalicIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("underline") ? "secondary" : "ghost"}
-            onClick={() => editor.chain().focus().toggleUnderline().run()}
-            aria-label="下划线"
-          >
-            <UnderlineIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("strike") ? "secondary" : "ghost"}
-            onClick={() => editor.chain().focus().toggleStrike().run()}
-            aria-label="删除线"
-          >
-            <StrikethroughIcon />
-          </Button>
-        </div>
-        <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={
-              editor.isActive("heading", { level: 2 }) ? "secondary" : "ghost"
-            }
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 2 }).run()
-            }
-            aria-label="二级标题"
-          >
-            <Heading2Icon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={
-              editor.isActive("heading", { level: 3 }) ? "secondary" : "ghost"
-            }
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 3 }).run()
-            }
-            aria-label="三级标题"
-          >
-            <Heading3Icon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("bulletList") ? "secondary" : "ghost"}
-            onClick={() => editor.chain().focus().toggleBulletList().run()}
-            aria-label="无序列表"
-          >
-            <ListIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("orderedList") ? "secondary" : "ghost"}
-            onClick={() => editor.chain().focus().toggleOrderedList().run()}
-            aria-label="有序列表"
-          >
-            <ListOrderedIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("blockquote") ? "secondary" : "ghost"}
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            aria-label="引用"
-          >
-            <QuoteIcon />
-          </Button>
-        </div>
-        <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            onClick={() => editor.chain().focus().setHorizontalRule().run()}
-            aria-label="分隔线"
-          >
-            <RemoveFormattingIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant={editor.isActive("link") ? "secondary" : "ghost"}
-            onClick={setLink}
-            aria-label="链接"
-          >
-            <LinkIcon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            onClick={() => editor.chain().focus().undo().run()}
-            aria-label="撤销"
-          >
-            <Undo2Icon />
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            onClick={() => editor.chain().focus().redo().run()}
-            aria-label="重做"
-          >
-            <Redo2Icon />
-          </Button>
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(event) => void insertImage(event.target.files?.[0])}
-        />
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
+        {articleEditor ? (
+          <div className="flex h-1.5 overflow-hidden rounded-t-2xl">
+            <span className="flex-1 bg-franchise-765" />
+            <span className="flex-1 bg-franchise-ml" />
+            <span className="flex-1 bg-franchise-sidem" />
+            <span className="flex-1 bg-franchise-sc" />
+          </div>
+        ) : null}
+        {articleEditor ? (
+          <div className="flex items-center justify-between gap-3 border-b border-primary/10 bg-primary/4 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="grid size-7 place-items-center rounded-full bg-primary/10 text-primary">
+                <SparklesIcon className="size-3.5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold tracking-[0.12em] text-primary">
+                  ARTICLE CANVAS
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  正文编辑器
+                </p>
+              </div>
+            </div>
+            <p className="hidden text-xs text-muted-foreground sm:block">
+              {allowImages
+                ? "使用工具栏排版，图片会保存到站内素材库"
+                : "使用工具栏排版正文内容"}
+            </p>
+          </div>
+        ) : null}
+        <div
           className={
             articleEditor
-              ? "ml-auto border-primary/20 bg-background/80 hover:bg-primary/8"
-              : undefined
+              ? "flex flex-wrap items-center gap-1 border-b bg-muted/35 px-3 py-2.5"
+              : "flex flex-wrap gap-1 border-b bg-muted/20 p-2"
           }
-          disabled={uploading}
-          onClick={() => fileRef.current?.click()}
         >
-          <ImagePlusIcon data-icon="inline-start" />
-          {uploading ? "上传中" : "插入图片"}
-        </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("bold") ? "secondary" : "ghost"}
+              onClick={() => editor.chain().focus().toggleBold().run()}
+              aria-pressed={editor.isActive("bold")}
+              aria-label="粗体"
+            >
+              <BoldIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("italic") ? "secondary" : "ghost"}
+              onClick={() => editor.chain().focus().toggleItalic().run()}
+              aria-pressed={editor.isActive("italic")}
+              aria-label="斜体"
+            >
+              <ItalicIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("underline") ? "secondary" : "ghost"}
+              onClick={() => editor.chain().focus().toggleUnderline().run()}
+              aria-pressed={editor.isActive("underline")}
+              aria-label="下划线"
+            >
+              <UnderlineIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("strike") ? "secondary" : "ghost"}
+              onClick={() => editor.chain().focus().toggleStrike().run()}
+              aria-pressed={editor.isActive("strike")}
+              aria-label="删除线"
+            >
+              <StrikethroughIcon />
+            </Button>
+          </div>
+          <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={
+                editor.isActive("heading", { level: 2 }) ? "secondary" : "ghost"
+              }
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 2 }).run()
+              }
+              aria-pressed={editor.isActive("heading", { level: 2 })}
+              aria-label="二级标题"
+            >
+              <Heading2Icon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={
+                editor.isActive("heading", { level: 3 }) ? "secondary" : "ghost"
+              }
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 3 }).run()
+              }
+              aria-pressed={editor.isActive("heading", { level: 3 })}
+              aria-label="三级标题"
+            >
+              <Heading3Icon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("bulletList") ? "secondary" : "ghost"}
+              onClick={() => editor.chain().focus().toggleBulletList().run()}
+              aria-pressed={editor.isActive("bulletList")}
+              aria-label="无序列表"
+            >
+              <ListIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("orderedList") ? "secondary" : "ghost"}
+              onClick={() => editor.chain().focus().toggleOrderedList().run()}
+              aria-pressed={editor.isActive("orderedList")}
+              aria-label="有序列表"
+            >
+              <ListOrderedIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("blockquote") ? "secondary" : "ghost"}
+              onClick={() => editor.chain().focus().toggleBlockquote().run()}
+              aria-pressed={editor.isActive("blockquote")}
+              aria-label="引用"
+            >
+              <QuoteIcon />
+            </Button>
+          </div>
+          <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => editor.chain().focus().setHorizontalRule().run()}
+              aria-label="分隔线"
+            >
+              <RemoveFormattingIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant={editor.isActive("link") ? "secondary" : "ghost"}
+              onClick={setLink}
+              aria-pressed={editor.isActive("link")}
+              aria-label="链接"
+            >
+              <LinkIcon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => editor.chain().focus().undo().run()}
+              aria-label="撤销"
+            >
+              <Undo2Icon />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => editor.chain().focus().redo().run()}
+              aria-label="重做"
+            >
+              <Redo2Icon />
+            </Button>
+          </div>
+          {allowImages && onUpload ? (
+            <>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(event) => void insertImage(event.target.files?.[0])}
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className={
+                  articleEditor
+                    ? "ml-auto border-primary/20 bg-background/80 hover:bg-primary/8"
+                    : undefined
+                }
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+              >
+                <ImagePlusIcon data-icon="inline-start" />
+                {uploading ? "上传中" : "插入图片"}
+              </Button>
+            </>
+          ) : null}
+        </div>
       </div>
       <EditorContent
         editor={editor}
         className={
           articleEditor
-            ? "prose prose-neutral dark:prose-invert min-h-96 max-w-none bg-[radial-gradient(circle_at_top_right,color-mix(in_oklch,var(--franchise-sc)_10%,transparent),transparent_32%),linear-gradient(180deg,color-mix(in_oklch,var(--primary)_3%,transparent),transparent_15rem)] p-6 text-[1rem]/8 focus-within:outline-none sm:p-8 [&_.ProseMirror]:min-h-80 [&_.ProseMirror]:outline-none [&_.ProseMirror_blockquote]:border-primary/50 [&_.ProseMirror_blockquote]:bg-primary/5 [&_.ProseMirror_blockquote]:py-1 [&_.ProseMirror_blockquote]:pr-4 [&_.ProseMirror_h2]:mt-10 [&_.ProseMirror_h2]:border-l-3 [&_.ProseMirror_h2]:border-primary [&_.ProseMirror_h2]:pl-3 [&_.ProseMirror_h3]:mt-8 [&_.ProseMirror_img]:rounded-xl [&_.ProseMirror_img]:border [&_.ProseMirror_img]:shadow-sm"
-            : "prose prose-neutral dark:prose-invert min-h-64 max-w-none p-4 focus-within:outline-none"
+            ? "prose prose-neutral dark:prose-invert min-h-96 max-w-none bg-[radial-gradient(circle_at_top_right,color-mix(in_oklch,var(--franchise-sc)_10%,transparent),transparent_32%),linear-gradient(180deg,color-mix(in_oklch,var(--primary)_3%,transparent),transparent_15rem)] p-6 text-[1rem]/8 focus-within:outline-none sm:p-8 [&_.ProseMirror]:min-h-80 [&_.ProseMirror]:outline-none [&_.ProseMirror_a]:font-medium [&_.ProseMirror_a]:break-all [&_.ProseMirror_a]:text-primary [&_.ProseMirror_a]:underline [&_.ProseMirror_a]:decoration-primary/50 [&_.ProseMirror_a]:underline-offset-4 [&_.ProseMirror_a:hover]:decoration-primary [&_.ProseMirror_blockquote]:border-primary/50 [&_.ProseMirror_blockquote]:bg-primary/5 [&_.ProseMirror_blockquote]:py-1 [&_.ProseMirror_blockquote]:pr-4 [&_.ProseMirror_h2]:mt-10 [&_.ProseMirror_h2]:border-l-3 [&_.ProseMirror_h2]:border-primary [&_.ProseMirror_h2]:pl-3 [&_.ProseMirror_h3]:mt-8 [&_.ProseMirror_img]:rounded-xl [&_.ProseMirror_img]:border [&_.ProseMirror_img]:shadow-sm [&_.ProseMirror_li]:my-1 [&_.ProseMirror_ol]:my-4 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ol_ol]:my-1 [&_.ProseMirror_ol_ul]:my-1 [&_.ProseMirror_ul]:my-4 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_ul_ol]:my-1 [&_.ProseMirror_ul_ul]:my-1"
+            : "prose prose-neutral dark:prose-invert min-h-64 max-w-none p-4 focus-within:outline-none [&_.ProseMirror_a]:font-medium [&_.ProseMirror_a]:break-all [&_.ProseMirror_a]:text-primary [&_.ProseMirror_a]:underline [&_.ProseMirror_a]:decoration-primary/50 [&_.ProseMirror_a]:underline-offset-4 [&_.ProseMirror_a:hover]:decoration-primary [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_ol]:my-3 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_ol_ol]:my-1 [&_.ProseMirror_ol_ul]:my-1 [&_.ProseMirror_ul]:my-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ul_ol]:my-1 [&_.ProseMirror_ul_ul]:my-1"
         }
       />
     </div>

@@ -90,6 +90,7 @@ export const resources = {
         maintainedBy: "由中文制作人社区共同维护",
         about: "关于本站",
         admin: "管理入口",
+        policy: "网站政策",
       },
       language: {
         switchTo: "切换至{{language}}",
@@ -693,6 +694,7 @@ export const resources = {
         maintainedBy: "Maintained by the Chinese Producer community",
         about: "About IMSWeb",
         admin: "Admin",
+        policy: "Site policy",
       },
       language: {
         switchTo: "Switch to {{language}}",

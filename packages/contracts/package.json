@@ -287,14 +287,14 @@
         "default": "./dist/cjs/about.js"
       }
     },
-    "./privacy-policy": {
+    "./policy": {
       "import": {
-        "types": "./dist/esm/privacy-policy.d.ts",
-        "default": "./dist/esm/privacy-policy.js"
+        "types": "./dist/esm/policy.d.ts",
+        "default": "./dist/esm/policy.js"
       },
       "require": {
-        "types": "./dist/cjs/privacy-policy.d.ts",
-        "default": "./dist/cjs/privacy-policy.js"
+        "types": "./dist/cjs/policy.d.ts",
+        "default": "./dist/cjs/policy.js"
       }
     },
     "./community-content": {

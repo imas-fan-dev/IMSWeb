@@ -50,7 +50,13 @@ const EXPLICIT_ADMIN_ADDITIONS = [
   { module: "@imsweb/contracts/namecards", symbol: "namecardTagCardParamsSchema", kind: "param", method: "PUT", path: "/api/community/exchange/cards/:cardId/tags", carriers: 1, policy: "accept-and-project" },
   { module: "@imsweb/contracts/namecards", symbol: "namecardTagSetRequestSchema", kind: "json", method: "PUT", path: "/api/community/exchange/cards/:cardId/tags", carriers: 1, policy: "reject" },
   { module: "@imsweb/contracts/namecards", symbol: "namecardScanTokenParamsSchema", kind: "param", method: "GET", path: "/api/community/exchange/scan/:token", carriers: 1, policy: "accept-and-project" },
-  { module: "@imsweb/contracts/privacy-policy", symbol: "adminPrivacyPolicyUpdateRequestSchema", kind: "json", method: "PUT", path: "/api/admin/privacy-policy", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/policy", symbol: "adminPolicyCreateRequestSchema", kind: "json", method: "POST", path: "/api/admin/policy", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/policy", symbol: "adminPolicyOrderRequestSchema", kind: "json", method: "PUT", path: "/api/admin/policy/order", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/policy", symbol: "adminPolicyRegistrationRequestSchema", kind: "json", method: "PUT", path: "/api/admin/policy/registration", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/policy", symbol: "adminPolicyParamsSchema", kind: "param", method: "PUT", path: "/api/admin/policy/:id", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/policy", symbol: "adminPolicyUpdateRequestSchema", kind: "json", method: "PUT", path: "/api/admin/policy/:id", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/policy", symbol: "adminPolicyParamsSchema", kind: "param", method: "DELETE", path: "/api/admin/policy/:id", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/policy", symbol: "adminPolicyDeleteRequestSchema", kind: "json", method: "DELETE", path: "/api/admin/policy/:id", carriers: 1, policy: "reject" },
 ];
 // Fudaba office message board and progressive wall routes. They are new public and admin
 // routes that were added after the frozen baseline; each carrier is listed explicitly.

@@ -14,6 +14,12 @@ const apiMocks = vi.hoisted(() => ({
   loginInput: vi.fn(),
   loginSend: vi.fn(),
   privacyPolicySend: vi.fn(),
+  oauthProviders: [] as Array<{
+    code: string
+    displayName: string
+    icon: string
+    buttonColor: string
+  }>,
   registerInput: vi.fn(),
   registerSend: vi.fn(),
   passwordResetVerificationInput: vi.fn(),
@@ -34,9 +40,9 @@ vi.mock("~/lib/api", async (importOriginal) => {
   return {
     ...actual,
     getPlatformOAuthProviders: () => ({
-      send: vi.fn().mockResolvedValue({ providers: [] }),
+      send: vi.fn().mockResolvedValue({ providers: apiMocks.oauthProviders }),
     }),
-    getPrivacyPolicy: () => ({ send: apiMocks.privacyPolicySend }),
+    getRegistrationPolicies: () => ({ send: apiMocks.privacyPolicySend }),
     loginPlatform: (input: unknown) => {
       apiMocks.loginInput(input)
       return { send: apiMocks.loginSend }
@@ -138,7 +144,8 @@ describe("Platform account auth pages", () => {
     vi.clearAllMocks()
     window.sessionStorage.clear()
     sessionMocks.usePlatformSession.mockReturnValue(anonymousState())
-    apiMocks.privacyPolicySend.mockResolvedValue({ policy: null })
+    apiMocks.privacyPolicySend.mockResolvedValue({ policies: [] })
+    apiMocks.oauthProviders = []
     await i18n.changeLanguage("zh-CN")
   })
 
@@ -402,12 +409,15 @@ describe("Platform account auth pages", () => {
 
   it("requires accepting the published privacy policy before login", async () => {
     apiMocks.privacyPolicySend.mockResolvedValue({
-      policy: {
-        enabled: true,
-        title: "隐私条款",
-        body: "我们仅收集提供服务所必需的数据。",
-        updatedAt: null,
-      },
+      registrationConsentEnabled: true,
+      policies: [
+        {
+          id: "privacy-policy",
+          title: "隐私条款",
+          html: "<p>我们仅收集提供服务所必需的数据。</p>",
+          updatedAt: null,
+        },
+      ],
     })
     renderPage("login")
     const user = await fillLogin()
@@ -423,12 +433,61 @@ describe("Platform account auth pages", () => {
     expect(
       await screen.findByText("我们仅收集提供服务所必需的数据。")
     ).toBeVisible()
-    await user.click(
-      screen.getByRole("button", { name: "我已阅读并同意" })
-    )
+    await user.click(screen.getByRole("button", { name: "我已阅读并同意" }))
     await user.click(screen.getByRole("button", { name: "登录" }))
 
     expect(apiMocks.loginSend).toHaveBeenCalledTimes(1)
+  })
+
+  it("skips consent when the global confirmation box is disabled", async () => {
+    apiMocks.privacyPolicySend.mockResolvedValue({
+      registrationConsentEnabled: false,
+      policies: [
+        {
+          id: "privacy-policy",
+          title: "隐私条款",
+          html: "<p>政策正文</p>",
+          updatedAt: null,
+        },
+      ],
+    })
+    apiMocks.loginSend.mockResolvedValueOnce(activeSession)
+    renderPage("login")
+    const user = await fillLogin()
+
+    expect(
+      screen.queryByRole("checkbox", { name: "我已阅读并同意" })
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "登录" }))
+    expect(apiMocks.loginSend).toHaveBeenCalledTimes(1)
+  })
+
+  it("requires accepting policies before starting a Web OAuth login", async () => {
+    apiMocks.privacyPolicySend.mockResolvedValue({
+      registrationConsentEnabled: true,
+      policies: [
+        {
+          id: "privacy-policy",
+          title: "隐私条款",
+          html: "<p>政策正文</p>",
+          updatedAt: null,
+        },
+      ],
+    })
+    apiMocks.oauthProviders = [
+      {
+        code: "github",
+        displayName: "GitHub",
+        icon: "github",
+        buttonColor: "#24292f",
+      },
+    ]
+    renderPage("login")
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole("link", { name: "GitHub" }))
+
+    expect(screen.getByText("请先阅读并同意隐私条款。")).toBeVisible()
   })
 
   it("allows migrated PBKDF2 passwords above the bcrypt byte limit", async () => {

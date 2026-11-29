@@ -25,7 +25,7 @@ import { platformOAuthButtonStyle } from "~/components/platform/platform-oauth-b
 import { PlatformOAuthProviderIcon } from "~/components/platform/platform-oauth-provider-icon"
 import { usePlatformSession } from "~/components/platform/platform-session-provider"
 import { PageShell } from "~/components/shared/page-shell"
-import type { PlatformOAuthProvider, PrivacyPolicyContent } from "~/lib/api"
+import type { PlatformOAuthProvider, PublicPolicy } from "~/lib/api"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Button, buttonVariants } from "~/components/ui/button"
 import {
@@ -37,7 +37,7 @@ import {
 import { Input } from "~/components/ui/input"
 import {
   getPlatformOAuthProviders,
-  getPrivacyPolicy,
+  getRegistrationPolicies,
   isApiError,
   loginPlatform,
   platformLoginInputSchema,
@@ -54,7 +54,7 @@ import { useNavigation } from "~/lib/navigation/use-navigation"
 import { cn } from "~/lib/utils"
 import { accountAuthPath, accountReturnTo } from "../account-auth-return"
 import { PlatformOAuthAppSection } from "./platform-oauth-app-section"
-import { PrivacyPolicyConsent } from "./privacy-policy-consent"
+import { RegistrationPoliciesConsent } from "./registration-policies-consent"
 import {
   platformOAuthReasonKey,
   type PlatformOAuthAppErrorKey,
@@ -139,8 +139,11 @@ export function AccountAuthForm({ mode }: AccountAuthFormProps) {
   const [oauthProvidersStatus, setOauthProvidersStatus] =
     useState<PlatformOAuthProviderStatus>("idle")
   const [oauthProvidersAttempt, setOauthProvidersAttempt] = useState(0)
-  const [privacyPolicy, setPrivacyPolicy] =
-    useState<PrivacyPolicyContent | null>(null)
+  const [registrationPolicies, setRegistrationPolicies] = useState<
+    readonly PublicPolicy[]
+  >([])
+  const [registrationConsentEnabled, setRegistrationConsentEnabled] =
+    useState(false)
   const [privacyAccepted, setPrivacyAccepted] = useState(false)
   const [privacyError, setPrivacyError] = useState("")
   // Read once from the launch URL; the effect below drops the parameter so a
@@ -221,15 +224,19 @@ export function AccountAuthForm({ mode }: AccountAuthFormProps) {
 
   useEffect(() => {
     let active = true
-    void getPrivacyPolicy()
+    void getRegistrationPolicies()
       .send()
       .then((response) => {
-        if (active) setPrivacyPolicy(response.policy)
+        if (!active) return
+        setRegistrationConsentEnabled(response.registrationConsentEnabled)
+        setRegistrationPolicies(response.policies)
       })
       .catch(() => {
-        // A missing policy must not block sign-in; the API simply renders the
-        // consent box only when a published policy is available.
-        if (active) setPrivacyPolicy(null)
+        // A failed policy load must not block sign-in; the box disappears.
+        if (active) {
+          setRegistrationConsentEnabled(false)
+          setRegistrationPolicies([])
+        }
       })
     return () => {
       active = false
@@ -437,12 +444,26 @@ export function AccountAuthForm({ mode }: AccountAuthFormProps) {
     }
   }
 
+  function requireOAuthConsent(): boolean {
+    if (!registrationConsentEnabled || registrationPolicies.length === 0) {
+      return true
+    }
+    if (privacyAccepted) return true
+    setPrivacyError(t("platformAuth.privacy.required"))
+    return false
+  }
+
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setRequestError("")
     const submission = validate()
     if (!submission) return
-    if (!isReset && privacyPolicy && !privacyAccepted) {
+    if (
+      !isReset &&
+      registrationConsentEnabled &&
+      registrationPolicies.length > 0 &&
+      !privacyAccepted
+    ) {
       setPrivacyError(t("platformAuth.privacy.required"))
       return
     }
@@ -969,9 +990,11 @@ export function AccountAuthForm({ mode }: AccountAuthFormProps) {
                 ) : null}
               </FieldGroup>
 
-              {!isReset && privacyPolicy ? (
-                <PrivacyPolicyConsent
-                  policy={privacyPolicy}
+              {!isReset &&
+              registrationConsentEnabled &&
+              registrationPolicies.length > 0 ? (
+                <RegistrationPoliciesConsent
+                  policies={registrationPolicies}
                   accepted={privacyAccepted}
                   onAcceptedChange={(accepted) => {
                     setPrivacyAccepted(accepted)
@@ -1033,7 +1056,17 @@ export function AccountAuthForm({ mode }: AccountAuthFormProps) {
 
               {!isReset && oauthProviders.length > 0 ? (
                 IS_APP_TARGET ? (
-                  <PlatformOAuthAppSection providers={oauthProviders} />
+                  <PlatformOAuthAppSection
+                    providers={oauthProviders}
+                    consentRequired={
+                      registrationConsentEnabled &&
+                      registrationPolicies.length > 0
+                    }
+                    consentAccepted={privacyAccepted}
+                    onConsentRequired={() =>
+                      setPrivacyError(t("platformAuth.privacy.required"))
+                    }
+                  />
                 ) : (
                   <NavigationBoundary availability="web">
                     <div className="space-y-3 pt-1">
@@ -1055,6 +1088,11 @@ export function AccountAuthForm({ mode }: AccountAuthFormProps) {
                               className:
                                 "h-11 min-w-0 justify-center hover:opacity-90",
                             })}
+                            onClick={(event) => {
+                              if (!requireOAuthConsent()) {
+                                event.preventDefault()
+                              }
+                            }}
                             style={platformOAuthButtonStyle(
                               provider.buttonColor
                             )}

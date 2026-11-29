@@ -145,6 +145,7 @@ const APP_BACK_RULES: readonly AppBackRule[] = [
     target: { kind: "parent", href: "/account/me" },
   },
   { path: "/about", target: { kind: "parent", href: "/account/me" } },
+  { path: "/policy", target: { kind: "parent", href: "/about" } },
 
   {
     path: "/community/exchange/offices",

@@ -36,6 +36,7 @@ export const FRONTEND_PRERENDERED_ROUTES = Object.freeze([
 
 export const FRONTEND_SPA_FALLBACK_PATTERNS = Object.freeze([
     Object.freeze({ id: 'admin', match: 'prefix', path: '/admin', segments: Object.freeze(['admin'] as const) } as const),
+    Object.freeze({ id: 'policy', match: 'exact', path: '/policy', segments: Object.freeze(['policy'] as const) } as const),
     Object.freeze({ id: 'events/:eventId', match: 'prefix', path: '/events', segments: Object.freeze(['events'] as const), segmentCount: 2 } as const),
     Object.freeze({ id: 'community/exchange/offices/:officeSlug', match: 'prefix', path: '/community/exchange/offices', segments: Object.freeze(['community', 'exchange', 'offices'] as const), segmentCount: 4 } as const),
     Object.freeze({ id: 'user/:accountId', match: 'prefix', path: '/user', segments: Object.freeze(['user'] as const), segmentCount: 2 } as const),

@@ -26,10 +26,21 @@ const providers = [
   },
 ]
 
-function renderSection() {
+function renderSection(
+  overrides: Partial<{
+    consentRequired: boolean
+    consentAccepted: boolean
+    onConsentRequired: () => void
+  }> = {}
+) {
   return render(
     <I18nextProvider i18n={i18n}>
-      <PlatformOAuthAppSection providers={providers} />
+      <PlatformOAuthAppSection
+        providers={providers}
+        consentRequired={overrides.consentRequired ?? false}
+        consentAccepted={overrides.consentAccepted ?? false}
+        onConsentRequired={overrides.onConsentRequired ?? (() => undefined)}
+      />
     </I18nextProvider>
   )
 }
@@ -53,6 +64,20 @@ describe("PlatformOAuthAppSection", () => {
     expect(screen.getByText("使用第三方帐号继续")).toBeVisible()
     await user.click(screen.getByRole("button", { name: "GitHub" }))
     expect(hookMocks.start).toHaveBeenCalledWith("github")
+  })
+
+  it("requires consent before starting the system-browser flow", async () => {
+    const onConsentRequired = vi.fn()
+    renderSection({
+      consentRequired: true,
+      onConsentRequired,
+    })
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole("button", { name: "GitHub" }))
+
+    expect(onConsentRequired).toHaveBeenCalledOnce()
+    expect(hookMocks.start).not.toHaveBeenCalled()
   })
 
   it("shows the waiting state with a cancel action", async () => {

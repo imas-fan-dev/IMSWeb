@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { EditorialArticleBody } from "~/components/editorial/editorial-article-body"
 import { Button } from "~/components/ui/button"
 import { Checkbox } from "~/components/ui/checkbox"
 import {
@@ -12,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog"
-import type { PrivacyPolicyContent } from "~/lib/api"
+import type { PublicPolicy } from "~/lib/api"
 
-interface PrivacyPolicyConsentProps {
-  policy: PrivacyPolicyContent
+interface RegistrationPoliciesConsentProps {
+  policies: readonly PublicPolicy[]
   accepted: boolean
   onAcceptedChange: (accepted: boolean) => void
   error?: string
@@ -28,15 +29,17 @@ function policyUpdatedAt(value: string | null): string | null {
   return new Intl.DateTimeFormat("zh-CN", { dateStyle: "long" }).format(date)
 }
 
-export function PrivacyPolicyConsent({
-  policy,
+export function RegistrationPoliciesConsent({
+  policies,
   accepted,
   onAcceptedChange,
   error,
-}: PrivacyPolicyConsentProps) {
+}: RegistrationPoliciesConsentProps) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const updatedAt = policyUpdatedAt(policy.updatedAt)
+  const [openPolicy, setOpenPolicy] = useState<PublicPolicy | null>(null)
+  const updatedAt = openPolicy ? policyUpdatedAt(openPolicy.updatedAt) : null
+
+  if (policies.length === 0) return null
 
   return (
     <div className="space-y-2">
@@ -58,13 +61,18 @@ export function PrivacyPolicyConsent({
           >
             {t("platformAuth.privacy.consentLabel")}
           </label>{" "}
-          <button
-            type="button"
-            className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
-            onClick={() => setOpen(true)}
-          >
-            《{policy.title}》
-          </button>
+          {policies.map((policy, index) => (
+            <span key={policy.id}>
+              {index > 0 ? (index === policies.length - 1 ? "和" : "、") : null}
+              <button
+                type="button"
+                className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+                onClick={() => setOpenPolicy(policy)}
+              >
+                《{policy.title}》
+              </button>
+            </span>
+          ))}
         </div>
       </div>
       {error ? (
@@ -77,10 +85,15 @@ export function PrivacyPolicyConsent({
         </p>
       ) : null}
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={openPolicy !== null}
+        onOpenChange={(open) => {
+          if (!open) setOpenPolicy(null)
+        }}
+      >
         <DialogContent layout="pinned" className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="pr-10">{policy.title}</DialogTitle>
+            <DialogTitle className="pr-10">{openPolicy?.title}</DialogTitle>
             <DialogDescription>
               {updatedAt
                 ? t("platformAuth.privacy.updatedAt", { date: updatedAt })
@@ -88,15 +101,13 @@ export function PrivacyPolicyConsent({
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
-            <div className="rounded-lg border bg-muted/20 p-4 text-sm/7 wrap-break-word whitespace-pre-wrap text-foreground">
-              {policy.body}
-            </div>
+            <EditorialArticleBody html={openPolicy?.html ?? ""} />
           </DialogBody>
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              onClick={() => setOpen(false)}
+              onClick={() => setOpenPolicy(null)}
             >
               {t("platformAuth.privacy.dialogClose")}
             </Button>
@@ -104,7 +115,7 @@ export function PrivacyPolicyConsent({
               type="button"
               onClick={() => {
                 onAcceptedChange(true)
-                setOpen(false)
+                setOpenPolicy(null)
               }}
             >
               {t("platformAuth.privacy.dialogAccept")}

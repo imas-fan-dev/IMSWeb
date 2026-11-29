@@ -124,11 +124,15 @@ const navigation: Array<{
     accent: "bg-primary",
   },
   {
-    to: "/admin/privacy-policy",
-    label: "隐私条款",
-    description: "登录页条款与同意确认框",
+    to: "/admin/policy",
+    label: "网站政策",
+    description: "条款内容与注册必读",
     icon: ShieldCheckIcon,
     accent: "bg-primary",
+    children: [
+      { to: "/admin/policy", label: "政策内容", end: true },
+      { to: "/admin/policy/registration", label: "注册条款" },
+    ],
   },
   {
     to: "/admin/producer-map",

@@ -89,6 +89,7 @@ export const routeDescriptors: readonly RouteDescriptor[] = Object.freeze([
       appNavigation: { tab: "account", parent: "/account/me" },
     }
   ),
+  route("policy", "pages/policy/index.tsx", "public", SHARED_TARGETS, "spa"),
   route(
     "events",
     "pages/events/index.tsx",
@@ -490,9 +491,17 @@ export const routeDescriptors: readonly RouteDescriptor[] = Object.freeze([
     "spa"
   ),
   route("about", "pages/admin/about/index.tsx", "admin", WEB_TARGET, "spa"),
+  route("policy", "pages/admin/policy/index.tsx", "admin", WEB_TARGET, "spa"),
+  route(
+    "policy/registration",
+    "pages/admin/policy/registration.tsx",
+    "admin",
+    WEB_TARGET,
+    "spa"
+  ),
   route(
     "privacy-policy",
-    "pages/admin/privacy-policy/index.tsx",
+    "pages/admin/policy/legacy-redirect.tsx",
     "admin",
     WEB_TARGET,
     "spa"

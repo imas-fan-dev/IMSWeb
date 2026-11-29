@@ -4,7 +4,7 @@ import {
     emptyArticleDocument,
     legacyHtmlToArticleDocument,
     renderArticleBody
-} from '@/domains/content/editorial/article-body';
+} from '@/utils/content/article-document';
 import { readInformationIndex } from '@/domains/content/information/content-store';
 import { closeNodeServices, resolveNodeServices } from '@/runtime/node-services';
 

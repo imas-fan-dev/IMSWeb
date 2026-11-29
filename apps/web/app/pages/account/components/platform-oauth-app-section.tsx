@@ -11,6 +11,9 @@ import { usePlatformOAuthAppLogin } from "./use-platform-oauth-app-login"
 
 interface PlatformOAuthAppSectionProps {
   providers: PlatformOAuthProvider[]
+  consentRequired: boolean
+  consentAccepted: boolean
+  onConsentRequired: () => void
 }
 
 /**
@@ -22,6 +25,9 @@ interface PlatformOAuthAppSectionProps {
  */
 export function PlatformOAuthAppSection({
   providers,
+  consentRequired,
+  consentAccepted,
+  onConsentRequired,
 }: PlatformOAuthAppSectionProps) {
   const { t } = useTranslation()
   const { status, errorKey, activeProvider, start, cancel } =
@@ -77,7 +83,13 @@ export function PlatformOAuthAppSection({
             size="lg"
             className="h-11 min-w-0 justify-center hover:opacity-90"
             style={platformOAuthButtonStyle(provider.buttonColor)}
-            onClick={() => void start(provider.code)}
+            onClick={() => {
+              if (consentRequired && !consentAccepted) {
+                onConsentRequired()
+                return
+              }
+              void start(provider.code)
+            }}
           >
             <PlatformOAuthProviderIcon
               provider={provider.icon}

@@ -24,7 +24,7 @@ import {
     messageErrorResponseSchema
 } from '@imsweb/contracts/common';
 import { createHonoApp } from '@/app';
-import { legacyHtmlToArticleDocument } from '@/domains/content/editorial/article-body';
+import { legacyHtmlToArticleDocument } from '@/utils/content/article-document';
 import type { EditorialRepository } from '@/ports/repositories';
 
 const currentEvent = {

@@ -11,7 +11,10 @@ import {
   wallInsightsSchema,
 } from "@imsweb/contracts/namecards"
 import { NAMECARD_EXCHANGE_CARD_LIMIT } from "@imsweb/contracts/namecards/runtime"
-import { privacyPolicyPublicResponseSchema } from "@imsweb/contracts/privacy-policy"
+import {
+  publicPolicyListSchema,
+  registrationPolicyListSchema,
+} from "@imsweb/contracts/policy"
 import {
   apiPath,
   exchangeMyCardsLayoutPath,
@@ -121,14 +124,25 @@ function installWallInsightsProbe(dispatcher: ApiDispatcher) {
  * “未启用条款”的中性兜底，免得每个经过登录页的 spec 都要自己登记；需要
  * 验证勾选拦截的 spec 会登记同名端点覆盖它。
  */
-function installPrivacyPolicyProbe(dispatcher: ApiDispatcher) {
+function installPolicyProbe(dispatcher: ApiDispatcher) {
   dispatcher.expect({
     method: "GET",
-    path: apiPath("/privacy-policy"),
-    responses: { 200: privacyPolicyPublicResponseSchema },
+    path: apiPath("/policy"),
+    responses: { 200: publicPolicyListSchema },
     times: { min: 0, max: 1_000 },
     fallback: true,
-    handle: () => ({ status: 200, json: { policy: null } }),
+    handle: () => ({ status: 200, json: { policies: [] } }),
+  })
+  dispatcher.expect({
+    method: "GET",
+    path: apiPath("/policy/registration"),
+    responses: { 200: registrationPolicyListSchema },
+    times: { min: 0, max: 1_000 },
+    fallback: true,
+    handle: () => ({
+      status: 200,
+      json: { registrationConsentEnabled: false, policies: [] },
+    }),
   })
 }
 
@@ -243,7 +257,7 @@ export const test = base.extend<
       await dispatcher.install(context)
       await installInboxStreamProbe(context, baseURL, apiOrigins)
       installInboxProbe(dispatcher, inboxNotifications)
-      installPrivacyPolicyProbe(dispatcher)
+      installPolicyProbe(dispatcher)
       installSeriesProbe(dispatcher)
       installCharactersProbe(dispatcher)
       installWallInsightsProbe(dispatcher)

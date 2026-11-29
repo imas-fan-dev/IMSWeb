@@ -9,7 +9,7 @@ import {
     emptyArticleDocument,
     renderArticleBody,
     validateArticleBody
-} from '@/domains/content/editorial/article-body';
+} from '@/utils/content/article-document';
 import { invalidRequest, requestRecord } from '@/utils/validation/request-data';
 import { statusFromError } from '@/utils/http/error-response';
 

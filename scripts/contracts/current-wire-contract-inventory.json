@@ -3,7 +3,7 @@
   "generation": {
     "command": "node scripts/contracts/compile-route-inventory.mjs --write",
     "reportCommand": "node scripts/contracts/compile-route-inventory.mjs --report",
-    "semanticDigest": "94c518d1090c94c3458a6cfe566196389faf67db1d629bce78d2829539ddb2f5",
+    "semanticDigest": "6122f853a4e15b6b58e86a3b7f86a1e2752602e051ee8041d9f7b9d152d962bc",
     "entry": "apps/api/src/app.ts",
     "entrySymbol": "createHonoApp"
   },
@@ -16,19 +16,19 @@
     "nonObjectApplicable": 84
   },
   "counts": {
-    "mountedRegistrations": 451,
-    "mountedMethodPaths": 346,
-    "noInputRoutes": 105,
-    "requestCarriers": 459,
+    "mountedRegistrations": 456,
+    "mountedMethodPaths": 350,
+    "noInputRoutes": 106,
+    "requestCarriers": 465,
     "policies": {
-      "reject": 124,
-      "accept-and-project": 221,
+      "reject": 128,
+      "accept-and-project": 223,
       "passthrough": 17,
       "non-object-applicable": 97
     },
     "responses": {
-      "total": 894,
-      "json": 824,
+      "total": 898,
+      "json": 828,
       "nonJson": 70
     },
     "unresolved": 0
@@ -419,11 +419,71 @@
         "actualCarriers": 1
       },
       {
-        "module": "@imsweb/contracts/privacy-policy",
-        "symbol": "adminPrivacyPolicyUpdateRequestSchema",
+        "module": "@imsweb/contracts/policy",
+        "symbol": "adminPolicyCreateRequestSchema",
+        "kind": "json",
+        "method": "POST",
+        "path": "/api/admin/policy",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/policy",
+        "symbol": "adminPolicyOrderRequestSchema",
         "kind": "json",
         "method": "PUT",
-        "path": "/api/admin/privacy-policy",
+        "path": "/api/admin/policy/order",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/policy",
+        "symbol": "adminPolicyRegistrationRequestSchema",
+        "kind": "json",
+        "method": "PUT",
+        "path": "/api/admin/policy/registration",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/policy",
+        "symbol": "adminPolicyParamsSchema",
+        "kind": "param",
+        "method": "PUT",
+        "path": "/api/admin/policy/:id",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/policy",
+        "symbol": "adminPolicyUpdateRequestSchema",
+        "kind": "json",
+        "method": "PUT",
+        "path": "/api/admin/policy/:id",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/policy",
+        "symbol": "adminPolicyParamsSchema",
+        "kind": "param",
+        "method": "DELETE",
+        "path": "/api/admin/policy/:id",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/policy",
+        "symbol": "adminPolicyDeleteRequestSchema",
+        "kind": "json",
+        "method": "DELETE",
+        "path": "/api/admin/policy/:id",
         "carriers": 1,
         "policy": "reject",
         "actualCarriers": 1
@@ -701,7 +761,7 @@
     ],
     "routeGroups": {
       "/api/about": 1,
-      "/api/admin": 198,
+      "/api/admin": 202,
       "/api/birthdays": 1,
       "/api/cards": 8,
       "/api/check": 1,
@@ -718,7 +778,7 @@
       "/api/logout": 1,
       "/api/news": 1,
       "/api/platform": 34,
-      "/api/privacy-policy": 1,
+      "/api/policy": 2,
       "/api/producer-map": 1,
       "/api/reactions": 3,
       "/api/refresh": 1,
@@ -1516,6 +1576,51 @@
           "file": "apps/api/src/domains/admin/platform-users/handlers/revoke-platform-user-sessions.ts",
           "kind": "json",
           "expression": "payload"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/policy/:id",
+      "registration": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "handlerSymbol": "handleDeleteAdminPolicy",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "schemaSymbol": "adminPolicyParamsSchema",
+          "schemaModule": "@imsweb/contracts/policy",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "accept-and-project"
+        },
+        {
+          "kind": "json",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "schemaSymbol": "adminPolicyDeleteRequestSchema",
+          "schemaModule": "@imsweb/contracts/policy",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/policy/handlers/delete-admin-policy.ts",
+          "kind": "json",
+          "expression": "{ success : true , revision : result . revision } satisfies AdminPolicyDeleteResponse"
         }
       ]
     },
@@ -4464,17 +4569,17 @@
     },
     {
       "method": "GET",
-      "path": "/api/admin/privacy-policy",
+      "path": "/api/admin/policy",
       "registration": {
-        "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+        "file": "apps/api/src/domains/content/policy/routes.ts"
       },
-      "handlerSymbol": "handleGetAdminPrivacyPolicy",
+      "handlerSymbol": "handleGetAdminPolicies",
       "carriers": [
         {
           "kind": "no-input",
           "source": "handler-analysis",
           "location": {
-            "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+            "file": "apps/api/src/domains/content/policy/routes.ts"
           },
           "schemaSymbol": null,
           "schemaModule": null,
@@ -4484,9 +4589,9 @@
       ],
       "responses": [
         {
-          "file": "apps/api/src/domains/content/privacy-policy/handlers/get-admin-privacy-policy.ts",
+          "file": "apps/api/src/domains/content/policy/handlers/get-admin-policies.ts",
           "kind": "json",
-          "expression": "{ content : content ?? { ... defaultPrivacyPolicyDraft ( ) , updatedAt : null } , revision } satisfies AdminPrivacyPolicySnapshot"
+          "expression": "{ policies : snapshot . document . policies . map ( toAdminPolicy ) , registrationPolicyIds : snapshot . document . registrationPolicyIds , registrationConsentEnabled : snapshot . document . registrationConsentEnabled , revision : snapshot . revision } satisfies AdminPolicySnapshot"
         }
       ]
     },
@@ -7625,17 +7730,17 @@
     },
     {
       "method": "GET",
-      "path": "/api/privacy-policy",
+      "path": "/api/policy",
       "registration": {
-        "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+        "file": "apps/api/src/domains/content/policy/routes.ts"
       },
-      "handlerSymbol": "handleGetPrivacyPolicy",
+      "handlerSymbol": "handleListPublicPolicies",
       "carriers": [
         {
           "kind": "no-input",
           "source": "handler-analysis",
           "location": {
-            "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+            "file": "apps/api/src/domains/content/policy/routes.ts"
           },
           "schemaSymbol": null,
           "schemaModule": null,
@@ -7645,9 +7750,37 @@
       ],
       "responses": [
         {
-          "file": "apps/api/src/domains/content/privacy-policy/handlers/get-privacy-policy.ts",
+          "file": "apps/api/src/domains/content/policy/handlers/list-public-policies.ts",
           "kind": "json",
-          "expression": "{ policy } satisfies PrivacyPolicyPublicContentResponse"
+          "expression": "{ policies : snapshot . document . policies . map ( ( policy ) => ( { id : policy . id , title : policy . title , html : renderArticleBody ( policy . body ) , updatedAt : policy . updatedAt } ) ) } satisfies PublicPolicyList"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/policy/registration",
+      "registration": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "handlerSymbol": "handleListRegistrationPolicies",
+      "carriers": [
+        {
+          "kind": "no-input",
+          "source": "handler-analysis",
+          "location": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/policy/handlers/list-registration-policies.ts",
+          "kind": "json",
+          "expression": "{ registrationConsentEnabled : snapshot . document . registrationConsentEnabled , policies : snapshot . document . policies . filter ( ( policy ) => selected . has ( policy . id ) ) . map ( ( policy ) => ( { id : policy . id , title : policy . title , html : renderArticleBody ( policy . body ) , updatedAt : policy . updatedAt } ) ) } satisfies RegistrationPolicyList"
         }
       ]
     },
@@ -12830,6 +12963,37 @@
     },
     {
       "method": "POST",
+      "path": "/api/admin/policy",
+      "registration": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "handlerSymbol": "handleCreateAdminPolicy",
+      "carriers": [
+        {
+          "kind": "json",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "schemaSymbol": "adminPolicyCreateRequestSchema",
+          "schemaModule": "@imsweb/contracts/policy",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/policy/handlers/create-admin-policy.ts",
+          "kind": "json",
+          "expression": "{ success : true , policy : toAdminPolicy ( policy ) , revision : result . revision } satisfies AdminPolicyMutation"
+        }
+      ]
+    },
+    {
+      "method": "POST",
       "path": "/api/admin/producer-map/images",
       "registration": {
         "file": "apps/api/src/domains/content/producer-map/routes.ts"
@@ -16892,22 +17056,36 @@
     },
     {
       "method": "PUT",
-      "path": "/api/admin/privacy-policy",
+      "path": "/api/admin/policy/:id",
       "registration": {
-        "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+        "file": "apps/api/src/domains/content/policy/routes.ts"
       },
-      "handlerSymbol": "handleUpdateAdminPrivacyPolicy",
+      "handlerSymbol": "handleUpdateAdminPolicy",
       "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "schemaSymbol": "adminPolicyParamsSchema",
+          "schemaModule": "@imsweb/contracts/policy",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "accept-and-project"
+        },
         {
           "kind": "json",
           "source": "validated",
           "location": {
-            "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+            "file": "apps/api/src/domains/content/policy/routes.ts"
           },
-          "schemaSymbol": "adminPrivacyPolicyUpdateRequestSchema",
-          "schemaModule": "@imsweb/contracts/privacy-policy",
+          "schemaSymbol": "adminPolicyUpdateRequestSchema",
+          "schemaModule": "@imsweb/contracts/policy",
           "schemaLocation": {
-            "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+            "file": "apps/api/src/domains/content/policy/routes.ts"
           },
           "policy": "reject",
           "syntaxPolicy": "reject"
@@ -16915,14 +17093,71 @@
       ],
       "responses": [
         {
-          "file": "apps/api/src/domains/content/privacy-policy/handlers/update-admin-privacy-policy.ts",
+          "file": "apps/api/src/domains/content/policy/handlers/update-admin-policy.ts",
           "kind": "json",
-          "expression": "{ success : true , ... result } satisfies PrivacyPolicyUpdateSuccessResponse"
-        },
+          "expression": "{ success : true , policy : toAdminPolicy ( policy ) , revision : result . revision } satisfies AdminPolicyMutation"
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/policy/order",
+      "registration": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "handlerSymbol": "handleReorderAdminPolicies",
+      "carriers": [
         {
-          "file": "apps/api/src/domains/content/privacy-policy/handlers/update-admin-privacy-policy.ts",
           "kind": "json",
-          "expression": "{ error : status > = 500 ? \"\\u9690\\u79C1\\u6761\\u6B3E\\u4FDD\\u5B58\\u5931\\u8D25\" : messageFromError ( error ) } satisfies PrivacyPolicyErrorResponse"
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "schemaSymbol": "adminPolicyOrderRequestSchema",
+          "schemaModule": "@imsweb/contracts/policy",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/policy/handlers/reorder-admin-policies.ts",
+          "kind": "json",
+          "expression": "{ success : true , policyIds : result . document . policies . map ( ( policy ) => policy . id ) , revision : result . revision } satisfies AdminPolicyOrderResponse"
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/policy/registration",
+      "registration": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "handlerSymbol": "handleSetRegistrationPolicies",
+      "carriers": [
+        {
+          "kind": "json",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "schemaSymbol": "adminPolicyRegistrationRequestSchema",
+          "schemaModule": "@imsweb/contracts/policy",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/policy/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/policy/handlers/set-registration-policies.ts",
+          "kind": "json",
+          "expression": "{ success : true , registrationPolicyIds : result . document . registrationPolicyIds , registrationConsentEnabled : result . document . registrationConsentEnabled , revision : result . revision } satisfies AdminPolicyRegistrationResponse"
         }
       ]
     },
@@ -18405,6 +18640,40 @@
         "file": "apps/api/src/domains/admin/platform-users/routes.ts"
       },
       "policy": "non-object-applicable",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/policy/:id",
+      "handlerSymbol": "handleDeleteAdminPolicy",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "schemaSymbol": "adminPolicyParamsSchema",
+      "schemaModule": "@imsweb/contracts/policy",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "accept-and-project"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/policy/:id",
+      "handlerSymbol": "handleDeleteAdminPolicy",
+      "kind": "json",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "schemaSymbol": "adminPolicyDeleteRequestSchema",
+      "schemaModule": "@imsweb/contracts/policy",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "policy": "reject",
       "syntaxPolicy": "reject"
     },
     {
@@ -23434,6 +23703,23 @@
     },
     {
       "method": "POST",
+      "path": "/api/admin/policy",
+      "handlerSymbol": "handleCreateAdminPolicy",
+      "kind": "json",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "schemaSymbol": "adminPolicyCreateRequestSchema",
+      "schemaModule": "@imsweb/contracts/policy",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "policy": "reject",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "POST",
       "path": "/api/admin/site-packages/:id/revisions",
       "handlerSymbol": "handleCreateSitePackageRevision",
       "kind": "param",
@@ -25202,17 +25488,68 @@
     },
     {
       "method": "PUT",
-      "path": "/api/admin/privacy-policy",
-      "handlerSymbol": "handleUpdateAdminPrivacyPolicy",
+      "path": "/api/admin/policy/:id",
+      "handlerSymbol": "handleUpdateAdminPolicy",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "schemaSymbol": "adminPolicyParamsSchema",
+      "schemaModule": "@imsweb/contracts/policy",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "accept-and-project"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/policy/:id",
+      "handlerSymbol": "handleUpdateAdminPolicy",
       "kind": "json",
       "source": "validated",
       "location": {
-        "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+        "file": "apps/api/src/domains/content/policy/routes.ts"
       },
-      "schemaSymbol": "adminPrivacyPolicyUpdateRequestSchema",
-      "schemaModule": "@imsweb/contracts/privacy-policy",
+      "schemaSymbol": "adminPolicyUpdateRequestSchema",
+      "schemaModule": "@imsweb/contracts/policy",
       "schemaLocation": {
-        "file": "apps/api/src/domains/content/privacy-policy/routes.ts"
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "policy": "reject",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/policy/order",
+      "handlerSymbol": "handleReorderAdminPolicies",
+      "kind": "json",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "schemaSymbol": "adminPolicyOrderRequestSchema",
+      "schemaModule": "@imsweb/contracts/policy",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "policy": "reject",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/policy/registration",
+      "handlerSymbol": "handleSetRegistrationPolicies",
+      "kind": "json",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
+      },
+      "schemaSymbol": "adminPolicyRegistrationRequestSchema",
+      "schemaModule": "@imsweb/contracts/policy",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/policy/routes.ts"
       },
       "policy": "reject",
       "syntaxPolicy": "reject"
@@ -26109,6 +26446,14 @@
       "file": "apps/api/src/domains/admin/platform-users/handlers/revoke-platform-user-sessions.ts",
       "kind": "json",
       "expression": "payload"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/policy/:id",
+      "handlerSymbol": "handleDeleteAdminPolicy",
+      "file": "apps/api/src/domains/content/policy/handlers/delete-admin-policy.ts",
+      "kind": "json",
+      "expression": "{ success : true , revision : result . revision } satisfies AdminPolicyDeleteResponse"
     },
     {
       "method": "DELETE",
@@ -27368,11 +27713,11 @@
     },
     {
       "method": "GET",
-      "path": "/api/admin/privacy-policy",
-      "handlerSymbol": "handleGetAdminPrivacyPolicy",
-      "file": "apps/api/src/domains/content/privacy-policy/handlers/get-admin-privacy-policy.ts",
+      "path": "/api/admin/policy",
+      "handlerSymbol": "handleGetAdminPolicies",
+      "file": "apps/api/src/domains/content/policy/handlers/get-admin-policies.ts",
       "kind": "json",
-      "expression": "{ content : content ?? { ... defaultPrivacyPolicyDraft ( ) , updatedAt : null } , revision } satisfies AdminPrivacyPolicySnapshot"
+      "expression": "{ policies : snapshot . document . policies . map ( toAdminPolicy ) , registrationPolicyIds : snapshot . document . registrationPolicyIds , registrationConsentEnabled : snapshot . document . registrationConsentEnabled , revision : snapshot . revision } satisfies AdminPolicySnapshot"
     },
     {
       "method": "GET",
@@ -28584,11 +28929,19 @@
     },
     {
       "method": "GET",
-      "path": "/api/privacy-policy",
-      "handlerSymbol": "handleGetPrivacyPolicy",
-      "file": "apps/api/src/domains/content/privacy-policy/handlers/get-privacy-policy.ts",
+      "path": "/api/policy",
+      "handlerSymbol": "handleListPublicPolicies",
+      "file": "apps/api/src/domains/content/policy/handlers/list-public-policies.ts",
       "kind": "json",
-      "expression": "{ policy } satisfies PrivacyPolicyPublicContentResponse"
+      "expression": "{ policies : snapshot . document . policies . map ( ( policy ) => ( { id : policy . id , title : policy . title , html : renderArticleBody ( policy . body ) , updatedAt : policy . updatedAt } ) ) } satisfies PublicPolicyList"
+    },
+    {
+      "method": "GET",
+      "path": "/api/policy/registration",
+      "handlerSymbol": "handleListRegistrationPolicies",
+      "file": "apps/api/src/domains/content/policy/handlers/list-registration-policies.ts",
+      "kind": "json",
+      "expression": "{ registrationConsentEnabled : snapshot . document . registrationConsentEnabled , policies : snapshot . document . policies . filter ( ( policy ) => selected . has ( policy . id ) ) . map ( ( policy ) => ( { id : policy . id , title : policy . title , html : renderArticleBody ( policy . body ) , updatedAt : policy . updatedAt } ) ) } satisfies RegistrationPolicyList"
     },
     {
       "method": "GET",
@@ -30165,6 +30518,14 @@
       "file": "apps/api/src/domains/admin/platform-users/handlers/trigger-platform-user-password-reset.ts",
       "kind": "json",
       "expression": "payload"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/policy",
+      "handlerSymbol": "handleCreateAdminPolicy",
+      "file": "apps/api/src/domains/content/policy/handlers/create-admin-policy.ts",
+      "kind": "json",
+      "expression": "{ success : true , policy : toAdminPolicy ( policy ) , revision : result . revision } satisfies AdminPolicyMutation"
     },
     {
       "method": "POST",
@@ -32320,19 +32681,27 @@
     },
     {
       "method": "PUT",
-      "path": "/api/admin/privacy-policy",
-      "handlerSymbol": "handleUpdateAdminPrivacyPolicy",
-      "file": "apps/api/src/domains/content/privacy-policy/handlers/update-admin-privacy-policy.ts",
+      "path": "/api/admin/policy/:id",
+      "handlerSymbol": "handleUpdateAdminPolicy",
+      "file": "apps/api/src/domains/content/policy/handlers/update-admin-policy.ts",
       "kind": "json",
-      "expression": "{ success : true , ... result } satisfies PrivacyPolicyUpdateSuccessResponse"
+      "expression": "{ success : true , policy : toAdminPolicy ( policy ) , revision : result . revision } satisfies AdminPolicyMutation"
     },
     {
       "method": "PUT",
-      "path": "/api/admin/privacy-policy",
-      "handlerSymbol": "handleUpdateAdminPrivacyPolicy",
-      "file": "apps/api/src/domains/content/privacy-policy/handlers/update-admin-privacy-policy.ts",
+      "path": "/api/admin/policy/order",
+      "handlerSymbol": "handleReorderAdminPolicies",
+      "file": "apps/api/src/domains/content/policy/handlers/reorder-admin-policies.ts",
       "kind": "json",
-      "expression": "{ error : status > = 500 ? \"\\u9690\\u79C1\\u6761\\u6B3E\\u4FDD\\u5B58\\u5931\\u8D25\" : messageFromError ( error ) } satisfies PrivacyPolicyErrorResponse"
+      "expression": "{ success : true , policyIds : result . document . policies . map ( ( policy ) => policy . id ) , revision : result . revision } satisfies AdminPolicyOrderResponse"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/policy/registration",
+      "handlerSymbol": "handleSetRegistrationPolicies",
+      "file": "apps/api/src/domains/content/policy/handlers/set-registration-policies.ts",
+      "kind": "json",
+      "expression": "{ success : true , registrationPolicyIds : result . document . registrationPolicyIds , registrationConsentEnabled : result . document . registrationConsentEnabled , revision : result . revision } satisfies AdminPolicyRegistrationResponse"
     },
     {
       "method": "PUT",

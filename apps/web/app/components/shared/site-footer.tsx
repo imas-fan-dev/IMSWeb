@@ -1,4 +1,3 @@
-import { ExternalLinkIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { NavigationLink } from "~/components/navigation/navigation-link"
@@ -23,12 +22,8 @@ export function SiteFooter() {
           <NavigationLink to="/admin/login" className="hover:text-foreground">
             {t("footer.admin")}
           </NavigationLink>
-          <NavigationLink
-            href="/wiki/"
-            className="inline-flex items-center gap-1 hover:text-foreground"
-          >
-            {t("navigation.storySite")}
-            <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+          <NavigationLink to="/policy" className="hover:text-foreground">
+            {t("footer.policy")}
           </NavigationLink>
         </nav>
       </div>

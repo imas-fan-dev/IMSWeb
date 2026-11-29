@@ -5,7 +5,7 @@ import { parseNodeDatabaseConfig } from '@/config/database';
 import {
     renderArticleBody,
     validateArticleBody
-} from '@/domains/content/editorial/article-body';
+} from '@/utils/content/article-document';
 import { PostgresConnection } from '@/infra/db/postgresql/connection';
 import type {
     ManagedSqlDatabase,

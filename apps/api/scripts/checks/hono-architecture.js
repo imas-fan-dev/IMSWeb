@@ -401,6 +401,7 @@ if (fs.existsSync(sharedRoot)) {
 
 const utilsCategories = new Set([
     "cache",
+    "content",
     "crypto",
     "http",
     "media",
@@ -615,7 +616,7 @@ const domainSections = new Map([
             "chronicle",
             "editorial",
             "about",
-            "privacy-policy",
+            "policy",
             "producer-map",
             "community-content",
             "live-schedule",
@@ -664,7 +665,7 @@ function domainDirectory(domain) {
 const validatedRequestDomains = new Set([
     "birthdays",
     "about",
-    "privacy-policy",
+    "policy",
     "admin-accounts",
     "audit",
     "backoffice-auth",

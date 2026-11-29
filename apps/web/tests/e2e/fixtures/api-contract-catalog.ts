@@ -145,9 +145,20 @@ import {
   homepageLinksSchema,
 } from "@imsweb/contracts/homepage-links"
 import {
-  privacyPolicyErrorResponseSchema,
-  privacyPolicyPublicResponseSchema,
-} from "@imsweb/contracts/privacy-policy"
+  adminPolicyCreateRequestSchema,
+  adminPolicyDeleteRequestSchema,
+  adminPolicyDeleteResponseSchema,
+  adminPolicyMutationSchema,
+  adminPolicyOrderRequestSchema,
+  adminPolicyOrderResponseSchema,
+  adminPolicyRegistrationRequestSchema,
+  adminPolicyRegistrationResponseSchema,
+  adminPolicySnapshotSchema,
+  adminPolicyUpdateRequestSchema,
+  policyErrorResponseSchema,
+  publicPolicyListSchema,
+  registrationPolicyListSchema,
+} from "@imsweb/contracts/policy"
 import {
   adminNamecardHttpErrorSchema,
   adminNamecardListQuerySchema,
@@ -385,11 +396,18 @@ export function resolveApiContract(
         500: homepageLinkErrorResponseSchema,
       },
     }
-  if (method === "GET" && path === "/api/privacy-policy")
+  if (method === "GET" && path === "/api/policy")
     return {
       responses: {
-        200: privacyPolicyPublicResponseSchema,
-        500: privacyPolicyErrorResponseSchema,
+        200: publicPolicyListSchema,
+        500: policyErrorResponseSchema,
+      },
+    }
+  if (method === "GET" && path === "/api/policy/registration")
+    return {
+      responses: {
+        200: registrationPolicyListSchema,
+        500: policyErrorResponseSchema,
       },
     }
   if (method === "GET" && path === "/api/birthdays")
@@ -1462,6 +1480,58 @@ export function resolveApiContract(
   if (method === "GET" && path === "/api/admin/producer-map")
     return {
       responses: { 200: producerMapAdminSnapshotSchema, ...protectedErrors },
+    }
+  if (method === "GET" && path === "/api/admin/policy")
+    return {
+      responses: { 200: adminPolicySnapshotSchema, ...protectedErrors },
+    }
+  if (method === "POST" && path === "/api/admin/policy")
+    return {
+      body: adminPolicyCreateRequestSchema,
+      responses: {
+        200: adminPolicyMutationSchema,
+        ...protectedErrors,
+        400: policyErrorResponseSchema,
+        409: policyErrorResponseSchema,
+      },
+    }
+  if (method === "PUT" && path === "/api/admin/policy/order")
+    return {
+      body: adminPolicyOrderRequestSchema,
+      responses: {
+        200: adminPolicyOrderResponseSchema,
+        ...protectedErrors,
+        409: policyErrorResponseSchema,
+      },
+    }
+  if (method === "PUT" && path === "/api/admin/policy/registration")
+    return {
+      body: adminPolicyRegistrationRequestSchema,
+      responses: {
+        200: adminPolicyRegistrationResponseSchema,
+        ...protectedErrors,
+        409: policyErrorResponseSchema,
+      },
+    }
+  if (method === "PUT" && /^\/api\/admin\/policy\/[^/]+$/.test(path))
+    return {
+      body: adminPolicyUpdateRequestSchema,
+      responses: {
+        200: adminPolicyMutationSchema,
+        ...protectedErrors,
+        400: policyErrorResponseSchema,
+        404: policyErrorResponseSchema,
+        409: policyErrorResponseSchema,
+      },
+    }
+  if (method === "DELETE" && /^\/api\/admin\/policy\/[^/]+$/.test(path))
+    return {
+      body: adminPolicyDeleteRequestSchema,
+      responses: {
+        200: adminPolicyDeleteResponseSchema,
+        ...protectedErrors,
+        409: policyErrorResponseSchema,
+      },
     }
   if (method === "GET" && path === "/api/admin/about")
     return {
