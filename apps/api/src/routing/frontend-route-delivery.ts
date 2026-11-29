@@ -4,6 +4,7 @@
 export const FRONTEND_PRERENDERED_ROUTES = Object.freeze([
     Object.freeze(['/', 'index.html'] as const),
     Object.freeze(['/about', 'about/index.html'] as const),
+    Object.freeze(['/app', 'app/index.html'] as const),
     Object.freeze(['/events', 'events/index.html'] as const),
     Object.freeze(['/recommendations', 'recommendations/index.html'] as const),
     Object.freeze(['/live', 'live/index.html'] as const),

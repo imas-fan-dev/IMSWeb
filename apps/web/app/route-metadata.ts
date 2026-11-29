@@ -89,6 +89,9 @@ export const routeDescriptors: readonly RouteDescriptor[] = Object.freeze([
       appNavigation: { tab: "account", parent: "/account/me" },
     }
   ),
+  route("app", "pages/app/index.tsx", "public", WEB_TARGET, "prerender", {
+    prerender: ["/app"],
+  }),
   route("policy", "pages/policy/index.tsx", "public", SHARED_TARGETS, "spa"),
   route(
     "events",

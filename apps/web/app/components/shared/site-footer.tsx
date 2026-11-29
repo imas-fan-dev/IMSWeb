@@ -19,6 +19,9 @@ export function SiteFooter() {
           <NavigationLink to="/about" className="hover:text-foreground">
             {t("footer.about")}
           </NavigationLink>
+          <NavigationLink to="/app" className="hover:text-foreground">
+            {t("footer.app")}
+          </NavigationLink>
           <NavigationLink to="/admin/login" className="hover:text-foreground">
             {t("footer.admin")}
           </NavigationLink>

@@ -73,6 +73,7 @@ describe("app target routes", () => {
     )
     expect(prerenderRoutesForTarget("app")).toHaveLength(28)
     expect(routeFile(routes, "apps")).toBe("pages/apps/index.tsx")
+    expect(routeFile(routes, "app")).toBeUndefined()
     expect(routeFile(routes, "account/me/:section")).toBe(
       "pages/account/me/account-me-section-page.tsx"
     )
@@ -105,6 +106,7 @@ describe("app target routes", () => {
     const { default: routes } = await import("~/routes")
 
     expect(routeFile(routes, "apps")).toBeUndefined()
+    expect(routeFile(routes, "app")).toBe("pages/app/index.tsx")
     expect(routeFile(routes, "account/me")).toBe(
       "pages/account/me/account-me-page.tsx"
     )

@@ -1,0 +1,97 @@
+/*
+ * App download page: two-chapter, scroll-linked phone preview.
+ *
+ * Below the scroll layout the section is a manual switcher: one chapter at a
+ * time and a phone preview underneath. The sticky chapter/stage arrangement
+ * only applies when there is enough width and height to keep the phone in
+ * view, matching SCROLL_LAYOUT_QUERY in app-feature-showcase.tsx.
+ */
+
+.app-feature-tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.app-feature-chapters {
+  display: block;
+}
+
+.app-feature-chapter {
+  display: none;
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.app-feature-chapter:first-child {
+  border-top: 0;
+}
+
+.app-feature-chapter[data-active="true"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-feature-stage {
+  margin-top: 2.5rem;
+}
+
+.app-feature-phone {
+  width: min(18rem, 100%);
+}
+
+.app-feature-screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.75rem);
+  transition:
+    opacity var(--duration-ui) var(--ease-ui),
+    transform var(--duration-ui) var(--ease-ui);
+}
+
+.app-feature-screen[data-active="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 64rem) and (min-height: 43.75rem) {
+  .app-feature-tabs {
+    display: none;
+  }
+
+  .app-feature-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .app-feature-chapter {
+    display: flex;
+    min-height: 34rem;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 3rem;
+    opacity: 0.6;
+    transition: opacity var(--duration-ui) var(--ease-ui);
+  }
+
+  .app-feature-chapter[data-active="true"] {
+    opacity: 1;
+  }
+
+  .app-feature-stage {
+    position: sticky;
+    top: 4rem;
+    align-self: start;
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-feature-chapter,
+  .app-feature-screen {
+    transition: none;
+  }
+}

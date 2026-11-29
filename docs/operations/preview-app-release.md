@@ -8,7 +8,8 @@
 GitHub Release，供人工测试者自助安装。移动外壳本身的结构、跨源 API 契约和阻塞项见
 [Tauri 移动端基础设施](../development/tauri-mobile.md)；设备安装与前置依赖体检见
 [App 设备安装与前置依赖](../development/app-device-delivery.md)。本文件不描述正式应用商店
-发布、证书签发或灰度策略。
+发布、证书签发或灰度策略；正式 App 的 GitHub Release 分发见
+[正式 App 发布](app-release.md)。
 
 ## 1. 触发方式
 

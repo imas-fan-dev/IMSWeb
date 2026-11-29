@@ -27,18 +27,23 @@ export const IOS_MAX_BUILD_NUMBER = 4_294_967_295
 
 const USAGE = `用法: node scripts/app-release.js <ios|android> [选项]
 
-为预览分发构建一个独立产物：iOS 产出未签名 IPA（配合 Sideloadly 等工具由用户自助签名安装），
-Android 产出经本地预览密钥签名、可直接安装的 APK。
+构建一个独立产物：iOS 产出未签名 IPA（配合 Sideloadly 等工具由用户自助签名安装），
+Android 产出可直接安装的 APK。正式模式与预览模式二选一：正式模式写入稳定版本号并
+要求 Android 使用受管上传密钥；预览模式写入 -preview.<suffix> 版本号。
 
 选项:
-  --version-suffix <值>   追加到基础版本号的预发布标识，例如太平洋时间 202609111930
-  --build-number <整数>   iOS CFBundleVersion / Android versionCode 使用的数值，必须在
-                          1..${IOS_MAX_BUILD_NUMBER} 之间（Android 额外要求 <= ${ANDROID_MAX_VERSION_CODE}）
-  --out <目录>            产物输出目录（默认 dist/app-release）
-  --keystore <路径>       Android 签名密钥库路径（默认 ~/.android/debug.keystore）
-  --keystore-pass <值>    密钥库口令（默认 android）
-  --key-alias <值>        密钥别名（默认 androiddebugkey）
-  --key-pass <值>         密钥口令（默认与 --keystore-pass 相同）`
+  --release-version <X.Y.Z> 正式版本号，必须与 tauri.conf.json 的基础版本一致
+  --version-suffix <值>     预览标识，例如太平洋时间 202609111930
+  --build-number <整数>     iOS CFBundleVersion / Android versionCode 使用的数值，必须在
+                            1..${IOS_MAX_BUILD_NUMBER} 之间（Android 额外要求 <= ${ANDROID_MAX_VERSION_CODE}）
+  --out <目录>              产物输出目录（默认 dist/app-release）
+  --keystore <路径>         Android 签名密钥库路径；正式构建必须显式提供
+  --keystore-pass <值>      密钥库口令（预览模式默认 android）
+  --key-alias <值>          密钥别名（预览模式默认 androiddebugkey）
+  --key-pass <值>           密钥口令（默认与 --keystore-pass 相同）`
+
+export const STABLE_VERSION_PATTERN =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 
 export function parseAppReleaseArguments(argv) {
   const [platform = "", ...rest] = argv
@@ -52,6 +57,7 @@ export function parseAppReleaseArguments(argv) {
   const options = {
     help: false,
     platform,
+    releaseVersion: "",
     versionSuffix: "",
     buildNumber: 0,
     out: "dist/app-release",
@@ -68,6 +74,9 @@ export function parseAppReleaseArguments(argv) {
       throw new Error(`${argument} 需要一个值`)
     }
     switch (argument) {
+      case "--release-version":
+        options.releaseVersion = value
+        break
       case "--version-suffix":
         options.versionSuffix = value
         break
@@ -95,13 +104,24 @@ export function parseAppReleaseArguments(argv) {
     index += 1
   }
 
-  if (!options.versionSuffix) throw new Error("--version-suffix 是必需的")
+  if (options.releaseVersion) {
+    options.releaseVersion = stableReleaseVersion(options.releaseVersion)
+    if (options.versionSuffix) {
+      throw new Error("--release-version 与 --version-suffix 只能二选一")
+    }
+  } else if (!options.versionSuffix) {
+    throw new Error(
+      "正式构建需要 --release-version，预览构建需要 --version-suffix"
+    )
+  }
   if (
     !Number.isInteger(options.buildNumber) ||
     options.buildNumber < 1 ||
     options.buildNumber > IOS_MAX_BUILD_NUMBER
   ) {
-    throw new Error(`--build-number 必须是 1..${IOS_MAX_BUILD_NUMBER} 之间的整数`)
+    throw new Error(
+      `--build-number 必须是 1..${IOS_MAX_BUILD_NUMBER} 之间的整数`
+    )
   }
   if (
     options.platform === "android" &&
@@ -122,13 +142,45 @@ export function parseAppReleaseArguments(argv) {
 export function basePreviewVersion(rawVersion) {
   const match = /^\d+\.\d+\.\d+/.exec(rawVersion)
   if (!match) {
-    throw new Error(`tauri.conf.json 的 version 不是合法的 semver：${rawVersion}`)
+    throw new Error(
+      `tauri.conf.json 的 version 不是合法的 semver：${rawVersion}`
+    )
   }
   return match[0]
 }
 
+export function stableReleaseVersion(rawVersion) {
+  const value = String(rawVersion).trim()
+  if (!STABLE_VERSION_PATTERN.test(value)) {
+    throw new Error(
+      `--release-version 必须是 X.Y.Z 形式的正式版本号：${rawVersion}`
+    )
+  }
+  return value
+}
+
 export function previewVersion(rawVersion, versionSuffix) {
   return `${basePreviewVersion(rawVersion)}-preview.${versionSuffix}`
+}
+
+export function appReleaseVersion(rawVersion, options) {
+  if (!options.releaseVersion) {
+    return previewVersion(rawVersion, options.versionSuffix)
+  }
+  const base = basePreviewVersion(rawVersion)
+  if (base !== options.releaseVersion) {
+    throw new Error(
+      `--release-version ${options.releaseVersion} 与 tauri.conf.json 的 version ${base} 不一致`
+    )
+  }
+  return options.releaseVersion
+}
+
+export function artifactName(platform, options) {
+  const extension = platform === "ios" ? "ipa" : "apk"
+  return options.releaseVersion
+    ? `imsweb-${platform}-${options.releaseVersion}.${extension}`
+    : `imsweb-preview-${platform}-${options.versionSuffix}.${extension}`
 }
 
 function ensureOutputDirectory(outputDirectory) {
@@ -137,7 +189,7 @@ function ensureOutputDirectory(outputDirectory) {
 
 function runIosRelease(options, workspaceRoot, environment) {
   const { base } = tauriConfiguration(workspaceRoot)
-  const version = previewVersion(base.version, options.versionSuffix)
+  const version = appReleaseVersion(base.version, options)
   const buildRoot = join(workspaceRoot, "src-tauri/gen/apple/build")
 
   reportBuildOrigins(environment)
@@ -166,12 +218,9 @@ function runIosRelease(options, workspaceRoot, environment) {
   const ipaPath = deviceArchivePath(buildRoot)
   const outputDirectory = resolve(workspaceRoot, options.out)
   ensureOutputDirectory(outputDirectory)
-  const destination = join(
-    outputDirectory,
-    `imsweb-preview-ios-${options.versionSuffix}.ipa`
-  )
+  const destination = join(outputDirectory, artifactName("ios", options))
   run("cp", [ipaPath, destination])
-  log(`iOS 预览包：${destination}`)
+  log(`${options.releaseVersion ? "iOS 正式包" : "iOS 预览包"}：${destination}`)
   return { path: destination, version }
 }
 
@@ -185,7 +234,7 @@ function newestAndroidApk(outputsDirectory, profile) {
 
 function runAndroidRelease(options, workspaceRoot, environment) {
   const { base } = tauriConfiguration(workspaceRoot)
-  const version = previewVersion(base.version, options.versionSuffix)
+  const version = appReleaseVersion(base.version, options)
 
   reportBuildOrigins(environment)
   ensurePlatformProject(workspaceRoot, "android", environment)
@@ -196,7 +245,17 @@ function runAndroidRelease(options, workspaceRoot, environment) {
   })
   const status = run(
     "pnpm",
-    ["exec", "tauri", "android", "build", "--apk", "--target", "aarch64", "--config", config],
+    [
+      "exec",
+      "tauri",
+      "android",
+      "build",
+      "--apk",
+      "--target",
+      "aarch64",
+      "--config",
+      config,
+    ],
     { cwd: workspaceRoot, env: environment }
   )
   if (status !== 0) throw new Error("tauri android build 失败")
@@ -208,11 +267,23 @@ function runAndroidRelease(options, workspaceRoot, environment) {
   let apkPath = newestAndroidApk(outputsDirectory, "release")
   if (!apkPath) throw new Error("找不到 Android APK 产物")
 
+  if (options.releaseVersion) {
+    if (!options.keystore) {
+      throw new Error("正式 Android 构建必须通过 --keystore 指定受管上传密钥")
+    }
+    if (!apkPath.includes("-unsigned")) {
+      throw new Error(
+        "正式 Android 构建只接受未签名 APK，拒绝复用本地 debug 签名产物"
+      )
+    }
+  }
+
   if (apkPath.includes("-unsigned")) {
     const buildTools = latestBuildToolsPath(environment)
     if (!buildTools) throw new Error("找不到 Android build-tools，无法签名")
     const keystore =
-      options.keystore || join(environment.HOME ?? "", ".android/debug.keystore")
+      options.keystore ||
+      join(environment.HOME ?? "", ".android/debug.keystore")
     if (!existsSync(keystore)) {
       throw new Error(`找不到签名密钥库：${keystore}`)
     }
@@ -229,12 +300,11 @@ function runAndroidRelease(options, workspaceRoot, environment) {
 
   const outputDirectory = resolve(workspaceRoot, options.out)
   ensureOutputDirectory(outputDirectory)
-  const destination = join(
-    outputDirectory,
-    `imsweb-preview-android-${options.versionSuffix}.apk`
-  )
+  const destination = join(outputDirectory, artifactName("android", options))
   run("cp", [apkPath, destination])
-  log(`Android 预览包：${destination}`)
+  log(
+    `${options.releaseVersion ? "Android 正式包" : "Android 预览包"}：${destination}`
+  )
   return { path: destination, version }
 }
 
