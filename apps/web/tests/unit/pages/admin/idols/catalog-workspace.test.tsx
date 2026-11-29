@@ -1,6 +1,6 @@
-import { screen, waitFor } from "@testing-library/react"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { Outlet, Route, Routes, useLocation } from "react-router"
+import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createAdminCatalog } from "@/mocks/data/catalog"
 import {
@@ -42,6 +42,52 @@ function show(dept: "op" | "editor" = "op", route = "/admin/idols") {
       </Routes>
     </I18nTestProvider>,
     { route }
+  )
+}
+
+function showWithAddress(route: string) {
+  const adminSession: AdminSession = {
+    id: 1,
+    username: "operator",
+    producername: "Operator",
+    dept: "op",
+    adminRole: "admin",
+  }
+  renderPage(
+    <I18nTestProvider>
+      <Routes>
+        <Route element={<Outlet context={{ adminSession }} />}>
+          <Route
+            path="/admin/idols"
+            element={
+              <>
+                <AdminIdolsPage />
+                <SearchAddressProbe />
+                <ExternalSearchNavigation />
+              </>
+            }
+          />
+        </Route>
+      </Routes>
+    </I18nTestProvider>,
+    { route }
+  )
+}
+
+function SearchAddressProbe() {
+  const location = useLocation()
+  return <output data-testid="search-address">{location.search}</output>
+}
+
+function ExternalSearchNavigation() {
+  const navigate = useNavigate()
+  return (
+    <button
+      type="button"
+      onClick={() => navigate("/admin/idols?query=春香", { replace: true })}
+    >
+      外部切换搜索
+    </button>
   )
 }
 
@@ -146,6 +192,61 @@ describe("central idol project workspace", () => {
     expect(
       await screen.findByRole("button", { name: /天海春香（已停用）/ })
     ).toBeVisible()
+  })
+
+  it("keeps the composing search text visible and defers the URL update until composition ends", async () => {
+    installFetchMock(async () => jsonResponse(createAdminCatalog()))
+    showWithAddress("/admin/idols?projectId=1")
+    const input = await screen.findByLabelText("搜索资料")
+    await screen.findByRole("button", { name: /天海春香/ })
+
+    fireEvent.compositionStart(input)
+    fireEvent.change(input, { target: { value: "天" } })
+    fireEvent.change(input, { target: { value: "天海" } })
+    expect(input).toHaveValue("天海")
+    expect(screen.getByTestId("search-address")).toHaveTextContent(
+      "?projectId=1"
+    )
+
+    fireEvent.change(input, { target: { value: "天海春" } })
+    fireEvent.compositionEnd(input)
+
+    await waitFor(() =>
+      expect(screen.getByTestId("search-address")).toHaveTextContent(
+        "query=%E5%A4%A9%E6%B5%B7%E6%98%A5"
+      )
+    )
+    expect(input).toHaveValue("天海春")
+  })
+
+  it("filters the workspace from normal typing and resets paging and owner selection", async () => {
+    installFetchMock(async () => jsonResponse(createAdminCatalog()))
+    showWithAddress("/admin/idols?projectId=1&ownerId=20&page=2")
+    const input = await screen.findByLabelText("搜索资料")
+    await screen.findByRole("button", { name: /天海春香/ })
+
+    await userEvent.setup().type(input, "no-match")
+
+    expect(screen.getByTestId("search-address")).toHaveTextContent(
+      "?projectId=1&query=no-match"
+    )
+    expect(await screen.findByText("没有符合条件的资料。")).toBeVisible()
+  })
+
+  it("syncs the search input when the query changes from outside it", async () => {
+    installFetchMock(async () => jsonResponse(createAdminCatalog()))
+    showWithAddress("/admin/idols?projectId=1")
+    const input = await screen.findByLabelText("搜索资料")
+    expect(input).toHaveValue("")
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "外部切换搜索" }))
+
+    await waitFor(() => expect(input).toHaveValue("春香"))
+    expect(screen.getByTestId("search-address")).toHaveTextContent(
+      "?query=春香"
+    )
   })
 
   it.each([

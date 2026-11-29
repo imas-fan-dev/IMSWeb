@@ -1,5 +1,11 @@
 import { PlusIcon, RefreshCwIcon } from "lucide-react"
-import { startTransition, useCallback, useEffect, useState } from "react"
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import {
   Navigate,
   useLocation,
@@ -82,6 +88,14 @@ function CatalogWorkspace() {
   const statusFilter =
     status === "active" || status === "retired" ? status : "all"
   const includeMissing = params.get("includeMissing") === "1"
+  // 搜索框保留本地输入值，组字时不会触发路由重渲染；URL 查询从外部变化时在这里同步。
+  const [searchInput, setSearchInput] = useState(query)
+  const [syncedQuery, setSyncedQuery] = useState(query)
+  if (syncedQuery !== query) {
+    setSyncedQuery(query)
+    setSearchInput(query)
+  }
+  const composingSearch = useRef(false)
   const project = params.has("projectId")
     ? catalog?.projects.find((p) => String(p.id) === params.get("projectId"))
     : catalog?.projects[0]
@@ -107,6 +121,19 @@ function CatalogWorkspace() {
     kind === "character"
       ? catalog?.characters.find((owner) => owner.id === selected?.id)
       : null
+
+  // 组字期间只更新本地输入值；路由重渲染会打断中文输入法，因此只在组字结束后提交 URL。
+  function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const value = event.target.value
+    setSearchInput(value)
+    const native = event.nativeEvent
+    if (
+      composingSearch.current ||
+      ("isComposing" in native && native.isComposing)
+    )
+      return
+    filter("query", value)
+  }
 
   function filter(key: string, value: string) {
     setCreating(false)
@@ -267,10 +294,18 @@ function CatalogWorkspace() {
           <FieldLabel htmlFor="catalog-workspace-search">搜索资料</FieldLabel>
           <Input
             id="catalog-workspace-search"
-            value={query}
+            value={searchInput}
             disabled={busy}
             placeholder="中文名、日文名、英文名或别名"
-            onChange={(event) => filter("query", event.target.value)}
+            onChange={handleSearchChange}
+            onCompositionStart={() => {
+              composingSearch.current = true
+            }}
+            onCompositionEnd={(event) => {
+              composingSearch.current = false
+              setSearchInput(event.currentTarget.value)
+              filter("query", event.currentTarget.value)
+            }}
           />
         </Field>
       </div>
