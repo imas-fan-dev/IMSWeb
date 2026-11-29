@@ -102,7 +102,7 @@ describe("AdminChronicleEditorPage", () => {
     )
 
     expect(await screen.findByDisplayValue("已载入的编年史")).toBeVisible()
-    expect(screen.getByRole("button", { name: "保存草稿" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "已保存" })).toBeDisabled()
     expect(screen.getByDisplayValue("已载入的编年史")).toHaveAttribute(
       "maxlength",
       "160"
@@ -118,12 +118,19 @@ describe("AdminChronicleEditorPage", () => {
       target: { value: "改了标题" },
     })
     expect(mocks.blockerWhen).toBe(true)
+    expect(screen.getByRole("button", { name: "保存草稿" })).toBeEnabled()
   })
 
   it("offers an overwrite save with the server revision after a conflict", async () => {
     mocks.getChronicle.mockReturnValue({
       send: () =>
-        Promise.resolve(makeEditorialArticle({ id: 43, article_id: 43 })),
+        Promise.resolve(
+          makeEditorialArticle({
+            id: 43,
+            article_id: 43,
+            title: "有冲突的草稿",
+          })
+        ),
     })
     mocks.updateChronicle
       .mockReturnValueOnce({
@@ -139,7 +146,10 @@ describe("AdminChronicleEditorPage", () => {
       .mockReturnValueOnce({ send: () => Promise.resolve({ revision: 8 }) })
     renderEditor()
 
-    fireEvent.click(await screen.findByRole("button", { name: "保存草稿" }))
+    fireEvent.change(await screen.findByDisplayValue("有冲突的草稿"), {
+      target: { value: "有冲突的标题" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "保存草稿" }))
 
     await waitFor(() =>
       expect(mocks.toastError).toHaveBeenCalledWith(

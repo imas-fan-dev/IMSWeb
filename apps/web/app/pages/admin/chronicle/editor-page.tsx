@@ -548,8 +548,12 @@ export default function AdminChronicleEditorPage({
             发布前请填写标题和发生日期。
           </p>
         ) : null}
-        <Button variant="outline" disabled={saving} onClick={() => void save()}>
-          保存草稿
+        <Button
+          variant="outline"
+          disabled={saving || !dirty}
+          onClick={() => void save()}
+        >
+          {dirty ? "保存草稿" : "已保存"}
         </Button>
         <Button
           disabled={saving || !title.trim() || !occurredOn}

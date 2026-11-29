@@ -626,7 +626,7 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
           <Button
             variant="ghost"
             size="sm"
-            disabled={saving}
+            disabled={saving || !dirty}
             onClick={() => void save()}
           >
             <SaveIcon data-icon="inline-start" />
@@ -635,7 +635,14 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
           <Button
             variant="outline"
             size="sm"
-            disabled={saving}
+            disabled={saving || !article || dirty}
+            title={
+              !article
+                ? "保存草稿后可预览"
+                : dirty
+                  ? "请先保存草稿，再预览文章"
+                  : undefined
+            }
             onClick={openPreview}
           >
             <EyeIcon data-icon="inline-start" />
