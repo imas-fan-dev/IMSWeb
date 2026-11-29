@@ -220,7 +220,7 @@ async function assertAbuseProtectionContract(fixture) {
             'Content-Length': String(maxBytes + 1)
         },
         body: jsonReactionBody(maxBytes + 1, fixture.cardId)
-    }), 413, { error: `JSON body exceeds ${maxBytes} byte limit` },
+    }), 413, { error: `请求正文过大，最多 ${Math.floor(maxBytes / 1024)} KiB` },
     `${fixture.runtime} JSON body limit plus one`);
     deepEqual(fixture.handlerSnapshot(), beforePlusOne,
         `${fixture.runtime} content-length rejection bypasses handlers`);
@@ -236,7 +236,7 @@ async function assertAbuseProtectionContract(fixture) {
             'Content-Length': '1'
         },
         body: jsonReactionBody(maxBytes + 1, fixture.cardId)
-    }), 413, { error: `JSON body exceeds ${maxBytes} byte limit` },
+    }), 413, { error: `请求正文过大，最多 ${Math.floor(maxBytes / 1024)} KiB` },
     `${fixture.runtime} underreported content-length plus one`);
     deepEqual(fixture.handlerSnapshot(), beforeUnderreported,
         `${fixture.runtime} underreported content-length rejection bypasses handlers`);
@@ -252,7 +252,7 @@ async function assertAbuseProtectionContract(fixture) {
             'Content-Length': '1'
         },
         body: jsonReactionBody(maxBytes + 1, fixture.cardId)
-    }), 413, { error: `JSON body exceeds ${maxBytes} byte limit` },
+    }), 413, { error: `请求正文过大，最多 ${Math.floor(maxBytes / 1024)} KiB` },
     `${fixture.runtime} mislabeled underreported JSON body limit`);
     deepEqual(fixture.handlerSnapshot(), beforeMislabeled,
         `${fixture.runtime} mislabeled JSON rejection bypasses handlers`);
@@ -268,7 +268,7 @@ async function assertAbuseProtectionContract(fixture) {
             'Content-Length': '1'
         },
         body: jsonReactionBody(maxBytes + 1, fixture.cardId)
-    }), 413, { error: `JSON body exceeds ${maxBytes} byte limit` },
+    }), 413, { error: `请求正文过大，最多 ${Math.floor(maxBytes / 1024)} KiB` },
     `${fixture.runtime} multipart-disguised JSON body limit`);
     deepEqual(fixture.handlerSnapshot(), beforeMultipartDisguise,
         `${fixture.runtime} multipart-disguised JSON rejection bypasses handlers`);
@@ -291,7 +291,7 @@ async function assertAbuseProtectionContract(fixture) {
                 'Content-Length': String(maxBytes + 1)
             },
             body: jsonReactionBody(maxBytes + 1, fixture.cardId)
-        }), 413, { error: `JSON body exceeds ${maxBytes} byte limit` },
+        }), 413, { error: `请求正文过大，最多 ${Math.floor(maxBytes / 1024)} KiB` },
         `${fixture.runtime} percent-encoded JSON route body limit (${encodedPath})`);
         deepEqual(fixture.handlerSnapshot(), beforeEncodedLimit,
             `${fixture.runtime} percent-encoded JSON rejection bypasses handlers (${encodedPath})`);
@@ -318,7 +318,7 @@ async function assertAbuseProtectionContract(fixture) {
         headers: { 'Content-Type': 'application/json' },
         body: oversizedStream,
         duplex: 'half'
-    }), 413, { error: `JSON body exceeds ${maxBytes} byte limit` },
+    }), 413, { error: `请求正文过大，最多 ${Math.floor(maxBytes / 1024)} KiB` },
     `${fixture.runtime} chunked JSON body limit`);
     equal(streamCancelled, true, `${fixture.runtime} oversized JSON stream is cancelled`);
     equal(streamPulls <= 3, true, `${fixture.runtime} oversized JSON stream stops promptly`);
