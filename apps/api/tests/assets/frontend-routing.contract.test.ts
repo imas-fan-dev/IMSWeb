@@ -402,7 +402,7 @@ test.describe('frontend routing', () => {
 
     test('[FRT-06] build documents and generated prerenders own each other', async () => {
         const documents = frontendFileList.filter((file) => file.endsWith('/index.html'));
-        assert.equal(documents.length, 29);
+        assert.equal(documents.length, 30);
 
         for (const document of documents) {
             const route = `/${document.slice(0, -'/index.html'.length)}`;

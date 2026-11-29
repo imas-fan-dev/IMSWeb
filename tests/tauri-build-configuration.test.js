@@ -17,7 +17,7 @@ const previewAppUrl = pathToFileURL(path.resolve(webRoot, "scripts/preview-app.j
 
 test("App preview includes App-only client routes and preserves shared server ownership", async () => {
   const { appPreviewSpaRoutes, appPreviewWebOnlyRoutes } = await import(previewAppUrl.href);
-  assert.deepEqual(appPreviewWebOnlyRoutes(), ["/admin", "/admin/*", "/wiki/classic", "/wiki/classic/", "/story/classic", "/story/classic/"]);
+  assert.deepEqual(appPreviewWebOnlyRoutes(), ["/admin", "/admin/*", "/app", "/app/", "/wiki/classic", "/wiki/classic/", "/story/classic", "/story/classic/"]);
   const routes = appPreviewSpaRoutes();
   assert.ok(!routes.includes("*"), "the client catch-all must not claim HTTP assets or API routes");
   for (const route of ["apps", "account/me", "account/me/:section", "events/:eventId"]) {
@@ -159,13 +159,13 @@ test.describe('tauri build configuration', () => {
       const { prerenderRoutesForTarget } = await import(routeMetadataUrl.href);
       assert.deepEqual(webConfig.prerender, prerenderRoutesForTarget("web"));
       assert.deepEqual(appConfig.prerender, prerenderRoutesForTarget("app"));
-      assert.equal(webConfig.prerender.length, 30);
+      assert.equal(webConfig.prerender.length, 31);
       assert.equal(appConfig.prerender.length, 28);
       assert.deepEqual(
         webConfig.prerender.filter(
           (route) => !appConfig.prerender.includes(route),
         ),
-        ["/wiki/classic", "/story/classic"],
+        ["/app", "/wiki/classic", "/story/classic"],
       );
 
       const tauriConfig = JSON.parse(
