@@ -1,10 +1,14 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { installFetchMock, jsonResponse } from "@/tests/unit/support/api-client"
 import { setCsrfCookie } from "@/tests/unit/support/auth-cookies"
 import AdminPolicyPage from "~/pages/admin/policy/index"
+
+const toastError = vi.hoisted(() => vi.fn())
+
+vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }))
 
 const document = {
   type: "doc",
@@ -85,6 +89,33 @@ describe("Admin policy editor page", () => {
       })
     })
     expect(await screen.findByText("更新后的隐私条款")).toBeVisible()
+  })
+
+  it("strips images pasted into a policy that does not allow them", async () => {
+    installFetchMock(async (input) => {
+      const url = new URL(String(input), "http://ims.test")
+      if (url.pathname === "/api/admin/policy") return jsonResponse(snapshot)
+      throw new Error(`unexpected ${url.pathname}`)
+    })
+    setCsrfCookie("backoffice", "policy-csrf")
+    render(<AdminPolicyPage />)
+
+    await screen.findByLabelText("条款标题")
+    const editor = await waitFor(() => {
+      const element = globalThis.document.querySelector(".ProseMirror")
+      expect(element).not.toBeNull()
+      return element as HTMLElement
+    })
+    fireEvent.paste(editor, {
+      clipboardData: {
+        files: [],
+        getData: () =>
+          '<p>正文<img src="https://example.com/remote.png" alt="remote"></p>',
+      },
+    })
+
+    expect(toastError).toHaveBeenCalledWith("当前正文不支持图片")
+    expect(editor.querySelector("img")).toBeNull()
   })
 
   it("switches policies without a discard prompt when content is unchanged", async () => {

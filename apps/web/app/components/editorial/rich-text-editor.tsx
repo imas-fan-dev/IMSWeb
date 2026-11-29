@@ -35,19 +35,20 @@ function imageFiles(data: DataTransfer | null | undefined): File[] {
   )
 }
 
-function withoutInvalidImages(html: string): {
-  html: string
-  removed: number
-} {
+function stripImages(
+  html: string,
+  keepArticleAssets: boolean
+): { html: string; removed: number } {
   if (!html.trim()) return { html: "", removed: 0 }
   const parsed = new DOMParser().parseFromString(html, "text/html")
   const images = Array.from(parsed.querySelectorAll("img"))
-  const invalid = images.filter(
+  const removed = images.filter(
     (image) =>
+      !keepArticleAssets ||
       !(image.getAttribute("src") ?? "").startsWith(ARTICLE_ASSET_PREFIX)
   )
-  invalid.forEach((image) => image.remove())
-  return { html: parsed.body.innerHTML, removed: invalid.length }
+  removed.forEach((image) => image.remove())
+  return { html: parsed.body.innerHTML, removed: removed.length }
 }
 
 export function RichTextEditor({
@@ -80,35 +81,47 @@ export function RichTextEditor({
         heading: { levels: [2, 3] },
         link: { openOnClick: false },
       }),
-      Image.extend({
-        addAttributes() {
-          return {
-            ...this.parent?.(),
-            assetId: {
-              default: null,
-              parseHTML: (element) => element.getAttribute("data-asset-id"),
-              renderHTML: (attributes) =>
-                attributes.assetId
-                  ? { "data-asset-id": attributes.assetId }
-                  : {},
-            },
-          }
-        },
-      }).configure({ allowBase64: false }),
+      ...(allowImages
+        ? [
+            Image.extend({
+              addAttributes() {
+                return {
+                  ...this.parent?.(),
+                  assetId: {
+                    default: null,
+                    parseHTML: (element) =>
+                      element.getAttribute("data-asset-id"),
+                    renderHTML: (attributes) =>
+                      attributes.assetId
+                        ? { "data-asset-id": attributes.assetId }
+                        : {},
+                  },
+                }
+              },
+            }).configure({ allowBase64: false }),
+          ]
+        : []),
     ],
     editorProps: {
       handlePaste: (_view, event) => {
-        if (!allowImages) return false
         const files = imageFiles(event.clipboardData)
+        const html = event.clipboardData?.getData("text/html") ?? ""
+        if (!allowImages) {
+          if (files.length === 0 && !/<img\b/i.test(html)) return false
+          event.preventDefault()
+          const cleaned = stripImages(html, false)
+          if (cleaned.html) editor?.commands.insertContent(cleaned.html)
+          toast.error("当前正文不支持图片")
+          return true
+        }
         if (files.length > 0) {
           event.preventDefault()
           void insertImages(files)
           return true
         }
-        const html = event.clipboardData?.getData("text/html") ?? ""
         if (!/<img\b/i.test(html)) return false
         event.preventDefault()
-        const cleaned = withoutInvalidImages(html)
+        const cleaned = stripImages(html, true)
         if (cleaned.html) {
           editor?.commands.insertContent(cleaned.html)
         }
@@ -118,14 +131,19 @@ export function RichTextEditor({
         return true
       },
       handleDrop: (_view, event) => {
-        if (!allowImages) return false
         const files = imageFiles(event.dataTransfer)
+        const html = event.dataTransfer?.getData("text/html") ?? ""
+        if (!allowImages) {
+          if (files.length === 0 && !/<img\b/i.test(html)) return false
+          event.preventDefault()
+          toast.error("当前正文不支持图片")
+          return true
+        }
         if (files.length > 0) {
           event.preventDefault()
           void insertImages(files)
           return true
         }
-        const html = event.dataTransfer?.getData("text/html") ?? ""
         if (!/<img\b/i.test(html)) return false
         event.preventDefault()
         toast.error("外部图片无法直接拖入，请使用“插入图片”上传")
