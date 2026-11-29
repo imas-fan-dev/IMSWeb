@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { FileTextIcon, LoaderCircleIcon } from "lucide-react"
+import { useBlocker } from "react-router"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { useNavigation } from "~/lib/navigation/use-navigation"
 import { toast } from "sonner"
 
 import { RichTextEditor } from "~/components/editorial/rich-text-editor"
+import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
 import {
   AdminEmptyState,
   AdminField,
@@ -16,6 +18,7 @@ import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { Textarea } from "~/components/ui/textarea"
 import { adminConflictRevision, adminErrorMessage } from "~/lib/admin-error"
+import { useUnsavedChanges } from "~/lib/use-unsaved-changes"
 import {
   createAdminEditorialChronicle,
   getAdminEditorialChronicle,
@@ -71,6 +74,9 @@ export default function AdminChronicleEditorPage({
   const [reloadKey, setReloadKey] = useState(0)
   const createdIdRef = useRef<number | null>(null)
   const [saving, setSaving] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const blocker = useBlocker(dirty && !saving)
+  useUnsavedChanges(dirty)
 
   useEffect(() => {
     if (isNew) return
@@ -90,6 +96,7 @@ export default function AdminChronicleEditorPage({
         setEndedOn(value.ended_on ?? "")
         setLocation(value.location ?? "")
         setTimelineOrder(String(value.timeline_order ?? 0))
+        setDirty(false)
         setLoadState({ entryId, loading: false, error: null })
         if (value.live_source_id) {
           const [year = "0", month = "0", day = "0"] = (
@@ -143,7 +150,12 @@ export default function AdminChronicleEditorPage({
     [liveEvents, liveSearch]
   )
 
+  function markDirty() {
+    setDirty(true)
+  }
+
   function applyLive(event: LiveEvent) {
+    markDirty()
     setSelectedLive(event)
     if (!title.trim()) setTitle(event.title)
     if (!occurredOn)
@@ -209,6 +221,7 @@ export default function AdminChronicleEditorPage({
         liveFranchises: selectedLive?.franchises ?? [],
         liveBrandCodes: selectedLive?.brandCodes ?? [],
       }).send()
+      setDirty(false)
       setArticle({
         ...current,
         title,
@@ -299,25 +312,37 @@ export default function AdminChronicleEditorPage({
           <AdminField label="标题">
             <Input
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                setTitle(event.target.value)
+                markDirty()
+              }}
             />
           </AdminField>
           <AdminField label="摘要">
             <Textarea
               value={summary}
-              onChange={(event) => setSummary(event.target.value)}
+              onChange={(event) => {
+                setSummary(event.target.value)
+                markDirty()
+              }}
             />
           </AdminField>
           <AdminField label="封面地址（可选）">
             <Input
               value={coverUrl}
-              onChange={(event) => setCoverUrl(event.target.value)}
+              onChange={(event) => {
+                setCoverUrl(event.target.value)
+                markDirty()
+              }}
             />
           </AdminField>
           <AdminField label="正文">
             <RichTextEditor
               value={body}
-              onChange={setBody}
+              onChange={(next) => {
+                setBody(next)
+                markDirty()
+              }}
               onUpload={upload}
               uploadDisabled={!article}
             />
@@ -375,9 +400,10 @@ export default function AdminChronicleEditorPage({
             <select
               className={adminControlClass}
               value={sourceType}
-              onChange={(event) =>
+              onChange={(event) => {
                 setSourceType(event.target.value as typeof sourceType)
-              }
+                markDirty()
+              }}
             >
               <option value="official">官方</option>
               <option value="community">民间</option>
@@ -387,9 +413,10 @@ export default function AdminChronicleEditorPage({
             <select
               className={adminControlClass}
               value={datePrecision}
-              onChange={(event) =>
+              onChange={(event) => {
                 setDatePrecision(event.target.value as typeof datePrecision)
-              }
+                markDirty()
+              }}
             >
               <option value="year">年</option>
               <option value="month">月</option>
@@ -407,20 +434,29 @@ export default function AdminChronicleEditorPage({
                     : "2026-08-18"
               }
               value={occurredOn}
-              onChange={(event) => setOccurredOn(event.target.value)}
+              onChange={(event) => {
+                setOccurredOn(event.target.value)
+                markDirty()
+              }}
             />
           </AdminField>
           <AdminField label="结束日期（可选）">
             <Input
               type="date"
               value={endedOn}
-              onChange={(event) => setEndedOn(event.target.value)}
+              onChange={(event) => {
+                setEndedOn(event.target.value)
+                markDirty()
+              }}
             />
           </AdminField>
           <AdminField label="地点">
             <Input
               value={location}
-              onChange={(event) => setLocation(event.target.value)}
+              onChange={(event) => {
+                setLocation(event.target.value)
+                markDirty()
+              }}
             />
           </AdminField>
           <AdminField label="同日排序">
@@ -428,7 +464,10 @@ export default function AdminChronicleEditorPage({
               type="number"
               min="0"
               value={timelineOrder}
-              onChange={(event) => setTimelineOrder(event.target.value)}
+              onChange={(event) => {
+                setTimelineOrder(event.target.value)
+                markDirty()
+              }}
             />
           </AdminField>
         </div>
@@ -453,6 +492,20 @@ export default function AdminChronicleEditorPage({
           </Button>
         ) : null}
       </div>
+      <ConfirmActionDialog
+        open={blocker.state === "blocked"}
+        onOpenChange={(open) => {
+          if (!open && blocker.state === "blocked") blocker.reset()
+        }}
+        title="放弃未保存的更改？"
+        description="离开后，当前编年史的修改不会保留。"
+        submitting={false}
+        onConfirm={() => {
+          if (blocker.state === "blocked") blocker.proceed()
+        }}
+        confirmLabel="放弃并离开"
+        variant="default"
+      />
     </div>
   )
 }

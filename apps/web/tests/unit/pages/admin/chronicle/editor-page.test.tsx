@@ -16,6 +16,12 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   updateChronicle: vi.fn(),
   uploadAsset: vi.fn(),
+  blockerWhen: false,
+  blockerReturn: { state: "unblocked" } as
+    | { state: "unblocked" }
+    | { state: "blocked"; proceed: () => void; reset: () => void },
+  proceed: vi.fn(),
+  reset: vi.fn(),
 }))
 
 vi.mock("~/lib/api", async (importOriginal) => ({
@@ -30,6 +36,14 @@ vi.mock("~/lib/api", async (importOriginal) => ({
 
 vi.mock("~/lib/navigation/use-navigation", () => ({
   useNavigation: () => mocks.navigate,
+}))
+
+vi.mock("react-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-router")>()),
+  useBlocker: (when: boolean) => {
+    mocks.blockerWhen = when
+    return mocks.blockerReturn
+  },
 }))
 
 vi.mock("sonner", () => ({
@@ -55,6 +69,10 @@ describe("AdminChronicleEditorPage", () => {
     })
     mocks.toastError.mockReset()
     mocks.updateChronicle.mockReset()
+    mocks.blockerWhen = false
+    mocks.blockerReturn = { state: "unblocked" }
+    mocks.proceed.mockReset()
+    mocks.reset.mockReset()
   })
 
   it("does not show the draft form until the chronicle has loaded", async () => {

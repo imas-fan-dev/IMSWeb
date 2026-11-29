@@ -16,6 +16,7 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useBlocker } from "react-router"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { useNavigation } from "~/lib/navigation/use-navigation"
 import { toast } from "sonner"
@@ -23,6 +24,7 @@ import { toast } from "sonner"
 import { AdminEmptyState, adminControlClass } from "~/components/admin/admin-ui"
 import { defaultEditorialCoverTransform } from "~/components/editorial/editorial-cover"
 import { RichTextEditor } from "~/components/editorial/rich-text-editor"
+import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
 import { Button } from "~/components/ui/button"
 import {
   Dialog,
@@ -34,6 +36,7 @@ import {
 import { Input } from "~/components/ui/input"
 import { Textarea } from "~/components/ui/textarea"
 import { adminConflictRevision, adminErrorMessage } from "~/lib/admin-error"
+import { useUnsavedChanges } from "~/lib/use-unsaved-changes"
 import {
   createAdminCommunityPost,
   getAdminCommunityPost,
@@ -363,6 +366,8 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
   const [coverUploading, setCoverUploading] = useState(false)
   const [cropOpen, setCropOpen] = useState(false)
   const [dirty, setDirty] = useState(isNew)
+  const blocker = useBlocker(dirty && !saving)
+  useUnsavedChanges(dirty)
 
   useEffect(() => {
     if (isNew) return
@@ -1113,6 +1118,20 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
           }}
         />
       ) : null}
+      <ConfirmActionDialog
+        open={blocker.state === "blocked"}
+        onOpenChange={(open) => {
+          if (!open && blocker.state === "blocked") blocker.reset()
+        }}
+        title="放弃未保存的更改？"
+        description="离开后，当前文章的修改不会保留。"
+        submitting={false}
+        onConfirm={() => {
+          if (blocker.state === "blocked") blocker.proceed()
+        }}
+        confirmLabel="放弃并离开"
+        variant="default"
+      />
     </div>
   )
 }
