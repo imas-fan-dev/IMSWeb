@@ -12,6 +12,8 @@ describe("RichTextEditor", () => {
       expect(screen.getByRole("button", { name: "链接" })).toBeVisible()
     )
 
+    expect(screen.getByRole("textbox", { name: "正文" })).toBeInTheDocument()
+
     fireEvent.click(screen.getByRole("button", { name: "链接" }))
     fireEvent.change(screen.getByRole("textbox", { name: "链接地址" }), {
       target: { value: "javascript:alert(1)" },

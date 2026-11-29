@@ -12,9 +12,9 @@ import {
   LinkIcon,
   ListIcon,
   ListOrderedIcon,
+  MinusIcon,
   QuoteIcon,
   Redo2Icon,
-  RemoveFormattingIcon,
   SparklesIcon,
   StrikethroughIcon,
   UnderlineIcon,
@@ -120,6 +120,11 @@ export function RichTextEditor({
         : []),
     ],
     editorProps: {
+      attributes: {
+        role: "textbox",
+        "aria-label": "正文",
+        "aria-multiline": "true",
+      },
       handlePaste: (_view, event) => {
         const files = imageFiles(event.clipboardData)
         const html = event.clipboardData?.getData("text/html") ?? ""
@@ -350,6 +355,7 @@ export function RichTextEditor({
               onClick={() => editor.chain().focus().toggleBold().run()}
               aria-pressed={editor.isActive("bold")}
               aria-label="粗体"
+              title="粗体"
             >
               <BoldIcon />
             </Button>
@@ -360,6 +366,7 @@ export function RichTextEditor({
               onClick={() => editor.chain().focus().toggleItalic().run()}
               aria-pressed={editor.isActive("italic")}
               aria-label="斜体"
+              title="斜体"
             >
               <ItalicIcon />
             </Button>
@@ -370,6 +377,7 @@ export function RichTextEditor({
               onClick={() => editor.chain().focus().toggleUnderline().run()}
               aria-pressed={editor.isActive("underline")}
               aria-label="下划线"
+              title="下划线"
             >
               <UnderlineIcon />
             </Button>
@@ -380,6 +388,7 @@ export function RichTextEditor({
               onClick={() => editor.chain().focus().toggleStrike().run()}
               aria-pressed={editor.isActive("strike")}
               aria-label="删除线"
+              title="删除线"
             >
               <StrikethroughIcon />
             </Button>
@@ -397,6 +406,7 @@ export function RichTextEditor({
               }
               aria-pressed={editor.isActive("heading", { level: 2 })}
               aria-label="二级标题"
+              title="二级标题"
             >
               <Heading2Icon />
             </Button>
@@ -411,6 +421,7 @@ export function RichTextEditor({
               }
               aria-pressed={editor.isActive("heading", { level: 3 })}
               aria-label="三级标题"
+              title="三级标题"
             >
               <Heading3Icon />
             </Button>
@@ -421,6 +432,7 @@ export function RichTextEditor({
               onClick={() => editor.chain().focus().toggleBulletList().run()}
               aria-pressed={editor.isActive("bulletList")}
               aria-label="无序列表"
+              title="无序列表"
             >
               <ListIcon />
             </Button>
@@ -431,6 +443,7 @@ export function RichTextEditor({
               onClick={() => editor.chain().focus().toggleOrderedList().run()}
               aria-pressed={editor.isActive("orderedList")}
               aria-label="有序列表"
+              title="有序列表"
             >
               <ListOrderedIcon />
             </Button>
@@ -441,6 +454,7 @@ export function RichTextEditor({
               onClick={() => editor.chain().focus().toggleBlockquote().run()}
               aria-pressed={editor.isActive("blockquote")}
               aria-label="引用"
+              title="引用"
             >
               <QuoteIcon />
             </Button>
@@ -453,8 +467,9 @@ export function RichTextEditor({
               variant="ghost"
               onClick={() => editor.chain().focus().setHorizontalRule().run()}
               aria-label="分隔线"
+              title="分隔线"
             >
-              <RemoveFormattingIcon />
+              <MinusIcon />
             </Button>
             <Button
               type="button"
@@ -463,6 +478,7 @@ export function RichTextEditor({
               onClick={openLinkDialog}
               aria-pressed={editor.isActive("link")}
               aria-label="链接"
+              title="链接"
             >
               <LinkIcon />
             </Button>
@@ -472,6 +488,8 @@ export function RichTextEditor({
               variant="ghost"
               onClick={() => editor.chain().focus().undo().run()}
               aria-label="撤销"
+              title="撤销"
+              disabled={!editor.can().undo()}
             >
               <Undo2Icon />
             </Button>
@@ -481,6 +499,8 @@ export function RichTextEditor({
               variant="ghost"
               onClick={() => editor.chain().focus().redo().run()}
               aria-label="重做"
+              title="重做"
+              disabled={!editor.can().redo()}
             >
               <Redo2Icon />
             </Button>
