@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { FileTextIcon, LoaderCircleIcon } from "lucide-react"
+import { FileTextIcon, ImageUpIcon, LoaderCircleIcon } from "lucide-react"
 import { useBlocker } from "react-router"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { useNavigation } from "~/lib/navigation/use-navigation"
@@ -74,6 +74,8 @@ export default function AdminChronicleEditorPage({
   const [reloadKey, setReloadKey] = useState(0)
   const createdIdRef = useRef<number | null>(null)
   const [saving, setSaving] = useState(false)
+  const [coverUploading, setCoverUploading] = useState(false)
+  const coverInputRef = useRef<HTMLInputElement>(null)
   const [dirty, setDirty] = useState(false)
   const blocker = useBlocker(dirty && !saving)
   useUnsavedChanges(dirty)
@@ -165,10 +167,34 @@ export default function AdminChronicleEditorPage({
     if (!location) setLocation(event.location)
   }
 
-  async function upload(file: File) {
+  async function upload(file: File, usage: "cover" | "body") {
     const id = Number(article?.article_id ?? article?.id)
-    if (!id) throw new Error("请先保存文章标题")
-    return uploadEditorialAsset(id, file, "body", "编年史图片").send()
+    if (!id) throw new Error("请先保存草稿，再上传图片")
+    const asset = await uploadEditorialAsset(
+      id,
+      file,
+      usage,
+      usage === "cover" ? `${title || "编年史"}封面` : "编年史图片"
+    ).send()
+    if (usage === "cover") {
+      setCoverUrl(asset.public_path)
+      markDirty()
+    }
+    return asset
+  }
+
+  async function uploadCover(file: File | undefined) {
+    if (!file) return
+    setCoverUploading(true)
+    try {
+      await upload(file, "cover")
+      toast.success("封面已上传")
+    } catch (error) {
+      toast.error(adminErrorMessage(error))
+    } finally {
+      setCoverUploading(false)
+      if (coverInputRef.current) coverInputRef.current.value = ""
+    }
   }
 
   async function save(
@@ -329,15 +355,56 @@ export default function AdminChronicleEditorPage({
               }}
             />
           </AdminField>
-          <AdminField label="封面地址（可选）">
+          <AdminField label="封面（可选）">
             <Input
               maxLength={1000}
               value={coverUrl}
+              placeholder="上传封面，或填写图片地址"
               onChange={(event) => {
                 setCoverUrl(event.target.value)
                 markDirty()
               }}
             />
+            <div className="flex flex-wrap items-center gap-3">
+              {coverUrl ? (
+                <img
+                  src={coverUrl}
+                  alt="当前封面预览"
+                  className="h-24 w-40 rounded-lg border bg-muted object-cover"
+                />
+              ) : null}
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/*"
+                aria-label="上传封面文件"
+                className="hidden"
+                onChange={(event) => void uploadCover(event.target.files?.[0])}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={coverUploading || !article}
+                title={!article ? "请先保存草稿，再上传封面" : undefined}
+                onClick={() => coverInputRef.current?.click()}
+              >
+                {coverUploading ? (
+                  <LoaderCircleIcon
+                    data-icon="inline-start"
+                    className="animate-spin"
+                  />
+                ) : (
+                  <ImageUpIcon data-icon="inline-start" />
+                )}
+                {coverUrl ? "替换封面" : "上传封面"}
+              </Button>
+              {!article ? (
+                <p className="text-xs text-muted-foreground">
+                  请先保存草稿，再上传封面。
+                </p>
+              ) : null}
+            </div>
           </AdminField>
           <AdminField label="正文">
             <RichTextEditor
@@ -346,7 +413,7 @@ export default function AdminChronicleEditorPage({
                 setBody(next)
                 markDirty()
               }}
-              onUpload={upload}
+              onUpload={(file) => upload(file, "body")}
               uploadDisabled={!article}
             />
           </AdminField>

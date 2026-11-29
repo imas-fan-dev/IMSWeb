@@ -69,6 +69,7 @@ describe("AdminChronicleEditorPage", () => {
     })
     mocks.toastError.mockReset()
     mocks.updateChronicle.mockReset()
+    mocks.uploadAsset.mockReset()
     mocks.blockerWhen = false
     mocks.blockerReturn = { state: "unblocked" }
     mocks.proceed.mockReset()
@@ -157,6 +158,41 @@ describe("AdminChronicleEditorPage", () => {
     expect(mocks.updateChronicle.mock.calls[1]?.[1]).toEqual(
       expect.objectContaining({ revision: 7 })
     )
+  })
+
+  it("uploads a cover image for a saved chronicle", async () => {
+    mocks.getChronicle.mockReturnValue({
+      send: () =>
+        Promise.resolve(makeEditorialArticle({ id: 43, article_id: 43 })),
+    })
+    mocks.uploadAsset.mockReturnValue({
+      send: () =>
+        Promise.resolve({
+          id: 9,
+          public_path: "/uploads/articles/43/cover.webp",
+          alt_text: "编年史封面",
+        }),
+    })
+
+    renderEditor()
+
+    fireEvent.change(await screen.findByLabelText("上传封面文件"), {
+      target: {
+        files: [new File(["cover"], "cover.webp", { type: "image/webp" })],
+      },
+    })
+
+    await waitFor(() =>
+      expect(mocks.uploadAsset).toHaveBeenCalledWith(
+        43,
+        expect.any(File),
+        "cover",
+        expect.stringContaining("封面")
+      )
+    )
+    expect(
+      await screen.findByDisplayValue("/uploads/articles/43/cover.webp")
+    ).toBeVisible()
   })
 
   it("explains the missing publish requirement", async () => {
