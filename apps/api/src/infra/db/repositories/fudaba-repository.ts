@@ -18,6 +18,7 @@ import {
 } from "@/utils/storage/business-object-keys";
 import { namecardSortKey } from "@/utils/sorting/namecard-sort-key";
 import { syncNamecardPages } from "@/infra/db/repositories/namecard-page-sync";
+import { NAMECARD_COMPAT_ORIGIN } from "@/infra/db/repositories/namecard-origins";
 import { SqlNamecardTagRepository } from "@/infra/db/repositories/namecard-tag-repository";
 import type {
     AuditLogInput,
@@ -4696,7 +4697,7 @@ export class SqlFudabaRepository implements FudabaRepository {
                 `WITH guest AS (
                      SELECT card.id, card.owner_account_id
                        FROM fudaba_cards card
-                      WHERE card.origin='legacy'
+                      WHERE card.${NAMECARD_COMPAT_ORIGIN}
                         AND card.deleted_at IS NULL
                         AND card.publication_status='published'
                  )
@@ -5628,17 +5629,20 @@ export class SqlFudabaRepository implements FudabaRepository {
                             ])
                         )[0]!;
                     } else {
-                        // The legacy card is already a row in fudaba_cards --
-                        // ownerless, origin 'legacy', card_number equal to
-                        // this claim's legacy_card_id. Upgrade it in place
-                        // instead of inserting a second row for the same
-                        // physical card: that would let the wall show it
-                        // twice and leave the numeric compat id pointing at
-                        // the now-stale ownerless copy. legacy_card_id is set
-                        // to the row's own card_number so the
-                        // already-claimed and unique-index checks keep
-                        // working; origin is left untouched because it is
-                        // immutable provenance.
+                        // The claim target is already a row in fudaba_cards --
+                        // ownerless, card_number equal to this claim's
+                        // legacy_card_id. Upgrade it in place instead of
+                        // inserting a second row for the same physical card:
+                        // that would let the wall show it twice and leave the
+                        // numeric compat id pointing at the now-stale
+                        // ownerless copy. origin stays untouched because it is
+                        // immutable provenance, so a claimed guest upload keeps
+                        // origin 'guest' and simply gains an owner.
+                        // legacy_card_id only references the frozen legacy
+                        // `cards` table, so it is written only when that table
+                        // really holds this number: guest uploads number above
+                        // the legacy id range and would otherwise violate
+                        // fudaba_cards_legacy_card_id_fkey.
                         // 名称/读音可能只改其中一项，重算排序键需要另一项的现值。
                         const claimTarget = await queryOne<{
                             producer_name: string | null;
@@ -5684,7 +5688,13 @@ export class SqlFudabaRepository implements FudabaRepository {
                                  ELSE exchange_mode
                              END,
                              accent=COALESCE(CAST(? AS text), accent),
-                             legacy_card_id=card_number,
+                             legacy_card_id=CASE
+                                 WHEN EXISTS (
+                                     SELECT 1 FROM cards legacy
+                                      WHERE legacy.id=target.card_number
+                                 ) THEN target.card_number
+                                 ELSE target.legacy_card_id
+                             END,
                              publication_status='published',
                              revision=revision+1,
                              updated_at=?

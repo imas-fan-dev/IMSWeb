@@ -2049,6 +2049,33 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
         return row.id;
     }
 
+    // 游客投稿直接落在 fudaba_cards 上（origin 'guest'），编号从遗留 id 区间之上
+    // 递增，永远没有对应的 `cards` 行。
+    async function insertGuestCard(
+        database: ManagedSqlDatabase,
+        suffix: string
+    ): Promise<number> {
+        await database.prepare(
+            `SELECT setval(
+            'public.namecard_number_seq',
+            GREATEST(
+                (SELECT COALESCE(max(id), 0) FROM public.cards),
+                (SELECT last_value FROM public.namecard_number_seq)
+            )
+        )`
+        ).run();
+        const row = await database.prepare(
+            `INSERT INTO fudaba_cards
+            (id, origin, producer_name, bio, trade_note, exchange_mode,
+             publication_status, revision, created_at, updated_at)
+         VALUES (?, 'guest', ?, NULL, NULL, 'none', 'published', 0, ?, ?)
+         RETURNING card_number`
+        ).bind(`guest-${suffix}`, `Guest ${suffix}`, CREATED_AT, CREATED_AT)
+            .first<{ card_number: number }>();
+        if (!row) throw new Error('Guest card fixture insert failed');
+        return Number(row.card_number);
+    }
+
     async function insertBackofficeActor(
         database: ManagedSqlDatabase
     ): Promise<number> {
@@ -2253,7 +2280,107 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                 'number',
                 '只有缺少企划的那张卡能被抽中'
             );
+
+            // 匿名档（认领/补充进度的分母）是 legacy 回填 + 游客投稿；注册卡不算。
+            const legacyId = await insertLegacyCard(database, 'b');
+            const guestNumber = await insertGuestCard(database, 'b');
+            assert.ok(guestNumber > legacyId);
+            const withArchive = await fudaba.wallInsights(null);
+            assert.equal(withArchive.guest_total, 2);
+            assert.equal(withArchive.claimed, 0);
         });
+
+        // 游客投稿同样可以被本人认领，并且和遗留卡一样最终变成有主名片。
+        postgresTest('a claimed guest upload becomes an owned card without a legacy compat id', async () => {
+            const { database, platform, fudaba } = await fixture();
+            const claimant = 'guest-claimant';
+            await platform.createAccountWithProfile(account(claimant));
+            const reviewedBy = await insertBackofficeActor(database);
+            const legacyId = await insertLegacyCard(database, 'k');
+            const guestNumber = await insertGuestCard(database, 'g');
+            assert.ok(
+                guestNumber > legacyId,
+                'guest 编号从遗留 id 区间之上开始'
+            );
+            assert.equal((await fudaba.wallInsights(null)).guest_total, 2);
+
+            const created = await fudaba.createCardClaimForOwner({
+                id: 'guest-claim',
+                legacyCardId: guestNumber,
+                claimantAccountId: claimant,
+                targetCardId: null,
+                payload: { seriesCodes: ['765'], favoriteCharacterIds: [] },
+                message: '这是我自己投稿的名片',
+                createdAt: CREATED_AT,
+                updatedAt: CREATED_AT
+            });
+            assert.equal(created.status, 'created');
+            if (created.status !== 'created') return;
+            assert.equal(created.claim.legacy_card_id, guestNumber);
+            assert.equal(created.claim.state, 'pending');
+            assert.equal(
+                (await fudaba.beginCardClaimReview('guest-claim', 0)).status,
+                'claimed'
+            );
+
+            const approved = await fudaba.completeCardClaimReview({
+                claimId: 'guest-claim',
+                approvingRevision: 1,
+                decision: 'approve',
+                media: {
+                    frontObjectKey: pageObjectKey('guest-g', 'front'),
+                    backObjectKey: pageObjectKey('guest-g', 'back'),
+                    pages: [cardPageWrite('front'), cardPageWrite('back')],
+                    accent: null
+                },
+                reviewedBy,
+                reviewedAt: REVIEWED_AT,
+                reviewNote: '投稿人本人认领',
+                notificationTitle: '名片认领已通过',
+                notificationBody: '匿名投稿已绑定到您的账号。',
+                audit: { ...audit, action: 'approve namecard claim' }
+            });
+            assert.equal(approved.status, 'saved');
+            if (approved.status !== 'saved') return;
+            assert.equal(approved.card?.owner_account_id, claimant);
+            assert.equal(approved.card?.publication_status, 'published');
+            // legacy_card_id 只指向冻结的遗留 `cards` 表：guest 编号在表外，留空。
+            assert.equal(approved.card?.legacy_card_id, null);
+            const row = await database.prepare(
+                `SELECT id, card_number, origin, legacy_card_id, owner_account_id
+                   FROM fudaba_cards WHERE card_number=?`
+            ).bind(guestNumber).first<{
+                id: string;
+                card_number: number;
+                origin: string;
+                legacy_card_id: number | null;
+                owner_account_id: string | null;
+            }>();
+            // 就地升级：行标识、编号与来源保持不变，只补属主。
+            assert.equal(row?.id, 'guest-g');
+            assert.equal(Number(row?.card_number), guestNumber);
+            assert.equal(row?.origin, 'guest');
+            assert.equal(row?.legacy_card_id, null);
+            assert.equal(row?.owner_account_id, claimant);
+
+            // 已是本人名片后不再进入认领队列。
+            const again = await fudaba.createCardClaimForOwner({
+                id: 'guest-claim-again',
+                legacyCardId: guestNumber,
+                claimantAccountId: claimant,
+                targetCardId: null,
+                payload: { seriesCodes: ['765'], favoriteCharacterIds: [] },
+                message: '',
+                createdAt: CREATED_AT,
+                updatedAt: CREATED_AT
+            });
+            assert.equal(again.status, 'conflict');
+
+            const insights = await fudaba.wallInsights(null);
+            assert.equal(insights.guest_total, 2);
+            assert.equal(insights.claimed, 1);
+        });
+
         postgresTest('contributor pages include everyone beyond the top five with stable ties and active accounts only', async () => {
             const { database, platform, fudaba } = await fixture();
             for (let index = 0; index < 9; index += 1) {
