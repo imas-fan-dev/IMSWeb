@@ -30,8 +30,8 @@ test.describe("platform session header", () => {
     await expect(trigger).toBeVisible()
     const triggerBox = await trigger.boundingBox()
     expect(triggerBox).not.toBeNull()
-    expect(triggerBox!.width).toBe(36)
-    expect(triggerBox!.height).toBe(36)
+    expect(triggerBox!.width).toBe(32)
+    expect(triggerBox!.height).toBe(32)
 
     await trigger.focus()
     await expect(trigger).toBeFocused()
