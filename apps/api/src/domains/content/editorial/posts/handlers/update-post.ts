@@ -11,6 +11,7 @@ import type {
     EditorialErrorResponse,
     EditorialRevisionResponse
 } from '@/domains/content/editorial/response';
+import { deleteReplacedCoverAsset } from '@/domains/content/editorial/assets/cleanup-article-assets';
 import { editorialRepository } from '@/middleware/hono-context';
 
 export async function handleUpdateCommunityPost(
@@ -40,5 +41,13 @@ export async function handleUpdateCommunityPost(
     if (result.revision === undefined) {
         throw new Error('Editorial update did not return a revision');
     }
+    await deleteReplacedCoverAsset(
+        c,
+        repository,
+        Number(current.article_id),
+        current.cover_url,
+        fields.coverUrl,
+        fields.bodyJson
+    );
     return c.json({ revision: result.revision } satisfies EditorialRevisionResponse);
 }

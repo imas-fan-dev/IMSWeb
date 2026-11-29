@@ -186,6 +186,54 @@ test.describe('Editorial', () => {
         assert.deepEqual(removed, ['articles/11/body.webp']);
     });
 
+    test('replacing a cover recycles the previous cover asset', async () => {
+        const oldCover = '/uploads/articles/29/old-cover.webp';
+        const newCover = '/uploads/articles/29/new-cover.webp';
+        const removed: string[] = [];
+        let deletedAssetId: number | undefined;
+        const repository = editorialRepositoryStub({
+            async findAdminEvent() { return { ...currentEvent, cover_url: oldCover }; },
+            async listArticleAssets() {
+                return [
+                    {
+                        id: 7,
+                        article_id: 29,
+                        object_key: 'articles/29/old-cover.webp',
+                        public_path: oldCover,
+                        asset_usage: 'cover'
+                    },
+                    {
+                        id: 8,
+                        article_id: 29,
+                        object_key: 'articles/29/new-cover.webp',
+                        public_path: newCover,
+                        asset_usage: 'cover'
+                    }
+                ];
+            },
+            async deleteArticleAsset(_articleId: number, assetId: number) {
+                deletedAssetId = assetId;
+                return { id: 7, object_key: 'articles/29/old-cover.webp' };
+            }
+        });
+        const app = createApp(repository, 'op', {
+            storage: {
+                async delete(key: string) {
+                    removed.push(key);
+                }
+            }
+        });
+
+        const response = await app.request('/api/admin/community-posts/11', requestOptions({
+            ...currentEvent,
+            coverUrl: newCover
+        }));
+
+        assert.equal(response.status, 200);
+        assert.equal(deletedAssetId, 7);
+        assert.deepEqual(removed, ['articles/29/old-cover.webp']);
+    });
+
     test('legacy inline code is flattened before validation', () => {
         const document = legacyHtmlToArticleDocument(
             '<p>运行 <code>pnpm test</code> 验证</p><pre><code>pnpm build</code></pre>'
