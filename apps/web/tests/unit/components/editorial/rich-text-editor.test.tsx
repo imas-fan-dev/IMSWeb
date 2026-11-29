@@ -1,9 +1,22 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { describe, expect, it, vi } from "vitest"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { RichTextEditor } from "~/components/editorial/rich-text-editor"
 
 const emptyDoc = { type: "doc", content: [] }
+
+afterEach(async () => {
+  cleanup()
+  // @tiptap/react 卸载后延迟 1ms 才销毁编辑器；等它执行完再拆除 jsdom，
+  // 否则残留定时器会在 window 消失后触发 ReferenceError。
+  await new Promise((resolve) => setTimeout(resolve, 5))
+})
 
 describe("RichTextEditor", () => {
   it("validates links in a dialog instead of a browser prompt", async () => {

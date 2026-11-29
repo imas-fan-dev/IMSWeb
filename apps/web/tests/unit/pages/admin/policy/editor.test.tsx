@@ -64,14 +64,13 @@ describe("Admin policy editor page", () => {
 
     const title = await screen.findByLabelText("条款标题")
     expect(title).toHaveValue("隐私条款")
-    expect(screen.getByRole("button", { name: "粗体" })).toHaveAttribute(
+    expect(await screen.findByRole("button", { name: "粗体" })).toHaveAttribute(
       "aria-pressed",
       "false"
     )
-    expect(screen.getByRole("button", { name: "二级标题" })).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    )
+    expect(
+      await screen.findByRole("button", { name: "二级标题" })
+    ).toHaveAttribute("aria-pressed", "false")
     await user.clear(title)
     await user.type(title, "更新后的隐私条款")
     await user.click(screen.getByRole("button", { name: "保存条款" }))

@@ -163,6 +163,8 @@ describe("AppTabBar platform material", () => {
         qr: "二维码",
       },
     })
+    // 原生 tab 的 select 监听在 navigation 隐藏后的 passive effect 中注册。
+    await waitFor(() => expect(nativeMocks.update).toHaveBeenCalled())
     const select = (route: string) =>
       act(() => {
         window.dispatchEvent(

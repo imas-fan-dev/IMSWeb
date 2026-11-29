@@ -401,7 +401,9 @@ async function grabWithPointer(
 /** 拖动中的落点 ghost：`data-variant` 区分「合集」与「展开后的每个格子」。 */
 function ghostNodes() {
   return [
-    ...document.querySelectorAll<HTMLElement>('[data-testid="card-drag-ghost"]'),
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-testid="card-drag-ghost"]'
+    ),
   ]
 }
 
@@ -530,9 +532,9 @@ describe("CardManager group editing", () => {
     await user.click(createGroupButton("备用"))
 
     // 仍然只有一个待命名区域（上一个没输入标题的整个丢掉），而且搬到了「备用」下面。
-    expect(
-      screen.getAllByRole("region", { name: "未命名分组" })
-    ).toHaveLength(1)
+    expect(screen.getAllByRole("region", { name: "未命名分组" })).toHaveLength(
+      1
+    )
     expect(screen.getAllByPlaceholderText("输入分组名称")).toHaveLength(1)
     expect(
       groupSection("备用").compareDocumentPosition(pendingGroupSection()) &
@@ -584,9 +586,9 @@ describe("CardManager group editing", () => {
     // 再点一个分组底部的入口：上一个还没输入标题，整个丢掉（只剩一个待命名区域）。
     await user.click(createGroupButton("归置"))
 
-    expect(
-      screen.getAllByRole("region", { name: "未命名分组" })
-    ).toHaveLength(1)
+    expect(screen.getAllByRole("region", { name: "未命名分组" })).toHaveLength(
+      1
+    )
     expect(
       groupSection("归置").compareDocumentPosition(pendingGroupSection()) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -781,6 +783,12 @@ describe("CardManager group editing", () => {
 })
 
 describe("CardManager dragging", () => {
+  beforeEach(async () => {
+    // dnd-kit 卸载后延迟 50ms 才移除 document 上的 click 捕获拦截；
+    // 不等待时，上一个拖拽用例残留的拦截器会吞掉本用例的首个点击。
+    await new Promise((resolve) => setTimeout(resolve, 60))
+  })
+
   it("reorders groups with the header handle, announces the move and saves the new order", async () => {
     const user = userEvent.setup()
     stubSortableGeometry(() => groupSection("归置"))
@@ -1209,7 +1217,9 @@ describe("CardManager dragging", () => {
       expect(ghostIndex(firstSlot as HTMLElement)).toBe(0)
       expect(ghostIndex(secondSlot as HTMLElement)).toBe(1)
       expect(within(firstSlot as HTMLElement).getByText("名片 B")).toBeVisible()
-      expect(within(secondSlot as HTMLElement).getByText("名片 D")).toBeVisible()
+      expect(
+        within(secondSlot as HTMLElement).getByText("名片 D")
+      ).toBeVisible()
 
       // 再动一下（>16px）就当作在找新落点：立刻收起回合集 ghost。这里落点没变（指针仍在
       // 名片 A 那一行、在它中心左边），所以收起只能是「移动超过阈值」这条规则在起作用。
@@ -1235,12 +1245,7 @@ describe("CardManager dragging", () => {
         "已把 2 张名片移动到『默认分组』"
       )
     )
-    expect(tileNames()).toEqual([
-      "名片 B",
-      "名片 D",
-      "名片 A",
-      "名片 C",
-    ])
+    expect(tileNames()).toEqual(["名片 B", "名片 D", "名片 A", "名片 C"])
     expect(ghostNodes()).toHaveLength(0)
     expectNoInlineTileMotion()
   })
@@ -1278,17 +1283,17 @@ describe("CardManager dragging", () => {
       )
     )
     // 键盘拖拽的落点由坐标 getter 决定：默认分组第一张（名片 A）之前。
-    expect(tileNames()).toEqual([
-      "名片 B",
-      "名片 D",
-      "名片 A",
-      "名片 C",
-    ])
+    expect(tileNames()).toEqual(["名片 B", "名片 D", "名片 A", "名片 C"])
   })
 
   it("shows the batch size on the drag stack, not a +N badge", async () => {
     const user = userEvent.setup()
-    const many = [card(1, "名片 A"), card(2, "名片 B"), card(3, "名片 C"), card(4, "名片 D")]
+    const many = [
+      card(1, "名片 A"),
+      card(2, "名片 B"),
+      card(3, "名片 C"),
+      card(4, "名片 D"),
+    ]
     stubSortableGeometry(() => null)
     renderManager({
       cards: many,
@@ -1337,7 +1342,10 @@ describe("CardManager dragging", () => {
     const user = userEvent.setup()
     // 滚动只改布局、不改指针：`getBoundingClientRect` 是视口坐标，所有 rect 一起位移。
     let scrollOffsetY = 0
-    stubSortableGeometry(() => null, () => scrollOffsetY)
+    stubSortableGeometry(
+      () => null,
+      () => scrollOffsetY
+    )
     renderManager({
       cards: CARDS,
       layout: makeNamecardCardLayout({
@@ -1384,7 +1392,10 @@ describe("CardManager dragging", () => {
   it("keeps the landing spot when the layout shifts but no scroll moves the pointer off its anchor", async () => {
     const user = userEvent.setup()
     let scrollOffsetY = 0
-    stubSortableGeometry(() => null, () => scrollOffsetY)
+    stubSortableGeometry(
+      () => null,
+      () => scrollOffsetY
+    )
     renderManager({
       cards: CARDS,
       layout: makeNamecardCardLayout({
@@ -1534,16 +1545,24 @@ describe("CardManager touch", () => {
       expect(editingMode()).toBe(false)
 
       // 手指移动超过 8px：那是滚动/拖动，不是长按。
-      tileButton(tile).dispatchEvent(pointerLike("pointerdown", 100, 100, "touch"))
-      tileButton(tile).dispatchEvent(pointerLike("pointermove", 112, 100, "touch"))
+      tileButton(tile).dispatchEvent(
+        pointerLike("pointerdown", 100, 100, "touch")
+      )
+      tileButton(tile).dispatchEvent(
+        pointerLike("pointermove", 112, 100, "touch")
+      )
       await advanceDwell(450)
       await flush()
       expect(editingMode()).toBe(false)
 
       // 没满 450ms 就抬手：这是一次轻点。
-      tileButton(tile).dispatchEvent(pointerLike("pointerdown", 100, 100, "touch"))
+      tileButton(tile).dispatchEvent(
+        pointerLike("pointerdown", 100, 100, "touch")
+      )
       await advanceDwell(400)
-      tileButton(tile).dispatchEvent(pointerLike("pointerup", 100, 100, "touch"))
+      tileButton(tile).dispatchEvent(
+        pointerLike("pointerup", 100, 100, "touch")
+      )
       await advanceDwell(200)
       await flush()
     } finally {
