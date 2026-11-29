@@ -15,8 +15,10 @@ export interface DiffRow {
   label: string
   /** 线上值；`null` 表示这个字段本来就没有内容。 */
   live: string | null
-  /** 提交后的值；`null` 表示这一侧没有提交或没有改动。 */
+  /** 提交后的值；`null` 表示没有提交、没有改动或明确清空。 */
   pending: string | null
+  /** 只有提交且值确实变化时才标红绿；未改动保持中性。 */
+  changed: boolean
   /** 列表字段的逐项差异；文本字段没有。 */
   items?: DiffItems
 }
@@ -42,10 +44,12 @@ export function textRow(
   /** 这一侧是否提供了新值；没有提供就只显示线上值。 */
   submitted = true
 ): DiffRow {
+  const changed = submitted && live !== pending
   return {
     label,
     live,
-    pending: submitted && live !== pending ? pending : null,
+    pending: submitted ? pending : null,
+    changed,
   }
 }
 
@@ -57,13 +61,13 @@ export function listRow(
   submitted = true
 ): DiffRow {
   const items = diffItems(before, after)
+  const changed =
+    submitted && (items.removed.length > 0 || items.added.length > 0)
   return {
     label,
     live: render(before),
-    pending:
-      submitted && (items.removed.length > 0 || items.added.length > 0)
-        ? render(after)
-        : null,
+    pending: changed ? render(after) : null,
+    changed,
     items,
   }
 }

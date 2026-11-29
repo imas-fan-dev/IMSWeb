@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  diffFields,
-} from "~/pages/admin/cards/namecard-review-dialog"
+import { diffFields } from "~/pages/admin/cards/namecard-review-dialog"
 import { diffImageSlots } from "~/pages/admin/cards/diff-artwork"
 import type { AdminNamecardDiff } from "~/lib/api"
 import { makeCardPage } from "@/mocks/data/namecards"
@@ -95,7 +93,12 @@ describe("namecard review diff", () => {
     const slots = diffImageSlots(
       side({
         pages: [
-          sidePage("page-front", 1, "front", adminUrl("live", "page-front", "v1")),
+          sidePage(
+            "page-front",
+            1,
+            "front",
+            adminUrl("live", "page-front", "v1")
+          ),
           sidePage("page-mid", 2, "middle", adminUrl("live", "page-mid", "v2")),
           sidePage("page-back", 3, "back", adminUrl("live", "page-back", "v3")),
         ],
@@ -108,7 +111,12 @@ describe("namecard review diff", () => {
             "front",
             adminUrl("draft", "page-front-new", "v9")
           ),
-          sidePage("page-mid", 2, "middle", adminUrl("draft", "page-mid", "v2")),
+          sidePage(
+            "page-mid",
+            2,
+            "middle",
+            adminUrl("draft", "page-mid", "v2")
+          ),
           sidePage("page-back", 3, "back", adminUrl("live", "page-back", "v3")),
         ],
       })
@@ -156,10 +164,18 @@ describe("namecard review diff", () => {
       side({ bio: "新简介", seriesCodes: ["765as", "cg"] })
     )
     const bio = rows.find((row) => row.label === "简介")
-    expect(bio).toEqual({ label: "简介", live: "简介", pending: "新简介" })
+    expect(bio).toEqual({
+      label: "简介",
+      live: "简介",
+      pending: "新简介",
+      changed: true,
+    })
     const series = rows.find((row) => row.label === "企划")
     expect(series?.pending).toBe("765as、cg")
-    expect(rows.find((row) => row.label === "制作人名称")?.pending).toBeNull()
+    expect(rows.find((row) => row.label === "制作人名称")).toMatchObject({
+      pending: "ZheiZhei",
+      changed: false,
+    })
   })
 
   it("treats a cleared field as a change and renders an empty string", () => {
@@ -168,6 +184,7 @@ describe("namecard review diff", () => {
       label: "交换说明",
       live: "交换说明",
       pending: "",
+      changed: true,
     })
   })
 

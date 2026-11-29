@@ -69,6 +69,7 @@ describe("claim review rows", () => {
       label: "图片旋转",
       live: null,
       pending: "正面 270°",
+      changed: true,
     })
   })
 
@@ -90,6 +91,13 @@ describe("claim review rows", () => {
     )
 
     expect(rows.some((row) => row.label === "图片旋转")).toBe(false)
+  })
+
+  it("keeps unchanged guest fields neutral in the claim review", () => {
+    const rows = claimRows(claim({ payload: {} }), side(), labels)
+
+    expect(rows).not.toHaveLength(0)
+    expect(rows.every((row) => row.changed === false)).toBe(true)
   })
 
   it("keeps the binding comparison free of rotation rows", () => {

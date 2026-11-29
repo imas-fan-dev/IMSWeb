@@ -452,6 +452,27 @@ describe("NamecardCollection", () => {
     expect(screen.getByRole("button", { name: "下一页" })).toBeDisabled()
   })
 
+  it("opens the full namecard preview from the detail dialog", async () => {
+    const user = userEvent.setup()
+    renderCollection()
+    await user.click(
+      await screen.findByRole("button", { name: "查看名片 #42" })
+    )
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "放大制作人名片 42 正面",
+      })
+    )
+
+    expect(
+      await screen.findByRole("button", { name: "关闭名片预览" })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("img", { name: "制作人名片 42 正面" })
+    ).toBeVisible()
+  })
+
   it("hides and restores a collected card from the detail dialog", async () => {
     const user = userEvent.setup()
     renderCollection()

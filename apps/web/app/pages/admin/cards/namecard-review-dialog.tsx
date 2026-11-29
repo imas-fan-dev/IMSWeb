@@ -180,13 +180,7 @@ export function NamecardReviewDialog({
             <div className="grid gap-4 md:grid-cols-2">
               <DiffArtwork slots={slots} />
               <section aria-label="内容对比" className="min-w-0">
-                <ReviewFieldRows
-                  rows={fields.map((field) => ({
-                    label: field.label,
-                    live: field.live,
-                    pending: field.pending ?? field.live,
-                  }))}
-                />
+                <ReviewFieldRows rows={fields} />
               </section>
             </div>
           )}

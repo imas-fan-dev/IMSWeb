@@ -60,6 +60,7 @@ export function NamecardPreview({
   onIndexChange,
   onOpenChange,
   finalFocus,
+  authorizeMedia = false,
 }: {
   card: Namecard | null
   /** 全部页面按顺序排列，正面在前、背面在后。 */
@@ -68,6 +69,8 @@ export function NamecardPreview({
   onIndexChange: (index: number) => void
   onOpenChange: (open: boolean) => void
   finalFocus?: () => HTMLElement | null
+  /** Owner media URLs need Bearer auth when the card is not public. */
+  authorizeMedia?: boolean
 }) {
   // 退场动画期间父组件已把预览状态清空；保留最后一组内容，避免闪白。
   const card = useRetainedValue(incomingCard)
@@ -472,6 +475,7 @@ export function NamecardPreview({
               key={`${identity}:${retry}`}
               src={src}
               alt={`制作人名片 ${card.id} ${label}`}
+              authorize={authorizeMedia}
               draggable={false}
               className={cn(
                 "max-h-full max-w-full object-contain select-none",
@@ -514,6 +518,7 @@ export function NamecardPreview({
                 <CardImage
                   src={entry.thumb}
                   alt=""
+                  authorize={authorizeMedia}
                   className="size-full object-cover"
                 />
               </button>

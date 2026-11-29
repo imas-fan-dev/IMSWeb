@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 
 import { getPublicFudabaSeries } from "~/lib/api"
 import { useNamecardCharacterCatalog } from "~/lib/use-namecard-character-catalog"
-import { textRow } from "./review-row-diff"
+import { textRow, type DiffRow } from "./review-row-diff"
 
 interface SeriesOption {
   code: string
@@ -65,13 +65,7 @@ export function characterListOrNull(
   return ids.length ? labels.characterList(ids) : null
 }
 
-export interface ReviewRow {
-  label: string
-  /** 现在线上的值；`null` 表示这个字段本来就没有内容。 */
-  live: string | null
-  /** 这次提交后的值；与 `live` 相同表示没有改动。 */
-  pending: string | null
-}
+export type ReviewRow = DiffRow
 
 /**
  * 提交里带的旋转要摆给审核员看：哪一面转了几圈，否则通过后卡片朝向会莫名变化。
@@ -109,7 +103,7 @@ function blank(value: string | null): boolean {
 function RowValue({ row }: { row: ReviewRow }) {
   const live = blank(row.live) ? null : row.live
   const pending = blank(row.pending) ? null : row.pending
-  if (live === pending) return <span>{live ?? ""}</span>
+  if (!row.changed) return <span>{live ?? ""}</span>
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
       {live ? <span className="text-destructive">{live}</span> : null}

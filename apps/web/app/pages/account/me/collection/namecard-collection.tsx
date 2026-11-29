@@ -18,6 +18,8 @@ import type {
 
 import { ExchangeHistoryDialog } from "~/components/community/exchange/exchange-history-dialog"
 import { CardImage } from "~/components/shared/card-image"
+import { NamecardPreview } from "~/components/shared/namecard-preview"
+import { namecardPages } from "~/components/shared/namecard-pages"
 import {
   DEFAULT_NAMECARD_FILTERS,
   NamecardFilterBar,
@@ -261,6 +263,8 @@ export function NamecardCollection({ active = true }: { active?: boolean }) {
 
   const [series, setSeries] = useState<readonly SeriesOption[]>([])
   const [selected, setSelected] = useState<NamecardCollectionEntry | null>(null)
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null)
+  const previewReturnTarget = useRef<HTMLButtonElement | null>(null)
   const [hideBusyCard, setHideBusyCard] = useState<number | null>(null)
   const [reactions, setReactions] =
     useState<NamecardReactionState>(EMPTY_REACTIONS)
@@ -420,6 +424,7 @@ export function NamecardCollection({ active = true }: { active?: boolean }) {
 
   function openEntry(entry: NamecardCollectionEntry) {
     setSelected(entry)
+    setPreviewIndex(null)
     const card = entry.card
     if (!card) return
     const request = ++reactionRequest.current
@@ -661,6 +666,18 @@ export function NamecardCollection({ active = true }: { active?: boolean }) {
         ) : null}
       </section>
 
+      <NamecardPreview
+        card={previewIndex === null ? null : (selected?.card ?? null)}
+        pages={selected?.card ? namecardPages(selected.card) : []}
+        index={previewIndex ?? 0}
+        onIndexChange={setPreviewIndex}
+        onOpenChange={(open) => {
+          if (!open) setPreviewIndex(null)
+        }}
+        finalFocus={() => previewReturnTarget.current}
+        authorizeMedia={selected ? !selected.available : false}
+      />
+
       <NamecardDetailDialog
         card={selected?.card ?? null}
         reactions={reactions}
@@ -678,7 +695,14 @@ export function NamecardCollection({ active = true }: { active?: boolean }) {
         }
         authorizeMedia={selected ? !selected.available : false}
         onOpenChange={(open) => {
-          if (!open) setSelected(null)
+          if (!open) {
+            setSelected(null)
+            setPreviewIndex(null)
+          }
+        }}
+        onOpenPreview={(index, trigger) => {
+          previewReturnTarget.current = trigger
+          setPreviewIndex(index)
         }}
         onReact={react}
       />

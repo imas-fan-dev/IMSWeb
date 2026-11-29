@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { FUDABA_GUEST_SUBMISSION_HEADER } from '@imsweb/contracts/fudaba/runtime';
 import { SqlAuditRepository } from '@/infra/db/repositories/audit-repository';
 import { SqlCoreRepository } from '@/infra/db/repositories/core-repository';
-import { createFudabaRepositoryFixture, initializedPostgresSchema } from '../fixtures/fudaba-card-fixture';
-import { BACKOFFICE_TOKEN, bearerHeaders, cardUpload, OwnerRouteFixture, uploadedFile, PNG_BYTES } from '../fixtures/owner-route-fixture';
+import { createFudabaRepositoryFixture, initializedPostgresSchema, seedPlatformAccount } from '../fixtures/fudaba-card-fixture';
+import { BACKOFFICE_TOKEN, bearerHeaders, cardPageWrite, cardUpload, OwnerRouteFixture, uploadedFile, PNG_BYTES } from '../fixtures/owner-route-fixture';
 import { postgresTest } from '../postgres-test-database';
 import { createTestApp, testRequest } from './test-app';
+import { insertBackofficeAccount } from '../fixtures/rows';
 
 const CARDS = '/api/community/exchange/cards';
 const ADMIN = '/api/admin/cards';
@@ -101,4 +102,58 @@ postgresTest('operators can enable anonymous namecard submission; cards and artw
     const image = await request(middlePage);
     assert.equal(image.status, 200);
     assert.equal(image.headers.get('content-type'), 'image/webp');
+
+    // A published guest row has no row in the imported `cards` archive. Its
+    // claim must still upgrade in place without writing legacy_card_id, and it
+    // must preserve the guest submission's fields.
+    await seedPlatformAccount({ database }, 'guest-claimer');
+    const reviewerId = await insertBackofficeAccount(database, 'guest-reviewer');
+    const claimTime = new Date().toISOString();
+    const claim = await repository.createCardClaimForOwner({
+        id: 'guest-card-claim',
+        legacyCardId: Number(saved.card_number),
+        claimantAccountId: 'guest-claimer',
+        targetCardId: null,
+        payload: {},
+        message: '',
+        createdAt: claimTime,
+        updatedAt: claimTime,
+    });
+    assert.equal(claim.status, 'created');
+    const begun = await repository.beginCardClaimReview('guest-card-claim', 0);
+    assert.equal(begun.status, 'claimed');
+    const completed = await repository.completeCardClaimReview({
+        claimId: 'guest-card-claim',
+        approvingRevision: 1,
+        decision: 'approve',
+        media: {
+            frontObjectKey: 'guest-front.webp',
+            backObjectKey: 'guest-back.webp',
+            middleObjectKeys: [],
+            accent: null,
+            pages: [cardPageWrite('front'), cardPageWrite('back')],
+        },
+        reviewedBy: reviewerId,
+        reviewedAt: claimTime,
+        reviewNote: 'guest claim approved',
+        notificationTitle: '旧名片认领已通过',
+        notificationBody: '旧名片已绑定到您的账号。',
+        audit: {
+            username: 'guest-reviewer',
+            producername: 'Guest Reviewer',
+            action: '通过旧名片认领',
+            target: 'guest-card-claim@1',
+            ip: '127.0.0.1',
+            time: claimTime,
+        },
+    });
+    assert.equal(completed.status, 'saved');
+    if (completed.status !== 'saved') return;
+    assert.equal(completed.claim.state, 'approved');
+    assert.equal(completed.card?.owner_account_id, 'guest-claimer');
+    assert.equal(completed.card?.legacy_card_id, null);
+    assert.equal(completed.card?.producer_name, 'Guest Producer');
+    assert.equal(completed.card?.group_name, 'Guest Circle');
+    assert.equal(completed.card?.made_on, '2026-11-25');
+    assert.deepEqual(completed.card?.series_codes, ['765']);
 });
