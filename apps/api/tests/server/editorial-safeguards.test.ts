@@ -49,9 +49,14 @@ const currentEvent = {
     related_links: []
 };
 
-function createApp(repository: EditorialRepository, dept: 'op' | 'editor' = 'op') {
+function createApp(
+    repository: EditorialRepository,
+    dept: 'op' | 'editor' = 'op',
+    extra: Record<string, unknown> = {}
+) {
     return createHonoApp(() => ({
         editorial: repository,
+        ...extra,
         backofficeTokens: {
             async sign() { return 'token'; },
             async verify() {
@@ -150,6 +155,35 @@ test.describe('Editorial', () => {
         assert.doesNotMatch(serialized, /"type":"image"/);
         assert.match(serialized, /"href":"\/uploads\/information\/poster\.webp"/);
         assert.match(serialized, /查看图片：十周年主视觉/);
+    });
+
+    test('deleting a post removes its stored article assets', async () => {
+        const removed: string[] = [];
+        const repository = editorialRepositoryStub({
+            listArticleAssets: async () => [
+                {
+                    id: 7,
+                    object_key: 'articles/11/body.webp',
+                    public_path: '/uploads/articles/11/body.webp'
+                }
+            ],
+            deleteEditorialEvent: async () => true
+        });
+        const app = createApp(repository, 'op', {
+            storage: {
+                async delete(key: string) {
+                    removed.push(key);
+                }
+            }
+        });
+
+        const response = await app.request('/api/admin/community-posts/11', {
+            method: 'DELETE',
+            headers: { Authorization: 'Bearer token' }
+        });
+
+        assert.equal(response.status, 200);
+        assert.deepEqual(removed, ['articles/11/body.webp']);
     });
 
     test('legacy inline code is flattened before validation', () => {
