@@ -154,6 +154,39 @@ describe("AdminChronicleEditorPage", () => {
     )
   })
 
+  it("explains the missing publish requirement", async () => {
+    mocks.getChronicle.mockReturnValue({
+      send: () =>
+        Promise.resolve(
+          makeEditorialArticle({ id: 43, occurred_on: "", status: "draft" })
+        ),
+    })
+
+    renderEditor()
+
+    expect(
+      await screen.findByText("发布前请填写标题和发生日期。")
+    ).toBeVisible()
+    expect(screen.getByRole("button", { name: "发布" })).toBeDisabled()
+  })
+
+  it("asks before leaving with unsaved chronicle edits", async () => {
+    mocks.getChronicle.mockReturnValue({
+      send: () =>
+        Promise.resolve(makeEditorialArticle({ id: 43, article_id: 43 })),
+    })
+    mocks.blockerReturn = {
+      state: "blocked",
+      proceed: mocks.proceed,
+      reset: mocks.reset,
+    }
+
+    renderEditor()
+
+    fireEvent.click(await screen.findByRole("button", { name: "放弃并离开" }))
+    expect(mocks.proceed).toHaveBeenCalledOnce()
+  })
+
   it("shows a retry state instead of a draft that could create a duplicate", async () => {
     mocks.getChronicle.mockReturnValue({
       send: () => Promise.reject(new Error("network unavailable")),

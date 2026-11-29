@@ -573,6 +573,8 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
   }
 
   const bodyReady = hasArticleBody(body)
+  const publishReady =
+    Boolean(title.trim()) && (bodyReady || Boolean(sourceUrl))
   const isPublished = article?.status === "published"
   const saveLabel = saving ? "保存中" : dirty ? "保存草稿" : "已保存"
   const statusOptions: Array<[EventFields["eventStatus"], string]> = [
@@ -651,7 +653,12 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
           ) : (
             <Button
               size="sm"
-              disabled={saving || !title.trim()}
+              disabled={saving || !publishReady}
+              title={
+                publishReady
+                  ? undefined
+                  : "发布前请填写标题，并补充正文或原页面链接"
+              }
               onClick={() => void save("publish")}
             >
               <SendIcon data-icon="inline-start" />
@@ -1100,6 +1107,11 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
                     </div>
                   ))}
                 </div>
+                {!publishReady ? (
+                  <p className="text-xs text-muted-foreground">
+                    发布前请填写标题，并补充正文或原页面链接。
+                  </p>
+                ) : null}
               </div>
             </section>
           </aside>

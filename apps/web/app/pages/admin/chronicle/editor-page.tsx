@@ -472,7 +472,12 @@ export default function AdminChronicleEditorPage({
           </AdminField>
         </div>
       </AdminPanel>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {!title.trim() || !occurredOn ? (
+          <p className="mr-auto text-xs text-muted-foreground">
+            发布前请填写标题和发生日期。
+          </p>
+        ) : null}
         <Button variant="outline" disabled={saving} onClick={() => void save()}>
           保存草稿
         </Button>
