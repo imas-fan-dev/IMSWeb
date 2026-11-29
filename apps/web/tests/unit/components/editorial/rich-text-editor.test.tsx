@@ -13,6 +13,10 @@ describe("RichTextEditor", () => {
     )
 
     expect(screen.getByRole("textbox", { name: "正文" })).toBeInTheDocument()
+    expect(screen.getByText("0 字符")).toBeVisible()
+    expect(
+      document.querySelector('.ProseMirror p[data-placeholder="输入正文…"]')
+    ).not.toBeNull()
 
     fireEvent.click(screen.getByRole("button", { name: "链接" }))
     fireEvent.change(screen.getByRole("textbox", { name: "链接地址" }), {

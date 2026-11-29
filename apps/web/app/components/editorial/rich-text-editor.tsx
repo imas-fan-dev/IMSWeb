@@ -2,6 +2,7 @@ import { publicUploadsPath } from "@imsweb/contracts/paths"
 import { useEditor, EditorContent } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import Image from "@tiptap/extension-image"
+import Placeholder from "@tiptap/extension-placeholder"
 import {
   BoldIcon,
   Heading2Icon,
@@ -97,6 +98,9 @@ export function RichTextEditor({
         codeBlock: false,
         heading: { levels: [2, 3] },
         link: { openOnClick: false },
+      }),
+      Placeholder.configure({
+        placeholder: variant === "article" ? "从这里开始写作…" : "输入正文…",
       }),
       ...(allowImages
         ? [
@@ -293,7 +297,7 @@ export function RichTextEditor({
       <div
         className={
           articleEditor
-            ? "min-h-96 rounded-2xl border border-primary/15 bg-card shadow-[0_18px_45px_rgb(37_129_199/0.08)]"
+            ? "rich-text-editor min-h-96 rounded-2xl border border-primary/15 bg-card shadow-[0_18px_45px_rgb(37_129_199/0.08)]"
             : "min-h-48 rounded-lg border bg-muted/20"
         }
       />
@@ -553,10 +557,22 @@ export function RichTextEditor({
         editor={editor}
         className={
           articleEditor
-            ? "min-h-96 max-w-none bg-[radial-gradient(circle_at_top_right,color-mix(in_oklch,var(--franchise-sc)_10%,transparent),transparent_32%),linear-gradient(180deg,color-mix(in_oklch,var(--primary)_3%,transparent),transparent_15rem)] p-6 text-[1rem]/8 focus-within:outline-none sm:p-8 [&_.ProseMirror]:min-h-80 [&_.ProseMirror]:outline-none [&_.ProseMirror_a]:font-medium [&_.ProseMirror_a]:break-all [&_.ProseMirror_a]:text-primary [&_.ProseMirror_a]:underline [&_.ProseMirror_a]:decoration-primary/50 [&_.ProseMirror_a]:underline-offset-4 [&_.ProseMirror_a:hover]:decoration-primary [&_.ProseMirror_blockquote]:border-primary/50 [&_.ProseMirror_blockquote]:bg-primary/5 [&_.ProseMirror_blockquote]:py-1 [&_.ProseMirror_blockquote]:pr-4 [&_.ProseMirror_h2]:mt-10 [&_.ProseMirror_h2]:border-l-3 [&_.ProseMirror_h2]:border-primary [&_.ProseMirror_h2]:pl-3 [&_.ProseMirror_h2]:text-2xl/8 [&_.ProseMirror_h2]:font-semibold [&_.ProseMirror_h3]:mt-8 [&_.ProseMirror_h3]:text-xl/7 [&_.ProseMirror_h3]:font-semibold [&_.ProseMirror_img]:rounded-xl [&_.ProseMirror_img]:border [&_.ProseMirror_img]:shadow-sm [&_.ProseMirror_li]:my-1 [&_.ProseMirror_ol]:my-4 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ol_ol]:my-1 [&_.ProseMirror_ol_ul]:my-1 [&_.ProseMirror_p]:my-3 [&_.ProseMirror_ul]:my-4 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_ul_ol]:my-1 [&_.ProseMirror_ul_ul]:my-1"
-            : "min-h-64 max-w-none p-4 focus-within:outline-none [&_.ProseMirror_a]:font-medium [&_.ProseMirror_a]:break-all [&_.ProseMirror_a]:text-primary [&_.ProseMirror_a]:underline [&_.ProseMirror_a]:decoration-primary/50 [&_.ProseMirror_a]:underline-offset-4 [&_.ProseMirror_a:hover]:decoration-primary [&_.ProseMirror_h2]:mt-6 [&_.ProseMirror_h2]:text-xl/7 [&_.ProseMirror_h2]:font-semibold [&_.ProseMirror_h3]:mt-4 [&_.ProseMirror_h3]:text-lg/6 [&_.ProseMirror_h3]:font-semibold [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_ol]:my-3 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_ol_ol]:my-1 [&_.ProseMirror_ol_ul]:my-1 [&_.ProseMirror_ul]:my-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ul_ol]:my-1 [&_.ProseMirror_ul_ul]:my-1"
+            ? "rich-text-editor min-h-96 max-w-none bg-[radial-gradient(circle_at_top_right,color-mix(in_oklch,var(--franchise-sc)_10%,transparent),transparent_32%),linear-gradient(180deg,color-mix(in_oklch,var(--primary)_3%,transparent),transparent_15rem)] p-6 text-[1rem]/8 focus-within:outline-none sm:p-8 [&_.ProseMirror]:min-h-80 [&_.ProseMirror]:outline-none [&_.ProseMirror_a]:font-medium [&_.ProseMirror_a]:break-all [&_.ProseMirror_a]:text-primary [&_.ProseMirror_a]:underline [&_.ProseMirror_a]:decoration-primary/50 [&_.ProseMirror_a]:underline-offset-4 [&_.ProseMirror_a:hover]:decoration-primary [&_.ProseMirror_blockquote]:border-primary/50 [&_.ProseMirror_blockquote]:bg-primary/5 [&_.ProseMirror_blockquote]:py-1 [&_.ProseMirror_blockquote]:pr-4 [&_.ProseMirror_h2]:mt-10 [&_.ProseMirror_h2]:border-l-3 [&_.ProseMirror_h2]:border-primary [&_.ProseMirror_h2]:pl-3 [&_.ProseMirror_h2]:text-2xl/8 [&_.ProseMirror_h2]:font-semibold [&_.ProseMirror_h3]:mt-8 [&_.ProseMirror_h3]:text-xl/7 [&_.ProseMirror_h3]:font-semibold [&_.ProseMirror_img]:rounded-xl [&_.ProseMirror_img]:border [&_.ProseMirror_img]:shadow-sm [&_.ProseMirror_li]:my-1 [&_.ProseMirror_ol]:my-4 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ol_ol]:my-1 [&_.ProseMirror_ol_ul]:my-1 [&_.ProseMirror_p]:my-3 [&_.ProseMirror_ul]:my-4 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_ul_ol]:my-1 [&_.ProseMirror_ul_ul]:my-1"
+            : "rich-text-editor min-h-64 max-w-none p-4 focus-within:outline-none [&_.ProseMirror_a]:font-medium [&_.ProseMirror_a]:break-all [&_.ProseMirror_a]:text-primary [&_.ProseMirror_a]:underline [&_.ProseMirror_a]:decoration-primary/50 [&_.ProseMirror_a]:underline-offset-4 [&_.ProseMirror_a:hover]:decoration-primary [&_.ProseMirror_h2]:mt-6 [&_.ProseMirror_h2]:text-xl/7 [&_.ProseMirror_h2]:font-semibold [&_.ProseMirror_h3]:mt-4 [&_.ProseMirror_h3]:text-lg/6 [&_.ProseMirror_h3]:font-semibold [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_ol]:my-3 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_ol_ol]:my-1 [&_.ProseMirror_ol_ul]:my-1 [&_.ProseMirror_ul]:my-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ul_ol]:my-1 [&_.ProseMirror_ul_ul]:my-1"
         }
       />
+      <div
+        className={
+          articleEditor
+            ? "flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3 text-xs text-muted-foreground sm:px-8"
+            : "flex flex-wrap items-center justify-between gap-2 border-t p-3 text-xs text-muted-foreground"
+        }
+      >
+        <span>
+          {allowImages ? "正文图片会保留原始比例。" : "正文不支持插入图片。"}
+        </span>
+        <span aria-live="polite">{editor.getText().length} 字符</span>
+      </div>
       <Dialog open={altOpen} onOpenChange={setAltOpen}>
         <DialogContent>
           <DialogHeader>
