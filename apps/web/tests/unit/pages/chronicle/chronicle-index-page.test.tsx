@@ -98,5 +98,8 @@ describe("ChronicleIndexPage", () => {
     expect(
       screen.getByText(longValue, { selector: "span" }).parentElement
     ).toHaveClass("h-auto", "max-w-full", "whitespace-normal")
+    expect(screen.getByTestId("editorial-article-body")).toHaveTextContent(
+      "记录正文"
+    )
   })
 })

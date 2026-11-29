@@ -6,6 +6,7 @@ import {
   MapPinIcon,
 } from "lucide-react"
 
+import { EditorialArticleBody } from "~/components/editorial/editorial-article-body"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { PageShell } from "~/components/shared/page-shell"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
@@ -105,11 +106,10 @@ export default function ChronicleActivityPage({
             />
           ) : null}
           {data.body_html ? (
-            // 正文在服务端已经过节点白名单与 sanitize-html 两道处理。
-            <div
-              className="prose prose-neutral dark:prose-invert mt-10 max-w-none"
-              dangerouslySetInnerHTML={{ __html: data.body_html }}
-            />
+            <div className="mt-10">
+              {/* 正文在服务端已经过节点白名单与 sanitize-html 两道处理。 */}
+              <EditorialArticleBody html={data.body_html} />
+            </div>
           ) : (
             <Empty className="mt-10 border">
               <EmptyHeader>
