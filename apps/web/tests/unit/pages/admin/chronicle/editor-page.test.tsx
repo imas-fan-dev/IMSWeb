@@ -102,6 +102,11 @@ describe("AdminChronicleEditorPage", () => {
 
     expect(await screen.findByDisplayValue("已载入的编年史")).toBeVisible()
     expect(screen.getByRole("button", { name: "保存草稿" })).toBeVisible()
+    expect(screen.getByDisplayValue("已载入的编年史")).toHaveAttribute(
+      "maxlength",
+      "160"
+    )
+    expect(screen.getByText(/摘要（\d+\/1000）/)).toBeVisible()
     expect(
       screen.getByText("文章内容").closest('[data-slot="card"]')
     ).toHaveClass("overflow-visible")

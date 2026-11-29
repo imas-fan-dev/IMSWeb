@@ -309,8 +309,9 @@ export default function AdminChronicleEditorPage({
         className="flex min-w-0 flex-col overflow-visible"
       >
         <div className="grid gap-5">
-          <AdminField label="标题">
+          <AdminField label={`标题（${title.length}/160）`}>
             <Input
+              maxLength={160}
               value={title}
               onChange={(event) => {
                 setTitle(event.target.value)
@@ -318,8 +319,9 @@ export default function AdminChronicleEditorPage({
               }}
             />
           </AdminField>
-          <AdminField label="摘要">
+          <AdminField label={`摘要（${summary.length}/1000）`}>
             <Textarea
+              maxLength={1000}
               value={summary}
               onChange={(event) => {
                 setSummary(event.target.value)
@@ -329,6 +331,7 @@ export default function AdminChronicleEditorPage({
           </AdminField>
           <AdminField label="封面地址（可选）">
             <Input
+              maxLength={1000}
               value={coverUrl}
               onChange={(event) => {
                 setCoverUrl(event.target.value)
