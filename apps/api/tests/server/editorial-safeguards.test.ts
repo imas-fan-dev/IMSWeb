@@ -152,6 +152,18 @@ test.describe('Editorial', () => {
         assert.match(serialized, /查看图片：十周年主视觉/);
     });
 
+    test('legacy inline code is flattened before validation', () => {
+        const document = legacyHtmlToArticleDocument(
+            '<p>运行 <code>pnpm test</code> 验证</p><pre><code>pnpm build</code></pre>'
+        );
+        const serialized = JSON.stringify(document);
+
+        assert.doesNotMatch(serialized, /"type":"code"/);
+        assert.doesNotMatch(serialized, /"type":"codeBlock"/);
+        assert.match(serialized, /pnpm test/);
+        assert.match(serialized, /pnpm build/);
+    });
+
     test('event registration URLs only accept public HTTP(S) or local paths', async () => {
         let updatedRegistrationUrl: string | null = null;
         const repository = {

@@ -45,6 +45,8 @@ export function RichTextEditor({
     shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
+        code: false,
+        codeBlock: false,
         heading: { levels: [2, 3] },
         link: { openOnClick: false },
       }),
