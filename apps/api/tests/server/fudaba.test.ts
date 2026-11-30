@@ -2505,6 +2505,43 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                 .run();
             assert.equal(await fudaba.notifyLegacyCardMatchesForAccount(ownerB), 1);
 
+            // 注册名和名片名只有空格不同也算同一个人：普通空格全角空格都忽略。
+            await database
+                .prepare(
+                    `UPDATE platform_profiles SET display_name='深蓝 白'
+                      WHERE account_id=?`
+                )
+                .bind(ownerB)
+                .run();
+            await database
+                .prepare('UPDATE fudaba_cards SET producer_name=? WHERE id=?')
+                .bind('深蓝白', suffixCardId)
+                .run();
+            await database
+                .prepare(
+                    `DELETE FROM namecard_notifications
+                      WHERE kind='legacy-card-match' AND recipient_account_id=?`
+                )
+                .bind(ownerB)
+                .run();
+            assert.equal(await fudaba.notifyLegacyCardMatchesForAccount(ownerB), 1);
+
+            await database
+                .prepare(
+                    `UPDATE platform_profiles SET display_name='深蓝　白'
+                      WHERE account_id=?`
+                )
+                .bind(ownerB)
+                .run();
+            await database
+                .prepare(
+                    `DELETE FROM namecard_notifications
+                      WHERE kind='legacy-card-match' AND recipient_account_id=?`
+                )
+                .bind(ownerB)
+                .run();
+            assert.equal(await fudaba.notifyLegacyCardMatchesForAccount(ownerB), 1);
+
             const claimId = 'same-id-claim';
             const createdClaim = await fudaba.createCardClaimForOwner({
                 id: claimId,
@@ -4082,6 +4119,7 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                 '20261121120000_namecard_project_visibility',
                 '20261123120000_namecard_notification_events',
                 '20261125120000_namecard_guest_submission_settings',
+                '20261201120000_namecard_match_key_whitespace',
             ]);
             const currentOffice = await fixture.repository.findOfficeById(original.id);
             assert.equal(currentOffice?.review_state, 'pending');

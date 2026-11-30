@@ -5935,6 +5935,8 @@ export class SqlFudabaRepository implements FudabaRepository {
                 AND card.deleted_at IS NULL
                 AND card.publication_status='published'
                 AND btrim(card.producer_name)<>''
+                AND namecard_match_key(card.producer_name)<>''
+                AND namecard_match_key(profile.display_name)<>''
                 AND (CAST(? AS text) IS NULL OR account.id=CAST(? AS text))
                 AND (CAST(? AS text) IS NULL OR card.id=CAST(? AS text))
                 AND NOT EXISTS (

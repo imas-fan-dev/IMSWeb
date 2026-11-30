@@ -184,7 +184,8 @@ test.describe('PostgreSQL migration', () => {
                 { version: '20261120120000_namecard_tags', phase: 'pre-data' },
                 { version: '20261121120000_namecard_project_visibility', phase: 'post-data' },
                 { version: '20261123120000_namecard_notification_events', phase: 'post-data' },
-                { version: '20261125120000_namecard_guest_submission_settings', phase: 'post-data' }
+                { version: '20261125120000_namecard_guest_submission_settings', phase: 'post-data' },
+                { version: '20261201120000_namecard_match_key_whitespace', phase: 'pre-data' }
             ]
         );
         for (const migration of migrations) assert.match(migration.checksum, /^[a-f0-9]{64}$/);
@@ -743,11 +744,11 @@ test.describe('PostgreSQL migration', () => {
 
     test('catalog is available without a database connection', () => {
         const catalog = migrationCatalog();
-        assert.equal(catalog.count, 117);
+        assert.equal(catalog.count, 118);
         assert.equal(catalog.migrations[0].version, '0001_initial_compatibility');
         assert.equal(
             catalog.migrations.at(-1).version,
-            '20261125120000_namecard_guest_submission_settings'
+            '20261201120000_namecard_match_key_whitespace'
         );
         assert.match(catalog.migrations[0].checksum, /^[a-f0-9]{64}$/);
     });
@@ -1144,7 +1145,8 @@ test.describe('PostgreSQL migration', () => {
             '20261120120000_namecard_tags',
             '20261121120000_namecard_project_visibility',
             '20261123120000_namecard_notification_events',
-            '20261125120000_namecard_guest_submission_settings'
+            '20261125120000_namecard_guest_submission_settings',
+            '20261201120000_namecard_match_key_whitespace'
             ]);
             const second = await applyMigrations(client, { migrations });
             assert.deepEqual(second.executed, []);
