@@ -1,7 +1,7 @@
 import { cn } from "~/lib/utils"
 
 /**
- * 纯文本里的空行分段：连续空行只产生一个段间距，段内换行保留，
+ * 纯文本按换行分段：每个换行都产生一个段落，连续换行只算一个段边界。
  * 连续空格由 `pre-line` 折叠。审核对比仍用 `pre-wrap`，那里要看原始差异。
  */
 export function MultilineText({
@@ -13,7 +13,7 @@ export function MultilineText({
 }) {
   const paragraphs = text
     .replace(/\r\n?/g, "\n")
-    .split(/\n[^\S\n]*\n+/)
+    .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
 

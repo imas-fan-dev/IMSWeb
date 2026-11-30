@@ -745,7 +745,7 @@ function checkCardFieldPair(
     if (!value.groupName) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "团体名片需要填写团体名称",
+        message: "团体名片需要填写支部 / 社团名称",
       });
     }
     return;

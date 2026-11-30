@@ -40,7 +40,7 @@ function fieldRows(
     rows.push(textRow("制作人名称", live.producerName, pending.producerName))
   }
   if (pending.groupName !== undefined) {
-    rows.push(textRow("团体名称", live.groupName, pending.groupName))
+    rows.push(textRow("支部 / 社团名称", live.groupName, pending.groupName))
   }
   if (pending.seriesCodes !== undefined) {
     rows.push(
@@ -136,7 +136,7 @@ export function SupplementReviewDialog({
         <DialogHeader>
           <DialogTitle>补充审核 · {cardLabel}</DialogTitle>
           <DialogDescription>
-            补充只改动制作人名称、团体名称、企划与担当角色，图片与简介不受影响。
+            补充只改动制作人名称、支部 / 社团名称、企划与担当角色，图片与简介不受影响。
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="grid gap-5 md:grid-cols-2">

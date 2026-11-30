@@ -408,7 +408,7 @@ describe("NamecardClaimDialog required fields", () => {
     expect(
       screen.getByRole("textbox", { name: "制作人名称" })
     ).not.toBeRequired()
-    expect(screen.getByRole("textbox", { name: "团体名称" })).toBeRequired()
+    expect(screen.getByRole("textbox", { name: "支部 / 社团名称" })).toBeRequired()
     expect(screen.getByRole("button", { name: /提交认领审核/ })).toBeDisabled()
   })
 })
@@ -432,7 +432,7 @@ describe("NamecardWallFields", () => {
     expect(screen.getByRole("textbox", { name: "制作人名读音" })).toHaveValue(
       "はるか"
     )
-    expect(screen.getByRole("textbox", { name: "团体名称" })).toHaveValue(
+    expect(screen.getByRole("textbox", { name: "支部 / 社团名称" })).toHaveValue(
       "765PRO"
     )
     expect(screen.getByText("制作时间")).toBeTruthy()
@@ -453,7 +453,7 @@ describe("NamecardWallFields", () => {
     expect(screen.queryByRole("textbox", { name: "制作人名读音" })).toBeNull()
     expect(screen.queryByText("制作时间")).toBeNull()
     expect(screen.queryByRole("combobox", { name: "制作年份" })).toBeNull()
-    expect(screen.getByRole("textbox", { name: "团体名称" })).toBeTruthy()
+    expect(screen.getByRole("textbox", { name: "支部 / 社团名称" })).toBeTruthy()
     expect(screen.getByRole("group", { name: "企划" })).toBeTruthy()
     expect(screen.getByRole("group", { name: "担当角色候选" })).toBeTruthy()
     // Only the series field keeps its required marker.
@@ -495,7 +495,7 @@ describe("NamecardWallFields", () => {
       expect.objectContaining({ producerReading: "ぜいぜい" })
     )
 
-    const group = screen.getByRole("textbox", { name: "团体名称" })
+    const group = screen.getByRole("textbox", { name: "支部 / 社团名称" })
     await user.type(group, "765PRO")
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ groupName: "765PRO" })
@@ -613,7 +613,7 @@ describe("NamecardWallFields", () => {
 
     expect(screen.getByRole("textbox", { name: "制作人名称" })).toBeDisabled()
     expect(screen.getByRole("textbox", { name: "制作人名读音" })).toBeDisabled()
-    expect(screen.getByRole("textbox", { name: "团体名称" })).toBeDisabled()
+    expect(screen.getByRole("textbox", { name: "支部 / 社团名称" })).toBeDisabled()
     expect(screen.getByRole("combobox", { name: "制作年份" })).toBeDisabled()
     expect(
       within(screen.getByRole("group", { name: "企划" })).getByRole(

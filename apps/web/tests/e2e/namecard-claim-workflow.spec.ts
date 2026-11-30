@@ -434,7 +434,7 @@ test.describe("namecard claim workflow", () => {
     const { dialog } = await openClaimDialog(page)
     // 企划 and 担当角色 are left alone: the server derives a series for the
     // claim record from the bound card, the idols, or the legacy card itself.
-    await dialog.getByLabel("团体名称").fill("765PRO")
+    await dialog.getByLabel("支部 / 社团名称").fill("765PRO")
     await dialog.getByRole("button", { name: "提交认领审核" }).click()
 
     await expect(dialog).not.toBeVisible()

@@ -176,7 +176,7 @@ export function CardEditor({
 
   const FIELD_MESSAGES: Record<string, string> = {
     producerName: "请填写制作人名称。",
-    groupName: "团体名片请填写团体名称。",
+    groupName: "团体名片请填写支部 / 社团名称。",
     seriesCodes: "请至少选择一个所属企划。",
     media: "请至少添加一张名片图片。",
   }
@@ -187,7 +187,7 @@ export function CardEditor({
    */
   const SCHEMA_FIELD_MESSAGES: Record<string, string> = {
     producerName: "制作人名称不符合要求。",
-    groupName: "团体名称不符合要求。",
+    groupName: "支部 / 社团名称不符合要求。",
     producerReading: "制作人名读法只能使用日文假名、英文字母、撇号与连字符。",
     madeOn: "制作日期需要在 2002 至 2099 年之间。",
     tags: "标签不符合要求（最多 20 个，每个不超过 64 字）。",

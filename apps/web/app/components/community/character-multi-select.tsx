@@ -231,6 +231,9 @@ export function CharacterMultiSelect({
         </span>
       </FieldLabel>
       <FieldDescription>
+        <span className="text-destructive">
+          请填入名片上实际登记的担当角色。
+        </span>{" "}
         {description ?? (
           <>
             可跨企划选择，最多 {NAMECARD_FAVORITE_CHARACTER_LIMIT}{" "}

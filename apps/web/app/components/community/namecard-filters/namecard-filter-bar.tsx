@@ -329,7 +329,7 @@ export function NamecardFilterBar<TSort extends string>({
                   <Input
                     id={`${id}-group`}
                     value={value.group}
-                    placeholder="搜索团体名称"
+                    placeholder="搜索支部 / 社团名称"
                     disabled={disabled}
                     className="pr-8"
                     onChange={(event) =>

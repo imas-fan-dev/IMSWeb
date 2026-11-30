@@ -36,7 +36,7 @@ export function useReviewLabels() {
   const characters = new Map(
     (catalog?.characters ?? []).map((character) => [
       character.id,
-      character.nameJa ?? character.nameCn,
+      character.nameCn ?? character.nameJa,
     ])
   )
 

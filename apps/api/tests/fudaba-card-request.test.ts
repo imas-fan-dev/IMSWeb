@@ -130,7 +130,7 @@ describe('fudaba group cards', () => {
             () => parseFudabaCardCreateFields(
                 fields({ isGroupCard: 'true', producerName: '', groupName: '' })
             ),
-            /团体名片需要填写团体名称/
+            /团体名片需要填写支部 \/ 社团名称/
         )
     })
 

@@ -2648,7 +2648,7 @@ export class SqlCoreRepository implements NamecardRepository {
             };
             record('制作人名称', current.producer_name ?? null, input.content.producerName);
             record('制作人读音', current.producer_reading ?? null, input.content.producerReading);
-            record('团体名称', current.group_name ?? null, input.content.groupName);
+            record('支部 / 社团名称', current.group_name ?? null, input.content.groupName);
             record('制作日期', current.made_on ?? null, input.content.madeOn);
             record('企划', seriesLabel(seriesMap.get(cardId) ?? []), seriesLabel(input.content.seriesCodes));
             record(

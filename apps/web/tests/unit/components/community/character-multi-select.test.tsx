@@ -38,6 +38,14 @@ async function chooseOption(
 }
 
 describe("CharacterMultiSelect", () => {
+  it("marks the registration reminder in red", () => {
+    render(<PickerHarness />)
+
+    expect(
+      screen.getByText("请填入名片上实际登记的担当角色。")
+    ).toHaveClass("text-destructive")
+  })
+
   it("searches every name field, including the packed alias string", async () => {
     const user = userEvent.setup()
     render(<PickerHarness />)

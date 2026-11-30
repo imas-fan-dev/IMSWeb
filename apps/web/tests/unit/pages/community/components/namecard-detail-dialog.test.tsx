@@ -87,17 +87,18 @@ beforeEach(() => {
 })
 
 describe("NamecardDetailDialog", () => {
-  it("renders paragraphs and collapses repeated blank lines", async () => {
-    renderDialog({ bio: "第一段\n换行\n\n\n\n第二段" })
+  it("splits every newline into its own paragraph", async () => {
+    renderDialog({ bio: "第一段\n第二段\n\n\n\n第三段" })
 
-    const first = await screen.findByText(/第一段/)
+    const first = await screen.findByText("第一段")
     const second = screen.getByText("第二段")
+    const third = screen.getByText("第三段")
     expect(first.tagName).toBe("P")
     expect(first).toHaveClass("whitespace-pre-line")
-    expect(first.textContent).toBe("第一段\n换行")
     expect(second.tagName).toBe("P")
+    expect(third.tagName).toBe("P")
     expect(first.parentElement).toHaveClass("space-y-2")
-    expect(first.parentElement?.querySelectorAll("p")).toHaveLength(2)
+    expect(first.parentElement?.querySelectorAll("p")).toHaveLength(3)
   })
 
   it("normalizes CRLF and whitespace-only blank lines", async () => {

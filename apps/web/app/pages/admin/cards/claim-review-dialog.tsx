@@ -54,7 +54,7 @@ export function claimRows(
         live?.producerReading ?? null,
         target.producerReading
       ),
-      textRow("团体名称", live?.groupName ?? null, target.groupName),
+      textRow("支部 / 社团名称", live?.groupName ?? null, target.groupName),
       textRow("制作时间", live?.madeOn ?? null, target.madeOn),
       textRow(
         "企划",
@@ -85,7 +85,7 @@ export function claimRows(
       payload.producerReading ?? live?.producerReading ?? null
     ),
     textRow(
-      "团体名称",
+      "支部 / 社团名称",
       live?.groupName ?? null,
       payload.groupName ?? live?.groupName ?? null
     ),

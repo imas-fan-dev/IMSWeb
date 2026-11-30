@@ -283,7 +283,7 @@ describe("NamecardFilterBar", () => {
 
     expect(screen.getByLabelText("所属团体")).toHaveAttribute(
       "placeholder",
-      "搜索团体名称"
+      "搜索支部 / 社团名称"
     )
     expect(
       screen.getByRole("textbox", { name: "搜索担当角色" })

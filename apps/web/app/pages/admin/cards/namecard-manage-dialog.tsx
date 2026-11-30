@@ -131,7 +131,7 @@ export function adminMediaOrder(slots: readonly MediaSlot[]): string[] {
 const FIELD_LABELS: Record<string, string> = {
   producerName: "制作人名称",
   producerReading: "制作人名读音",
-  groupName: "团体名称",
+  groupName: "支部 / 社团名称",
   madeOn: "制作时间",
   bio: "简介",
   tradeNote: "交换说明",

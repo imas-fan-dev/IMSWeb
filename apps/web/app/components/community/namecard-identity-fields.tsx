@@ -76,7 +76,7 @@ export function NamecardIdentityFields({
         />
         {draft.isGroupCard ? (
           <FieldDescription>
-            团体名片可不填：留空时展示与检索使用团体名称。
+            团体名片可不填：留空时展示与检索使用支部 / 社团名称。
           </FieldDescription>
         ) : null}
       </Field>
@@ -119,7 +119,7 @@ export function NamecardIdentityFields({
 
       <Field data-disabled={disabled || undefined}>
         <FieldLabel htmlFor={`${idPrefix}-group-name`}>
-          团体名称
+          支部 / 社团名称
           {draft.isGroupCard ? (
             <span aria-hidden="true" className="ml-1 text-destructive">
               *
