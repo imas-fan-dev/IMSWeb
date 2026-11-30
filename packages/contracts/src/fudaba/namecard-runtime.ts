@@ -25,6 +25,7 @@ export const NAMECARD_CHARACTER_CATEGORIES = [
 ] as const
 
 /** Page size the backoffice list uses when the caller names none. */
+export const NAMECARD_CHARACTER_CANDIDATE_PAGE_SIZE = 30
 export const NAMECARD_CHARACTER_DEFAULT_PAGE_SIZE = 20
 
 /** Largest page the backoffice list accepts, so one request cannot scan it all. */

@@ -4,6 +4,7 @@ import {
   exchangePath,
   wikiPath,
 } from "@imsweb/contracts/paths"
+import { namecardCharacterCandidatesQuerySchema } from "@imsweb/contracts/fudaba/characters"
 import { http, HttpResponse } from "msw"
 import { createCatalogBirthdays } from "../data/catalog"
 
@@ -24,6 +25,7 @@ import {
   makeInformationDetail,
   makeInformationList,
   makeLiveScheduleList,
+  makeNamecardCharacterCandidates,
   makeNamecardCharacterCatalog,
   makeNamecardPage,
   makeNamecardReactions,
@@ -98,11 +100,18 @@ export const publicHandlers = [
   http.get(exchangePath("/series"), () =>
     HttpResponse.json(makeFudabaSeriesList())
   ),
-  // The namecard picker's whole data source: it filters in memory, so one
-  // payload is enough to exercise every keystroke offline.
+  // Legacy catalog readers (e.g. the collection and wall).
   http.get(exchangePath("/characters"), () =>
     HttpResponse.json(makeNamecardCharacterCatalog())
   ),
+  http.get(exchangePath("/characters/candidates"), ({ request }) => {
+    const parsed = namecardCharacterCandidatesQuerySchema.safeParse(
+      Object.fromEntries(new URL(request.url).searchParams)
+    )
+    return HttpResponse.json(
+      makeNamecardCharacterCandidates(parsed.success ? parsed.data : {})
+    )
+  }),
   http.get(exchangePath("/offices"), () =>
     HttpResponse.json(makeFudabaOfficePage())
   ),

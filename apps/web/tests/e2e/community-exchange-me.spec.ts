@@ -2,6 +2,12 @@ import AxeBuilder from "@axe-core/playwright"
 import type { FudabaOwnerOffice } from "@imsweb/contracts/fudaba"
 import type { PlatformProfile } from "@imsweb/contracts/platform"
 import { api, expect, test } from "./fixtures/test"
+import {
+  namecardCharacterCandidatesQuerySchema,
+  namecardCharacterCandidatesSchema,
+} from "@imsweb/contracts/fudaba/characters"
+
+import { makeNamecardCharacterCandidates } from "../../mocks/data/characters"
 import { makeCharacterCatalog } from "./fixtures/fudaba-characters"
 import { settleToasts } from "./fixtures/toast"
 
@@ -336,13 +342,16 @@ test.beforeEach(async ({ context, page, baseURL, isMobile }) => {
     },
     "GET"
   )
-  await api.mockRoute(
-    "**/api/community/exchange/characters",
-    async (route) => {
-      await route.fulfill({ json: makeCharacterCatalog() })
-    },
-    "GET"
-  )
+  api.expect({
+    method: "GET",
+    path: "/api/community/exchange/characters/candidates",
+    query: namecardCharacterCandidatesQuerySchema,
+    responses: { 200: namecardCharacterCandidatesSchema },
+    times: 2,
+    handle: ({ query }) => ({
+      json: makeNamecardCharacterCandidates(query, makeCharacterCatalog()),
+    }),
+  })
   await api.mockRoute(
     "**/api/community/exchange/me/cards",
     async (route) => {

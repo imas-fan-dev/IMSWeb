@@ -94,6 +94,10 @@ export interface NamecardCharacterRepository {
         input: NamecardCharacterListInput,
     ): Promise<NamecardCharacterRecord[]>;
     countNamecardCharacters(filter: NamecardCharacterListFilter): Promise<number>;
+    listNamecardCharacterCandidates(
+        input: NamecardCharacterListInput & { offerCrossAgencyFallbacks: boolean },
+    ): Promise<NamecardCharacterRecord[]>;
+    listNamecardCharactersByIds(ids: number[]): Promise<NamecardCharacterRecord[]>;
     findNamecardCharacterById(id: number): Promise<NamecardCharacterRecord | null>;
     /**
      * Every live character in catalog order, without pagination. The public

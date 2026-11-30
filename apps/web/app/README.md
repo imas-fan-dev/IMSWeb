@@ -47,6 +47,10 @@
 公开名片浏览、登录后认领、游客投稿回执与撤回凭据各有边界；个人资料修改与交换写入也分别判断能力。
 相邻页面共享展示与会话，不代表共享全部操作权限。
 
+个人与后台名片编辑的「担当角色」使用[候选分页 Hook](lib/use-namecard-character-candidates.ts)
+和[虚拟列表](components/community/character-candidate-window.tsx)：后端先搜索和筛选，滚动时继续加载，
+已选角色独立于候选页保留。名片墙认领、收藏等旧目录读取不受影响。
+
 名片墙默认使用「最新发布」；[共享筛选栏](components/community/namecard-filters/namecard-filter-bar.tsx)
 顶行只放排序、方向（随机时换成「换个顺序」）和【筛选】开关，搜索与其余筛选一起收在
 同一个默认折叠的面板里（桌面与移动端一致），收起不清空条件；移动端的【清空筛选】
