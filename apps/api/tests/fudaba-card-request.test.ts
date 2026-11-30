@@ -55,6 +55,27 @@ describe('group cards', () => {
     })
 })
 
+describe('multiline card text', () => {
+    test('accepts a long bio with paragraph breaks', () => {
+        const bio = `${'あ'.repeat(350)}\n\n${'い'.repeat(350)}`;
+        const parsed = parseFudabaCardCreateFields(fields({ bio }));
+        assert.equal(parsed.bio, bio);
+    });
+
+    test('still enforces the 2000-character bio limit', () => {
+        assert.throws(
+            () => parseFudabaCardCreateFields(fields({ bio: 'あ'.repeat(2001) })),
+            /bio 长度或内容无效/
+        );
+    });
+
+    test('still rejects other control characters', () => {
+        assert.throws(
+            () => parseFudabaCardCreateFields(fields({ bio: '简介\u0001内容' }))
+        );
+    });
+});
+
 describe('fudaba card request flags', () => {
     test('keeps the original declaration on its own', () => {
         const parsed = parseFudabaCardCreateFields(

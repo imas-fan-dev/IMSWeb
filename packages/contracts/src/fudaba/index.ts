@@ -169,24 +169,58 @@ export const ownerCardIdSchema = z
       !hasAsciiControl(value) && !value.includes("/") && !value.includes("\\"),
   );
 
-export const ownerCardTextSchema = (maximum: number, required = false) =>
+/** Tabs and line breaks are layout, not corruption; other C0 controls stay invalid. */
+function hasForbiddenTextControl(value: string): boolean {
+  return Array.from(value).some((character) => {
+    const code = character.charCodeAt(0);
+    return (code <= 31 && code !== 9 && code !== 10 && code !== 13) || code === 127;
+  });
+}
+
+export const ownerCardTextSchema = (
+  maximum: number,
+  required = false,
+  multiline = false,
+) =>
   z
     .string()
     .min(required ? 1 : 0)
     .max(maximum)
-    .refine((value) => !hasAsciiControl(value));
+    .refine((value) =>
+      multiline ? !hasForbiddenTextControl(value) : !hasAsciiControl(value),
+    );
 
-export const ownerOfficeTextSchema = (maximum: number, required = false) =>
+export const ownerOfficeTextSchema = (
+  maximum: number,
+  required = false,
+  multiline = false,
+) =>
   z
     .string()
     .min(required ? 1 : 0)
     .max(maximum)
-    .refine((value) => !hasAsciiControl(value));
+    .refine((value) =>
+      multiline ? !hasForbiddenTextControl(value) : !hasAsciiControl(value),
+    );
 
-export const ownerCardRequestTextSchema = (maximum: number, required = false) =>
-  z.string().transform((value) => value.trim()).pipe(ownerCardTextSchema(maximum, required));
-const ownerOfficeRequestTextSchema = (maximum: number, required = false) =>
-  z.string().transform((value) => value.trim()).pipe(ownerOfficeTextSchema(maximum, required));
+export const ownerCardRequestTextSchema = (
+  maximum: number,
+  required = false,
+  multiline = false,
+) =>
+  z
+    .string()
+    .transform((value) => value.trim())
+    .pipe(ownerCardTextSchema(maximum, required, multiline));
+const ownerOfficeRequestTextSchema = (
+  maximum: number,
+  required = false,
+  multiline = false,
+) =>
+  z
+    .string()
+    .transform((value) => value.trim())
+    .pipe(ownerOfficeTextSchema(maximum, required, multiline));
 export const ownerOfficeSeriesCodesSchema = z
   .array(seriesCodeSchema.max(40))
   .max(8)
@@ -303,8 +337,8 @@ export type CardPage = z.infer<typeof cardPageSchema>
 export const cardContentFields = {
   producerName: ownerCardTextSchema(80, true),
   seriesCodes: namecardSeriesCodesSchema,
-  bio: ownerCardTextSchema(2000),
-  tradeNote: ownerCardTextSchema(1000),
+  bio: ownerCardTextSchema(2000, false, true),
+  tradeNote: ownerCardTextSchema(1000, false, true),
   exchangeMode: namecardExchangeModeSchema,
   madeOn: namecardProductionDateSchema.nullable(),
   groupName: z.string().max(80).nullable(),
@@ -569,7 +603,7 @@ export const fudabaOwnerOfficeSchema = z
     id: ownerCardIdSchema,
     slug: z.string().min(1),
     name: ownerOfficeTextSchema(80, true),
-    intro: ownerOfficeTextSchema(2000),
+    intro: ownerOfficeTextSchema(2000, false, true),
     city: ownerOfficeTextSchema(100, true),
     address: ownerOfficeTextSchema(240, true),
     location: z
@@ -731,8 +765,8 @@ export const fudabaCardFieldsRequestSchema = cardContentFieldsSchema
     producerName: ownerCardRequestTextSchema(80),
     /** 一张名片属于某个团体而不是某位制作人。 */
     isGroupCard: z.boolean().optional(),
-    bio: ownerCardRequestTextSchema(2000),
-    tradeNote: ownerCardRequestTextSchema(1000),
+    bio: ownerCardRequestTextSchema(2000, false, true),
+    tradeNote: ownerCardRequestTextSchema(1000, false, true),
     /** 团体名称与制作人名称同样先修剪再判长度。 */
     groupName: ownerCardRequestTextSchema(80).nullable(),
     /** 提交侧的名称读法要求可排序，与只读返回的宽松形态不同。 */
@@ -779,7 +813,7 @@ export const fudabaCardPlacementDeleteRequestSchema = z.object({
 }).strict();
 export const fudabaOfficeFieldsRequestSchema = z.object({
   name: ownerOfficeRequestTextSchema(80, true),
-  intro: ownerOfficeRequestTextSchema(2000),
+  intro: ownerOfficeRequestTextSchema(2000, false, true),
   city: ownerOfficeRequestTextSchema(100, true),
   address: ownerOfficeRequestTextSchema(240, true),
   latitude: exactCoordinateSchema(-90, 90),
