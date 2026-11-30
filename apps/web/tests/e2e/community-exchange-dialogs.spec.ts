@@ -6,6 +6,7 @@ import type {
   FudabaPlacedCard,
   FudabaOwnerOffice,
 } from "@imsweb/contracts/fudaba"
+import { makeNamecardCharacterCandidates } from "../../mocks/data/characters"
 import { makeCharacterCatalog } from "./fixtures/fudaba-characters"
 import { installPlatformOAuthProvidersMock } from "./fixtures/platform-auth"
 import { installOfficePageDefaults } from "./fixtures/office-page-defaults"
@@ -433,8 +434,8 @@ test("manages offices and cards in map dialogs and shows a temporary location bu
       1,
     ],
     [
-      "/api/community/exchange/characters",
-      makeCharacterCatalog(),
+      "/api/community/exchange/characters/candidates",
+      makeNamecardCharacterCandidates({}, makeCharacterCatalog()),
       { min: 1, max: 2 },
     ],
   ] as const) {
