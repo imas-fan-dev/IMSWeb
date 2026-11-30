@@ -87,6 +87,14 @@ beforeEach(() => {
 })
 
 describe("NamecardDetailDialog", () => {
+  it("preserves paragraph breaks in the bio", async () => {
+    renderDialog({ bio: "第一段\n\n第二段" })
+
+    const bio = await screen.findByText(/第一段/)
+    expect(bio.closest("dd")).toHaveClass("whitespace-pre-wrap")
+    expect(bio.textContent).toContain("第一段\n\n第二段")
+  })
+
   it("keeps the exchange entry disabled until the visitor signs in", async () => {
     renderDialog()
 
@@ -296,7 +304,10 @@ describe("NamecardDetailDialog", () => {
   it("replaces the exchange entry with the collection hide toggle", async () => {
     const user = userEvent.setup()
     const onToggleHidden = vi.fn()
-    renderDialog({}, { collection: { hidden: false, busy: false, onToggleHidden } })
+    renderDialog(
+      {},
+      { collection: { hidden: false, busy: false, onToggleHidden } }
+    )
 
     const hide = await screen.findByRole("button", { name: "隐藏" })
     expect(hide).toBeEnabled()
@@ -312,7 +323,9 @@ describe("NamecardDetailDialog", () => {
       { collection: { hidden: true, busy: true, onToggleHidden: vi.fn() } }
     )
 
-    expect(await screen.findByRole("button", { name: "取消隐藏" })).toBeDisabled()
+    expect(
+      await screen.findByRole("button", { name: "取消隐藏" })
+    ).toBeDisabled()
     expect(screen.queryByRole("button", { name: "隐藏" })).toBeNull()
   })
 

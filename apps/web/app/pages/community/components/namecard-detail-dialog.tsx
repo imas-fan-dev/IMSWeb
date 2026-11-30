@@ -161,7 +161,10 @@ function FieldRow({
       <dd
         ref={valueRef}
         data-fade={fade}
-        className="card-field-scroll min-w-0 flex-1 text-sm/5 wrap-break-word"
+        className={cn(
+          "card-field-scroll min-w-0 flex-1 text-sm/5 wrap-break-word",
+          (label === "简介" || label === "交换说明") && "whitespace-pre-wrap"
+        )}
       >
         {children}
       </dd>

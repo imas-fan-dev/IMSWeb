@@ -131,7 +131,7 @@ export function ReviewFieldRows({ rows }: { rows: readonly ReviewRow[] }) {
           className="grid gap-1 border-b p-3 last:border-b-0 sm:grid-cols-[6rem_1fr]"
         >
           <span className="text-xs text-muted-foreground">{row.label}</span>
-          <div className="text-sm">
+          <div className="text-sm whitespace-pre-wrap">
             <RowValue row={row} />
           </div>
         </div>
