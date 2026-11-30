@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { AdminPagination } from "~/components/admin/admin-pagination"
 import {
   AdminEmptyState,
+  AdminFilterToolbar,
   AdminPanel,
   adminControlClass,
 } from "~/components/admin/admin-ui"
@@ -63,8 +64,9 @@ export function PresetTagsTab({
   refreshSignal?: number
 }) {
   const [reloadToken, setReloadToken] = useState(0)
-  const [pageResult, setPageResult] =
-    useState<PresetTagsPageResult | null>(null)
+  const [pageResult, setPageResult] = useState<PresetTagsPageResult | null>(
+    null
+  )
 
   const [editorOpen, setEditorOpen] = useState(false)
   const [editorTarget, setEditorTarget] =
@@ -181,39 +183,41 @@ export function PresetTagsTab({
 
   return (
     <div className="flex flex-col gap-7">
-      <form
-        className="flex flex-col gap-3 lg:flex-row lg:items-end"
-        onSubmit={submitSearch}
-      >
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-sm font-medium">关键字</span>
-          <div className="relative">
-            <Input
-              value={draftQuery}
-              placeholder="搜索预设名称 / 别名"
-              maxLength={TAG_NAME_MAX_LENGTH}
-              className={
-                draftQuery ? adminControlClass + " pr-9" : adminControlClass
-              }
-              disabled={loading}
-              onChange={(event) => {
-                setDraftQuery(event.target.value)
-                scheduleQuery(event.target.value)
-              }}
-            />
-            {draftQuery ? (
-              <button
-                type="button"
-                aria-label="清除关键字"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                onClick={clearKeyword}
-              >
-                <XIcon className="size-4" />
-              </button>
-            ) : null}
-          </div>
-        </label>
-      </form>
+      <AdminFilterToolbar collapsible>
+        <form
+          className="flex flex-col gap-3 lg:flex-row lg:items-end"
+          onSubmit={submitSearch}
+        >
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-sm font-medium">关键字</span>
+            <div className="relative">
+              <Input
+                value={draftQuery}
+                placeholder="搜索预设名称 / 别名"
+                maxLength={TAG_NAME_MAX_LENGTH}
+                className={
+                  draftQuery ? adminControlClass + " pr-9" : adminControlClass
+                }
+                disabled={loading}
+                onChange={(event) => {
+                  setDraftQuery(event.target.value)
+                  scheduleQuery(event.target.value)
+                }}
+              />
+              {draftQuery ? (
+                <button
+                  type="button"
+                  aria-label="清除关键字"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  onClick={clearKeyword}
+                >
+                  <XIcon className="size-4" />
+                </button>
+              ) : null}
+            </div>
+          </label>
+        </form>
+      </AdminFilterToolbar>
 
       <AdminPanel
         title="预设标签"
@@ -240,9 +244,7 @@ export function PresetTagsTab({
         ) : error ? (
           <Alert variant="destructive">
             <AlertTitle>无法读取预设标签</AlertTitle>
-            <AlertDescription>
-              请确认管理会话有效，然后重试。
-            </AlertDescription>
+            <AlertDescription>请确认管理会话有效，然后重试。</AlertDescription>
             <div className="mt-3">
               <Button
                 type="button"

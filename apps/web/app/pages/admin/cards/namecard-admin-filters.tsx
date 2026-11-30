@@ -1,3 +1,4 @@
+import { AdminFilterToolbar } from "~/components/admin/admin-ui"
 import { CheckboxFilterGroup, SearchField } from "~/components/admin/filter-bar"
 import {
   UserSearchCombobox,
@@ -51,47 +52,49 @@ export function NamecardAdminFilters({
   onOwnerChange,
 }: NamecardAdminFiltersProps) {
   return (
-    <div className="flex flex-wrap items-start gap-3 rounded-xl border bg-card p-3">
-      <SearchField
-        label="制作人名称"
-        placeholder="搜索制作人名称"
-        value={query}
-        onChange={onQueryChange}
-        className="w-56"
-      />
-      {/* 筛选条不露账号 UUID：用户只按昵称辨认账号。 */}
-      <UserSearchCombobox
-        value={owner}
-        onChange={onOwnerChange}
-        showAccountId={false}
-      />
-      <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-        审核状态
-        <Select
-          value={status || "all"}
-          items={NAMECARD_STATUS_FILTERS}
-          onValueChange={(value) =>
-            onStatusChange(value === "all" ? "" : String(value))
-          }
-        >
-          <SelectTrigger className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {NAMECARD_STATUS_FILTERS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </label>
-      <CheckboxFilterGroup
-        label="投稿来源"
-        items={ORIGIN_OPTIONS}
-        values={origins}
-        onToggle={onOriginToggle}
-      />
-    </div>
+    <AdminFilterToolbar collapsible>
+      <div className="flex flex-wrap items-start gap-3">
+        <SearchField
+          label="制作人名称"
+          placeholder="搜索制作人名称"
+          value={query}
+          onChange={onQueryChange}
+          className="w-56"
+        />
+        {/* 筛选条不露账号 UUID：用户只按昵称辨认账号。 */}
+        <UserSearchCombobox
+          value={owner}
+          onChange={onOwnerChange}
+          showAccountId={false}
+        />
+        <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+          审核状态
+          <Select
+            value={status || "all"}
+            items={NAMECARD_STATUS_FILTERS}
+            onValueChange={(value) =>
+              onStatusChange(value === "all" ? "" : String(value))
+            }
+          >
+            <SelectTrigger className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {NAMECARD_STATUS_FILTERS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </label>
+        <CheckboxFilterGroup
+          label="投稿来源"
+          items={ORIGIN_OPTIONS}
+          values={origins}
+          onToggle={onOriginToggle}
+        />
+      </div>
+    </AdminFilterToolbar>
   )
 }

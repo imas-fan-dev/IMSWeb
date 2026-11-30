@@ -21,6 +21,7 @@ import { toast } from "sonner"
 import {
   AdminEmptyState,
   AdminPageHeader,
+  AdminFilterToolbar,
   AdminPanel,
   adminControlClass,
 } from "~/components/admin/admin-ui"
@@ -282,52 +283,37 @@ export default function AdminEventsPage() {
         ))}
       </section>
 
-      <div
-        className="flex flex-wrap gap-2"
-        role="tablist"
-        aria-label="文章管理视图"
+      <AdminFilterToolbar
+        collapsible={tab === "articles"}
+        leading={
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="文章管理视图"
+          >
+            <Button
+              type="button"
+              role="tab"
+              aria-selected={tab === "articles"}
+              variant={tab === "articles" ? "default" : "outline"}
+              onClick={() => setTab("articles")}
+            >
+              文章工作台
+            </Button>
+            <Button
+              type="button"
+              role="tab"
+              aria-selected={tab === "spotlight"}
+              variant={tab === "spotlight" ? "default" : "outline"}
+              onClick={() => setTab("spotlight")}
+            >
+              首页精选
+            </Button>
+          </div>
+        }
       >
-        <Button
-          type="button"
-          role="tab"
-          aria-selected={tab === "articles"}
-          variant={tab === "articles" ? "default" : "outline"}
-          onClick={() => setTab("articles")}
-        >
-          文章工作台
-        </Button>
-        <Button
-          type="button"
-          role="tab"
-          aria-selected={tab === "spotlight"}
-          variant={tab === "spotlight" ? "default" : "outline"}
-          onClick={() => setTab("spotlight")}
-        >
-          首页精选
-        </Button>
-      </div>
-
-      {loading ? (
-        <div className="flex min-h-64 items-center justify-center text-sm text-muted-foreground">
-          <LoaderCircleIcon className="mr-2 size-4 animate-spin" />
-          正在读取文章
-        </div>
-      ) : null}
-      {!loading && error ? (
-        <AdminEmptyState
-          icon={FileTextIcon}
-          title="无法读取文章"
-          description="请确认服务状态后重试。"
-        />
-      ) : null}
-
-      {!loading && !error && tab === "articles" ? (
-        <AdminPanel
-          title="文章工作台"
-          description="快速定位内容、检查发布状态，并进入全页编辑器。"
-          contentClassName="px-0"
-        >
-          <div className="flex flex-col gap-3 border-b px-4 pb-4 sm:flex-row sm:items-center sm:px-5">
+        {tab === "articles" ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative min-w-0 flex-1">
               <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -388,6 +374,29 @@ export default function AdminEventsPage() {
               </Select>
             </div>
           </div>
+        ) : null}
+      </AdminFilterToolbar>
+
+      {loading ? (
+        <div className="flex min-h-64 items-center justify-center text-sm text-muted-foreground">
+          <LoaderCircleIcon className="mr-2 size-4 animate-spin" />
+          正在读取文章
+        </div>
+      ) : null}
+      {!loading && error ? (
+        <AdminEmptyState
+          icon={FileTextIcon}
+          title="无法读取文章"
+          description="请确认服务状态后重试。"
+        />
+      ) : null}
+
+      {!loading && !error && tab === "articles" ? (
+        <AdminPanel
+          title="文章工作台"
+          description="快速定位内容、检查发布状态，并进入全页编辑器。"
+          contentClassName="px-0"
+        >
           {filteredPosts.length ? (
             <div className="divide-y">
               {filteredPosts.map((post) => {

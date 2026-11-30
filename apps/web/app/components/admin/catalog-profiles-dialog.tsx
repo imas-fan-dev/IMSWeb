@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { ImageCompositionEditor } from "~/components/admin/image-composition-editor"
@@ -166,6 +166,8 @@ export function CatalogProfileEditor({
   readOnly = false,
   fixedProject = false,
   presentation = "dialog",
+  beforeFields,
+  onCancel,
   onBusyChange,
   onSaved,
   creating = false,
@@ -178,12 +180,18 @@ export function CatalogProfileEditor({
   readOnly?: boolean
   fixedProject?: boolean
   presentation?: "dialog" | "panel"
+  beforeFields?: ReactNode
+  onCancel?: () => void
   onBusyChange?: (busy: boolean) => void
   onSaved?: (catalog: AdminCatalog) => void
   creating?: boolean
-  onCreated?: (catalog: AdminCatalog, ownerId: number) => void
+  onCreated?: (
+    catalog: AdminCatalog,
+    ownerId: number,
+    projectId: number
+  ) => void
 }) {
-  const created = useRef<{ characterId: number; profileId: number } | null>(
+  const created = useRef<{ characterId: number; projectId: number } | null>(
     null
   )
   const initial = profileFor(initialCatalog, kind, ownerId, initialProjectId)
@@ -268,7 +276,11 @@ export function CatalogProfileEditor({
       try {
         const data = await getAdminCatalog().send()
         if (creating && created.current) {
-          onCreated?.(data, created.current.characterId)
+          onCreated?.(
+            data,
+            created.current.characterId,
+            created.current.projectId
+          )
           return data
         }
         applyCatalog(data, projectId)
@@ -342,7 +354,10 @@ export function CatalogProfileEditor({
           category,
           displayOrder,
         }).send()
-        created.current = result
+        created.current = {
+          characterId: result.characterId,
+          projectId: draft.projectId,
+        }
         resetNamecardCharacterCatalogCache()
         await invalidateNamecardCharacterCatalog()
         let imageError: unknown
@@ -362,7 +377,7 @@ export function CatalogProfileEditor({
           }
         }
         const latest = await getAdminCatalog().send()
-        onCreated?.(latest, result.characterId)
+        onCreated?.(latest, result.characterId, draft.projectId)
         if (imageError)
           toast.error(
             `人物档案已创建，图片未保存：${adminErrorMessage(imageError) ?? "请重新选择图片"}`
@@ -482,7 +497,17 @@ export function CatalogProfileEditor({
   const Footer = presentation === "dialog" ? DialogFooter : "div"
   return (
     <>
-      <Body>
+      <Body
+        className={
+          presentation === "panel"
+            ? "xl:[@media(min-height:44rem)]:min-h-0 xl:[@media(min-height:44rem)]:flex-1 xl:[@media(min-height:44rem)]:overflow-y-auto xl:[@media(min-height:44rem)]:overscroll-y-contain"
+            : undefined
+        }
+        {...(presentation === "panel"
+          ? { role: "region", "aria-label": "企划档案资料", tabIndex: 0 }
+          : {})}
+      >
+        {beforeFields}
         {error ? (
           <p role="alert" className="py-3 text-sm text-destructive">
             {error}
@@ -506,7 +531,7 @@ export function CatalogProfileEditor({
                     value={String(draft.projectId)}
                     disabled={saving}
                     onValueChange={(value) =>
-                      selectProject(catalog, Number(value))
+                      value && selectProject(catalog, Number(value))
                     }
                   >
                     <SelectTrigger id="catalog-project">
@@ -752,19 +777,29 @@ export function CatalogProfileEditor({
             </FieldGroup>
           </fieldset>
         ) : null}
+        {readOnly ? (
+          <p className="text-sm text-muted-foreground">
+            此档案仅供查看，当前不能修改。
+          </p>
+        ) : null}
       </Body>
-      {readOnly ? (
-        <p className="text-sm text-muted-foreground">
-          此档案仅供查看，当前不能修改。
-        </p>
-      ) : null}
       <Footer
         className={
           presentation === "panel"
-            ? "flex flex-wrap justify-end gap-2 border-t pt-4"
+            ? "flex shrink-0 flex-wrap justify-end gap-2 border-t pt-3"
             : undefined
         }
       >
+        {onCancel ? (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={saving}
+            onClick={onCancel}
+          >
+            取消新建
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="outline"

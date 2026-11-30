@@ -13,6 +13,7 @@ import { AdminPagination } from "~/components/admin/admin-pagination"
 import {
   AdminEmptyState,
   AdminPageHeader,
+  AdminFilterToolbar,
   AdminPanel,
 } from "~/components/admin/admin-ui"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
@@ -117,7 +118,9 @@ export default function AdminNamecardAuditPage() {
   const reasonInput = useRef<HTMLInputElement>(null)
   const reporterInput = useRef<HTMLInputElement>(null)
   const handlerInput = useRef<HTMLInputElement>(null)
-  const filterTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const filterTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  )
   const pendingFilters = useRef<Record<string, string>>({})
 
   const loadKey = `${tab}:${owner}:${reason}:${handler}:${reporter}:${outcome}:${action}:${page}:${reloadToken}`
@@ -132,13 +135,17 @@ export default function AdminNamecardAuditPage() {
             owner,
             reason,
             handler,
-            action: action === "all" ? undefined : (action as "locked" | "unlocked"),
+            action:
+              action === "all" ? undefined : (action as "locked" | "unlocked"),
           }).send()
         : getAdminNamecardFeedbackAudit({
             page,
             owner,
             reporter,
-            outcome: outcome === "all" ? undefined : (outcome as "accepted" | "rejected"),
+            outcome:
+              outcome === "all"
+                ? undefined
+                : (outcome as "accepted" | "rejected"),
             handler,
           }).send()
     void request
@@ -175,7 +182,7 @@ export default function AdminNamecardAuditPage() {
       const next = new URLSearchParams()
       const merged: Record<string, string> = { tab, ...patch }
       for (const [key, value] of Object.entries(merged)) {
-        if (!value || key === "page" && value === "") continue
+        if (!value || (key === "page" && value === "")) continue
         if (key === "outcome" && value === "all") continue
         if (key === "action" && value === "all") continue
         next.set(key, value)
@@ -202,7 +209,8 @@ export default function AdminNamecardAuditPage() {
 
   const pickUser = useCallback(
     (field: "owner" | "reporter", name: string) => {
-      const input = field === "owner" ? ownerInput.current : reporterInput.current
+      const input =
+        field === "owner" ? ownerInput.current : reporterInput.current
       if (input) input.value = name
       applyFilters({ [field]: name })
     },
@@ -263,32 +271,24 @@ export default function AdminNamecardAuditPage() {
         }
       />
 
-      <Tabs value={tab} onValueChange={(value) => switchTab(auditTab(value))}>
-        <TabsList aria-label="名片审计类型">
-          {AUDIT_TABS.map((item) => (
-            <TabsTrigger key={item.value} value={item.value}>
-              {item.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      {error ? (
-        <Alert variant="destructive">
-          <AlertTitle>读取失败</AlertTitle>
-          <AlertDescription>名片的审计记录无法加载，请稍后重试。</AlertDescription>
-        </Alert>
-      ) : null}
-
-      <AdminPanel
-        title={tab === "locks" ? "锁定记录" : "反馈记录"}
-        description={
-          tab === "locks"
-            ? "锁定、解锁与违规标记都会留下一条记录，按时间倒序排列。"
-            : "已经处理过的反馈；待处理的反馈留在反馈队列里。"
+      <AdminFilterToolbar
+        collapsible
+        leading={
+          <Tabs
+            value={tab}
+            onValueChange={(value) => switchTab(auditTab(value))}
+          >
+            <TabsList aria-label="名片审计类型">
+              {AUDIT_TABS.map((item) => (
+                <TabsTrigger key={item.value} value={item.value}>
+                  {item.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         }
       >
-        <div className="mb-4 flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <FilterField label="归属用户">
             <ClearableInput
               inputRef={ownerInput}
@@ -312,7 +312,9 @@ export default function AdminNamecardAuditPage() {
               <FilterField label="操作">
                 <Select
                   value={action}
-                  onValueChange={(value) => applyFilters({ action: String(value) })}
+                  onValueChange={(value) =>
+                    applyFilters({ action: String(value) })
+                  }
                   items={ACTION_ITEMS}
                 >
                   <SelectTrigger className="w-36" aria-label="操作">
@@ -344,7 +346,9 @@ export default function AdminNamecardAuditPage() {
               <FilterField label="处理结果">
                 <Select
                   value={outcome}
-                  onValueChange={(value) => applyFilters({ outcome: String(value) })}
+                  onValueChange={(value) =>
+                    applyFilters({ outcome: String(value) })
+                  }
                   items={OUTCOME_ITEMS}
                 >
                   <SelectTrigger className="w-36" aria-label="处理结果">
@@ -382,7 +386,25 @@ export default function AdminNamecardAuditPage() {
             清除筛选
           </Button>
         </div>
+      </AdminFilterToolbar>
 
+      {error ? (
+        <Alert variant="destructive">
+          <AlertTitle>读取失败</AlertTitle>
+          <AlertDescription>
+            名片的审计记录无法加载，请稍后重试。
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <AdminPanel
+        title={tab === "locks" ? "锁定记录" : "反馈记录"}
+        description={
+          tab === "locks"
+            ? "锁定、解锁与违规标记都会留下一条记录，按时间倒序排列。"
+            : "已经处理过的反馈；待处理的反馈留在反馈队列里。"
+        }
+      >
         {loading ? (
           <div className="space-y-2">
             {[0, 1, 2, 3].map((index) => (
@@ -409,7 +431,9 @@ export default function AdminNamecardAuditPage() {
                 {tab === "locks" ? <TableHead>操作</TableHead> : null}
                 <TableHead>归属用户</TableHead>
                 {tab === "feedback" ? <TableHead>反馈人</TableHead> : null}
-                <TableHead>{tab === "locks" ? "锁定理由" : "反馈理由"}</TableHead>
+                <TableHead>
+                  {tab === "locks" ? "锁定理由" : "反馈理由"}
+                </TableHead>
                 {tab === "feedback" ? <TableHead>处理结果</TableHead> : null}
                 <TableHead>处理人</TableHead>
                 <TableHead>处理时间</TableHead>
@@ -433,7 +457,9 @@ export default function AdminNamecardAuditPage() {
                             onPick={() => pickUser("owner", row.owner!.name)}
                           />
                         ) : (
-                          <span className="text-muted-foreground">无归属用户</span>
+                          <span className="text-muted-foreground">
+                            无归属用户
+                          </span>
                         )}
                       </TableCell>
                       <TableCell className="max-w-72 whitespace-pre-wrap text-muted-foreground">
@@ -458,7 +484,9 @@ export default function AdminNamecardAuditPage() {
                             onPick={() => pickUser("owner", row.owner!.name)}
                           />
                         ) : (
-                          <span className="text-muted-foreground">无归属用户</span>
+                          <span className="text-muted-foreground">
+                            无归属用户
+                          </span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -591,4 +619,3 @@ function UserCell({
     </button>
   )
 }
-

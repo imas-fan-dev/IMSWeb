@@ -36,10 +36,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from "~/components/ui/sheet"
-import { AdminPageHeader } from "~/components/admin/admin-ui"
+import {
+  AdminFilterToolbar,
+  AdminPageHeader,
+} from "~/components/admin/admin-ui"
 import { StoryCategoryEditorDialog } from "~/pages/admin/stories/components/story-category-editor-dialog"
 import { StoryEditorDialog } from "~/pages/admin/stories/components/story-editor-dialog"
-import { StoryOutline } from "~/pages/admin/stories/components/story-outline"
+import {
+  StoryOutline,
+  StoryOutlineControls,
+} from "~/pages/admin/stories/components/story-outline"
 import { StorySourceCatalogDialog } from "~/pages/admin/stories/components/story-source-catalog-dialog"
 import { WikiHierarchyExplorer } from "~/pages/admin/stories/components/wiki-hierarchy-explorer"
 import { useWikiWorkbenchState } from "./wiki-workbench-hooks"
@@ -166,56 +172,53 @@ export function WikiWorkbench() {
         </Alert>
       ) : null}
 
-      <section
-        aria-label="企划工具栏"
-        className="flex flex-col gap-3 border-y bg-muted/20 p-3 sm:flex-row sm:items-end"
-      >
-        {catalog.agencies.length ? (
-          <Field className="min-w-0 flex-1 sm:max-w-sm">
-            <FieldLabel htmlFor="wiki-workbench-agency">当前企划</FieldLabel>
-            <Select
-              items={catalog.agencies.map((agency) => ({
-                label: agency.name,
-                value: String(agency.id),
-              }))}
-              value={selectedAgency ? String(selectedAgency.id) : ""}
-              onValueChange={(value) => chooseAgency(String(value))}
-            >
-              <SelectTrigger id="wiki-workbench-agency" className="w-full">
-                <SelectValue>
-                  {() =>
-                    selectedAgency ? (
-                      <AgencySelectLabel agency={selectedAgency} />
-                    ) : (
-                      "选择企划"
-                    )
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent align="start" alignItemWithTrigger={false}>
-                <SelectGroup>
-                  {catalog.agencies.map((agency) => (
-                    <SelectItem
-                      key={agency.id}
-                      value={String(agency.id)}
-                      className="h-9"
-                    >
-                      <AgencySelectLabel agency={agency} />
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-        ) : (
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">企划目录</p>
-            <p className="text-xs text-muted-foreground">
-              请先建立企划，人物剧情可直接从角色档案选择。
-            </p>
-          </div>
-        )}
-        <div className="flex flex-wrap gap-2">
+      <AdminFilterToolbar>
+        <div className="flex flex-wrap items-end gap-2">
+          {catalog.agencies.length ? (
+            <Field className="min-w-0 flex-1 sm:max-w-sm">
+              <FieldLabel htmlFor="wiki-workbench-agency">当前企划</FieldLabel>
+              <Select
+                items={catalog.agencies.map((agency) => ({
+                  label: agency.name,
+                  value: String(agency.id),
+                }))}
+                value={selectedAgency ? String(selectedAgency.id) : ""}
+                onValueChange={(value) => chooseAgency(String(value))}
+              >
+                <SelectTrigger id="wiki-workbench-agency" className="w-full">
+                  <SelectValue>
+                    {() =>
+                      selectedAgency ? (
+                        <AgencySelectLabel agency={selectedAgency} />
+                      ) : (
+                        "选择企划"
+                      )
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent align="start" alignItemWithTrigger={false}>
+                  <SelectGroup>
+                    {catalog.agencies.map((agency) => (
+                      <SelectItem
+                        key={agency.id}
+                        value={String(agency.id)}
+                        className="h-9"
+                      >
+                        <AgencySelectLabel agency={agency} />
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          ) : (
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">企划目录</p>
+              <p className="text-xs text-muted-foreground">
+                请先建立企划，人物剧情可直接从角色档案选择。
+              </p>
+            </div>
+          )}
           <NavigationLink
             to={`/admin/idols/entries?${new URLSearchParams({
               ...(selectedAgency
@@ -228,8 +231,29 @@ export function WikiWorkbench() {
           >
             Wiki 条目管理
           </NavigationLink>
+          {selectedAgency ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="lg:hidden"
+              onClick={() => setMobileExplorerOpen(true)}
+            >
+              <MenuIcon data-icon="inline-start" />
+              选择内容页
+            </Button>
+          ) : null}
         </div>
-      </section>
+        {selectedIdol && stories && !storiesLoading && !storiesError ? (
+          <div className="mt-3 border-t pt-3">
+            <StoryOutlineControls
+              query={storyQuery}
+              onQueryChange={setStoryQuery}
+              onCreateCategory={() => setCategoryEditor({ category: null })}
+              onCreate={openCreateStory}
+            />
+          </div>
+        ) : null}
+      </AdminFilterToolbar>
 
       {catalogLoading && !catalog.agencies.length ? (
         <WorkbenchSkeleton />
@@ -260,23 +284,6 @@ export function WikiWorkbench() {
           </aside>
 
           <div className="min-w-0">
-            <div className="flex items-center justify-between gap-2 border-b p-3 lg:hidden">
-              <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">当前内容页</p>
-                <p className="truncate text-sm font-medium">
-                  {selectedIdol?.name ?? "尚未选择"}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setMobileExplorerOpen(true)}
-              >
-                <MenuIcon data-icon="inline-start" />
-                选择内容页
-              </Button>
-            </div>
-
             {selectedIdol ? (
               <>
                 <IdolSummary agency={selectedAgency} idol={selectedIdol} />
@@ -296,7 +303,7 @@ export function WikiWorkbench() {
                   <StoryOutline
                     stories={stories}
                     query={storyQuery}
-                    onQueryChange={setStoryQuery}
+                    showControls={false}
                     expandedCategoryIds={expandedCategoryIds}
                     onCategoryOpenChange={setCategoryOpen}
                     onCreateCategory={() =>

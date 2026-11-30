@@ -12,6 +12,7 @@ import { toast } from "sonner"
 
 import {
   AdminEmptyState,
+  AdminFilterToolbar,
   AdminPageHeader,
   AdminPanel,
   adminControlClass,
@@ -376,77 +377,79 @@ export default function AdminPlatformUsersPage() {
         }
       />
 
-      <form
-        className="flex flex-col gap-3 sm:flex-row sm:items-end"
-        onSubmit={submitSearch}
-      >
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-sm font-medium">
-            {t("adminPlatformUsers.search.label")}
-          </span>
-          <Input
-            value={draftQuery}
-            placeholder={t("adminPlatformUsers.search.placeholder")}
-            className={adminControlClass}
-            disabled={busy}
-            onChange={(event) => setDraftQuery(event.target.value)}
-          />
-        </label>
-        <label className="flex flex-col gap-1.5 sm:w-44">
-          <span className="text-sm font-medium">
-            {t("adminPlatformUsers.search.field")}
-          </span>
-          <Select
-            items={SEARCH_FIELDS.map((value) => ({
-              value,
-              label: t(
-                `adminPlatformUsers.search.field${
-                  value === "display_name"
-                    ? "DisplayName"
-                    : value === "email"
-                      ? "Email"
-                      : "Id"
-                }`
-              ),
-            }))}
-            value={draftField}
-            disabled={busy}
-            onValueChange={(value) =>
-              setDraftField(value as AdminPlatformUserSearchField)
-            }
-          >
-            <SelectTrigger className={`${adminControlClass} w-full`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="display_name">
-                  {t("adminPlatformUsers.search.fieldDisplayName")}
-                </SelectItem>
-                <SelectItem value="email">
-                  {t("adminPlatformUsers.search.fieldEmail")}
-                </SelectItem>
-                <SelectItem value="id">
-                  {t("adminPlatformUsers.search.fieldId")}
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </label>
-        <div className="flex items-center gap-2">
-          <Button type="submit" disabled={busy}>
-            {t("adminPlatformUsers.search.submit")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={clearSearch}
-          >
-            {t("adminPlatformUsers.search.clear")}
-          </Button>
-        </div>
-      </form>
+      <AdminFilterToolbar collapsible>
+        <form
+          className="flex flex-col gap-3 sm:flex-row sm:items-end"
+          onSubmit={submitSearch}
+        >
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-sm font-medium">
+              {t("adminPlatformUsers.search.label")}
+            </span>
+            <Input
+              value={draftQuery}
+              placeholder={t("adminPlatformUsers.search.placeholder")}
+              className={adminControlClass}
+              disabled={busy}
+              onChange={(event) => setDraftQuery(event.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 sm:w-44">
+            <span className="text-sm font-medium">
+              {t("adminPlatformUsers.search.field")}
+            </span>
+            <Select
+              items={SEARCH_FIELDS.map((value) => ({
+                value,
+                label: t(
+                  `adminPlatformUsers.search.field${
+                    value === "display_name"
+                      ? "DisplayName"
+                      : value === "email"
+                        ? "Email"
+                        : "Id"
+                  }`
+                ),
+              }))}
+              value={draftField}
+              disabled={busy}
+              onValueChange={(value) =>
+                setDraftField(value as AdminPlatformUserSearchField)
+              }
+            >
+              <SelectTrigger className={`${adminControlClass} w-full`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="display_name">
+                    {t("adminPlatformUsers.search.fieldDisplayName")}
+                  </SelectItem>
+                  <SelectItem value="email">
+                    {t("adminPlatformUsers.search.fieldEmail")}
+                  </SelectItem>
+                  <SelectItem value="id">
+                    {t("adminPlatformUsers.search.fieldId")}
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </label>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={busy}>
+              {t("adminPlatformUsers.search.submit")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={clearSearch}
+            >
+              {t("adminPlatformUsers.search.clear")}
+            </Button>
+          </div>
+        </form>
+      </AdminFilterToolbar>
 
       {highlightId ? (
         <Alert>

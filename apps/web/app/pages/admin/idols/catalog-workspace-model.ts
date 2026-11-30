@@ -1,23 +1,45 @@
-import {
-  NAMECARD_CHARACTER_CATEGORIES,
-  type AdminCatalog,
-} from "~/lib/api"
+import { NAMECARD_CHARACTER_CATEGORIES, type AdminCatalog } from "~/lib/api"
 
 export function characterWorkspaceAddress(search: string, hash = "") {
   const params = new URLSearchParams(search)
   const agency = params.get("agencyId")
-  if (!params.has("projectId") && agency && agency !== "all")
-    params.set("projectId", agency)
+  if (!params.has("projectId") && agency) params.set("projectId", agency)
   params.delete("agencyId")
   params.set("kind", "character")
   return `/admin/idols?${params}${hash}`
+}
+
+type CatalogOwner = (
+  | AdminCatalog["characters"]
+  | AdminCatalog["groups"]
+)[number]
+type ProjectScope = number | "all" | undefined
+
+export function workspaceProfile(
+  owner: CatalogOwner,
+  projectId: ProjectScope,
+  category = "all"
+) {
+  if (projectId !== "all")
+    return owner.profiles.find((profile) => profile.projectId === projectId)
+
+  const profiles =
+    category === "all"
+      ? owner.profiles
+      : owner.profiles.filter((profile) => profile.category === category)
+  return (
+    profiles.find(
+      (profile) =>
+        "defaultProfileId" in owner && profile.id === owner.defaultProfileId
+    ) ?? profiles[0]
+  )
 }
 
 export function catalogWorkspaceList(
   catalog: AdminCatalog | null,
   options: {
     kind: "character" | "group"
-    projectId: number | undefined
+    projectId: ProjectScope
     query: string
     category: string
     status: "all" | "active" | "retired"
@@ -30,47 +52,43 @@ export function catalogWorkspaceList(
   const owners =
     (kind === "character" ? catalog?.characters : catalog?.groups) ?? []
   const query = options.query.trim().toLocaleLowerCase()
-  const categoryRank = (owner: (typeof owners)[number]) => {
-    const category = owner.profiles.find(
-      (p) => p.projectId === projectId
-    )?.category
-    const rank = category
-      ? NAMECARD_CHARACTER_CATEGORIES.indexOf(
-          category as (typeof NAMECARD_CHARACTER_CATEGORIES)[number]
-        )
-      : -1
+  const profileFor = (owner: CatalogOwner) =>
+    workspaceProfile(owner, projectId, kind === "character" ? category : "all")
+  const categoryRank = (profileCategory?: string | null) => {
+    const rank = NAMECARD_CHARACTER_CATEGORIES.findIndex(
+      (value) => value === profileCategory
+    )
     return rank < 0 ? NAMECARD_CHARACTER_CATEGORIES.length : rank
   }
   const candidates = owners
+    .map((owner) => ({ owner, profile: profileFor(owner) }))
     .filter(
-      (owner) =>
+      ({ owner, profile }) =>
         (status === "all" || owner.retired === (status === "retired")) &&
-        (includeMissing ||
-          owner.profiles.some((p) => p.projectId === projectId)) &&
-        [
-          owner.name,
-          ...owner.profiles.flatMap((p) => [
-            p.nameCn,
-            p.nameJa,
-            p.nameEn,
-            p.aliases,
-          ]),
-        ].some((name) => name?.toLocaleLowerCase().includes(query)) &&
+        (profile || (typeof projectId === "number" && includeMissing)) &&
+        (!query ||
+          [
+            owner.name,
+            ...owner.profiles.flatMap((p) => [
+              p.nameCn,
+              p.nameJa,
+              p.nameEn,
+              p.aliases,
+            ]),
+          ].some((name) => name?.toLocaleLowerCase().includes(query))) &&
         (kind !== "character" ||
           category === "all" ||
-          owner.profiles.find((p) => p.projectId === projectId)?.category ===
-            category)
+          profile?.category === category)
     )
     .sort((a, b) =>
       kind === "character"
-        ? categoryRank(a) - categoryRank(b) ||
-          (a.profiles.find((p) => p.projectId === projectId)?.displayOrder ??
-            0) -
-            (b.profiles.find((p) => p.projectId === projectId)?.displayOrder ??
-              0) ||
-          a.id - b.id
+        ? categoryRank(a.profile?.category) -
+            categoryRank(b.profile?.category) ||
+          (a.profile?.displayOrder ?? 0) - (b.profile?.displayOrder ?? 0) ||
+          a.owner.id - b.owner.id
         : 0
     )
+    .map(({ owner }) => owner)
   const totalPages = Math.max(1, Math.ceil(candidates.length / 20))
   const requestedPage = Number(options.page ?? 1)
   const page =
@@ -92,6 +110,8 @@ export function catalogWorkspaceList(
     pinned,
     visible: pinned ? [pinned, ...visible] : visible,
     selected,
-    selectedProfile: selected?.profiles.find((p) => p.projectId === projectId),
+    selectedProfile:
+      selected &&
+      (profileFor(selected) ?? workspaceProfile(selected, projectId)),
   }
 }

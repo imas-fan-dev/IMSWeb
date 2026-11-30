@@ -1,7 +1,11 @@
 import { CheckIcon, IdCardIcon, PlusIcon, XIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { AdminEmptyState, AdminPanel } from "~/components/admin/admin-ui"
+import {
+  AdminFilterToolbar,
+  AdminEmptyState,
+  AdminPanel,
+} from "~/components/admin/admin-ui"
 import { AdminPagination } from "~/components/admin/admin-pagination"
 import { CheckboxFilterGroup, SearchField } from "~/components/admin/filter-bar"
 import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
@@ -281,23 +285,25 @@ export function ClaimReviewTab({ reloadToken = 0 }: { reloadToken?: number }) {
 
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-3">
-        <SearchField
-          label="制作人名称"
-          placeholder="搜索制作人名称"
-          value={draftQuery}
-          onChange={(value) => {
-            setDraftQuery(value)
-            setPage(1)
-          }}
-        />
-        <CheckboxFilterGroup
-          label="审核类型"
-          items={KIND_ITEMS}
-          values={kinds}
-          onToggle={toggleKind}
-        />
-      </div>
+      <AdminFilterToolbar collapsible>
+        <div className="flex flex-wrap items-end gap-3">
+          <SearchField
+            label="制作人名称"
+            placeholder="搜索制作人名称"
+            value={draftQuery}
+            onChange={(value) => {
+              setDraftQuery(value)
+              setPage(1)
+            }}
+          />
+          <CheckboxFilterGroup
+            label="审核类型"
+            items={KIND_ITEMS}
+            values={kinds}
+            onToggle={toggleKind}
+          />
+        </div>
+      </AdminFilterToolbar>
 
       <AdminPanel
         title="旧名片认领"
