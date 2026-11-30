@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { diffFields } from "~/pages/admin/cards/namecard-review-dialog"
+import {
+  diffFields,
+  reviewOutcomeReason,
+} from "~/pages/admin/cards/namecard-review-dialog"
 import { diffImageSlots } from "~/pages/admin/cards/diff-artwork"
 import type { AdminNamecardDiff } from "~/lib/api"
 import { makeCardPage } from "@/mocks/data/namecards"
@@ -165,6 +168,41 @@ describe("namecard review diff", () => {
       ["removed", "正面"],
       ["added", "正面"],
     ])
+  })
+
+  it("reads the rejection and lock reasons from the lifecycle state", () => {
+    expect(
+      reviewOutcomeReason({
+        publicationStatus: "rejected",
+        reviewStatus: null,
+        lockReason: null,
+        reviewReason: "图片不清晰",
+      })
+    ).toEqual({ label: "驳回理由", text: "图片不清晰" })
+    expect(
+      reviewOutcomeReason({
+        publicationStatus: "locked",
+        reviewStatus: null,
+        lockReason: "违规内容",
+        reviewReason: null,
+      })
+    ).toEqual({ label: "锁定理由", text: "违规内容" })
+    expect(
+      reviewOutcomeReason({
+        publicationStatus: "published",
+        reviewStatus: "locked",
+        lockReason: null,
+        reviewReason: "恶意修改",
+      })
+    ).toEqual({ label: "锁定理由", text: "恶意修改" })
+    expect(
+      reviewOutcomeReason({
+        publicationStatus: "published",
+        reviewStatus: null,
+        lockReason: null,
+        reviewReason: null,
+      })
+    ).toBeNull()
   })
 
   it("reports changed text fields and leaves the rest untouched", () => {

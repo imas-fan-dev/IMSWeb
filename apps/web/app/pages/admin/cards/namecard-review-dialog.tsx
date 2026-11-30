@@ -2,6 +2,7 @@ import { LoaderCircleIcon, LockIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { useRetainedValue } from "~/lib/use-retained-value"
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Button } from "~/components/ui/button"
 import {
   Dialog,
@@ -112,6 +113,38 @@ export function diffFields(
   ]
 }
 
+export interface ReviewOutcomeReason {
+  label: "驳回理由" | "锁定理由"
+  text: string
+}
+
+/**
+ * 驳回/锁定是审核结论，不属于待审内容，所以不放进字段对比。
+ * 首投驳回写在 `reviewReason`，整卡锁定写在 `lockReason`；已发布卡的
+ * 待审版本被驳回/判违规时，线上状态仍是 `published`，结论要看 `reviewStatus`。
+ */
+export function reviewOutcomeReason(
+  source: Pick<
+    AdminNamecardDiff,
+    "publicationStatus" | "reviewStatus" | "lockReason" | "reviewReason"
+  >
+): ReviewOutcomeReason | null {
+  const locked =
+    source.publicationStatus === "locked" || source.reviewStatus === "locked"
+  if (locked) {
+    const text = source.lockReason ?? source.reviewReason
+    return text ? { label: "锁定理由", text } : null
+  }
+  const rejected =
+    source.publicationStatus === "rejected" ||
+    source.reviewStatus === "rejected"
+  if (rejected) {
+    const text = source.reviewReason ?? source.lockReason
+    return text ? { label: "驳回理由", text } : null
+  }
+  return null
+}
+
 /**
  * 审核队列里的详情窗：左边对比两版的图片，右边逐字段对比文字，底部只留裁决按钮。
  */
@@ -150,6 +183,7 @@ export function NamecardReviewDialog({
 
   const slots = diff ? diffImageSlots(diff.live, diff.pending) : []
   const fields = diff ? diffFields(diff.live, diff.pending, labels) : []
+  const outcomeReason = diff ? reviewOutcomeReason(diff) : null
 
   return (
     <Dialog open={incomingCard !== null} onOpenChange={onOpenChange}>
@@ -177,12 +211,22 @@ export function NamecardReviewDialog({
               正在读取两版内容…
             </p>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              <DiffArtwork slots={slots} />
-              <section aria-label="内容对比" className="min-w-0">
-                <ReviewFieldRows rows={fields} />
-              </section>
-            </div>
+            <>
+              {outcomeReason ? (
+                <Alert variant="destructive" className="mb-4">
+                  <AlertTitle>{outcomeReason.label}</AlertTitle>
+                  <AlertDescription className="whitespace-pre-wrap">
+                    {outcomeReason.text}
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+              <div className="grid gap-4 md:grid-cols-2">
+                <DiffArtwork slots={slots} />
+                <section aria-label="内容对比" className="min-w-0">
+                  <ReviewFieldRows rows={fields} />
+                </section>
+              </div>
+            </>
           )}
         </DialogBody>
         <ReviewDecisionFooter

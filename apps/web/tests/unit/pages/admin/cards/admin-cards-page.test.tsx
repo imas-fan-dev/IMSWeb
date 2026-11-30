@@ -44,6 +44,38 @@ function cardsBody(data: unknown[]) {
   })
 }
 
+function diffBody(overrides: Record<string, unknown> = {}) {
+  return Response.json({
+    id: 793,
+    status: "locked",
+    publicationStatus: "locked",
+    reviewStatus: null,
+    revision: 5,
+    ownerAccountId: null,
+    ownerDisplayName: null,
+    lockReason: "违规内容",
+    reviewReason: null,
+    live: {
+      producerName: "ZheiZhei",
+      producerReading: null,
+      groupName: null,
+      isGroupCard: false,
+      madeOn: null,
+      bio: null,
+      tradeNote: null,
+      isOriginal: false,
+      madeWithAi: false,
+      visible: true,
+      exchangeMode: "none",
+      seriesCodes: [],
+      credits: [],
+      favoriteCharacters: [],
+    },
+    pending: null,
+    ...overrides,
+  })
+}
+
 function usersBody() {
   return Response.json({
     success: true,
@@ -77,6 +109,26 @@ afterEach(() => {
   clearCsrfCookie("backoffice")
 })
 
+describe("AdminCardsPage review reasons", () => {
+  it("shows why a locked card was locked when its detail opens", async () => {
+    installFetchMock(async (input) => {
+      const url = new URL(String(input), "http://x")
+      if (url.pathname.endsWith("/cards/793/diff")) return diffBody()
+      return cardsBody([card({ status: "locked", lockReason: "违规内容" })])
+    })
+    const user = userEvent.setup()
+
+    renderPage(<AdminCardsPage />, { route: "/admin/cards" })
+    await screen.findByText("名片队列")
+    await user.click(
+      screen.getByRole("button", { name: "查看名片 #793 的审核详情" })
+    )
+
+    expect(await screen.findByText("锁定理由")).toBeInTheDocument()
+    expect(screen.getByText("违规内容")).toBeInTheDocument()
+  })
+})
+
 describe("AdminCardsPage owner filter", () => {
   it("narrows the review queue by the owning account picked from the user search", async () => {
     const fetchMock = installFetchMock(async (input) => {
@@ -107,7 +159,9 @@ describe("AdminCardsPage owner filter", () => {
     )
 
     await user.type(screen.getByPlaceholderText("按昵称检索用户"), "Producer")
-    await user.click(await screen.findByRole("button", { name: /Producer One/ }))
+    await user.click(
+      await screen.findByRole("button", { name: /Producer One/ })
+    )
 
     await waitFor(() => {
       expect(listCalls().at(-1)!.searchParams.get("owner")).toBe("account-1")
