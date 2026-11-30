@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 
+import { MultilineText } from "~/components/community/multiline-text"
 import { NamecardClaimBadge } from "~/components/community/namecard-claim-badge"
 import { creditParts } from "~/components/community/namecard-credit-format"
 import { NamecardTagEditor } from "~/components/community/namecard-tag-editor"
@@ -161,10 +162,7 @@ function FieldRow({
       <dd
         ref={valueRef}
         data-fade={fade}
-        className={cn(
-          "card-field-scroll min-w-0 flex-1 text-sm/5 wrap-break-word",
-          (label === "简介" || label === "交换说明") && "whitespace-pre-wrap"
-        )}
+        className="card-field-scroll min-w-0 flex-1 text-sm/5 wrap-break-word"
       >
         {children}
       </dd>
@@ -172,7 +170,7 @@ function FieldRow({
   )
 }
 
-function hasText(value: string | null | undefined) {
+function hasText(value: string | null | undefined): value is string {
   return Boolean(value && value.trim())
 }
 
@@ -569,10 +567,18 @@ export function NamecardDetailDialog({
                   )}
                 </FieldRow>
                 <FieldRow label="简介">
-                  {hasText(card?.bio) ? card?.bio : <EmptyDash />}
+                  {card && hasText(card.bio) ? (
+                    <MultilineText text={card.bio} />
+                  ) : (
+                    <EmptyDash />
+                  )}
                 </FieldRow>
                 <FieldRow label="交换说明">
-                  {hasText(card?.tradeNote) ? card?.tradeNote : <EmptyDash />}
+                  {card && hasText(card.tradeNote) ? (
+                    <MultilineText text={card.tradeNote} />
+                  ) : (
+                    <EmptyDash />
+                  )}
                 </FieldRow>
               </dl>
             </div>

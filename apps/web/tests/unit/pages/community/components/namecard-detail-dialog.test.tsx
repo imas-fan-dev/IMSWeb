@@ -87,12 +87,26 @@ beforeEach(() => {
 })
 
 describe("NamecardDetailDialog", () => {
-  it("preserves paragraph breaks in the bio", async () => {
-    renderDialog({ bio: "第一段\n\n第二段" })
+  it("renders paragraphs and collapses repeated blank lines", async () => {
+    renderDialog({ bio: "第一段\n换行\n\n\n\n第二段" })
 
-    const bio = await screen.findByText(/第一段/)
-    expect(bio.closest("dd")).toHaveClass("whitespace-pre-wrap")
-    expect(bio.textContent).toContain("第一段\n\n第二段")
+    const first = await screen.findByText(/第一段/)
+    const second = screen.getByText("第二段")
+    expect(first.tagName).toBe("P")
+    expect(first).toHaveClass("whitespace-pre-line")
+    expect(first.textContent).toBe("第一段\n换行")
+    expect(second.tagName).toBe("P")
+    expect(first.parentElement).toHaveClass("space-y-2")
+    expect(first.parentElement?.querySelectorAll("p")).toHaveLength(2)
+  })
+
+  it("normalizes CRLF and whitespace-only blank lines", async () => {
+    renderDialog({ bio: "第一段\r\n\r\n  \r\n第二段" })
+
+    const first = await screen.findByText("第一段")
+    const second = screen.getByText("第二段")
+    expect(first.parentElement?.querySelectorAll("p")).toHaveLength(2)
+    expect(second.textContent).toBe("第二段")
   })
 
   it("keeps the exchange entry disabled until the visitor signs in", async () => {
