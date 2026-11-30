@@ -95,26 +95,28 @@ export default function AdminCommunityExchangePage() {
           </Button>
         }
       />
-      <Tabs
-        value={state}
-        onValueChange={(value) => {
-          if (states.includes(value as AdminOfficeReviewState))
-            setState(value as AdminOfficeReviewState)
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList aria-label="事务所审核状态">
-            {states.map((value) => (
-              <TabsTrigger key={value} value={value}>
-                {reviewStateLabels[value]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <Badge variant="outline" aria-live="polite">
-            {loading ? "正在读取" : `${items.length} 条记录`}
-          </Badge>
-        </div>
-      </Tabs>
+      <div className="sticky top-0 z-10 rounded-lg border bg-background p-3">
+        <Tabs
+          value={state}
+          onValueChange={(value) => {
+            if (states.includes(value as AdminOfficeReviewState))
+              setState(value as AdminOfficeReviewState)
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <TabsList aria-label="事务所审核状态">
+              {states.map((value) => (
+                <TabsTrigger key={value} value={value}>
+                  {reviewStateLabels[value]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <Badge variant="outline" aria-live="polite">
+              {loading ? "正在读取" : `${items.length} 条记录`}
+            </Badge>
+          </div>
+        </Tabs>
+      </div>
       <section aria-label={`${reviewStateLabels[state]}事务所队列`}>
         {loading ? (
           <div className="grid gap-3" aria-label="正在读取审核队列">

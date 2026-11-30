@@ -14,6 +14,7 @@ import { toast } from "sonner"
 import {
   AdminEmptyState,
   AdminPageHeader,
+  AdminFilterToolbar,
   AdminPanel,
 } from "~/components/admin/admin-ui"
 import { NavigationLink } from "~/components/navigation/navigation-link"
@@ -211,15 +212,7 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
           </AlertDescription>
         </Alert>
       ) : null}
-      <AdminPanel
-        title={`${noun}列表`}
-        description={
-          section === "groups" && !agency
-            ? "新增栏目前，请先选择所属企划。"
-            : `共 ${rows.length} 项`
-        }
-        contentClassName="flex min-w-0 flex-col gap-4"
-      >
+      <AdminFilterToolbar>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field>
             <FieldLabel htmlFor="catalog-query">搜索{noun}</FieldLabel>
@@ -289,6 +282,16 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
             </Button>
           </div>
         ) : null}
+      </AdminFilterToolbar>
+      <AdminPanel
+        title={`${noun}列表`}
+        description={
+          section === "groups" && !agency
+            ? "新增栏目前，请先选择所属企划。"
+            : `共 ${rows.length} 项`
+        }
+        contentClassName="flex min-w-0 flex-col gap-4"
+      >
         {loading ? (
           <div
             role="status"

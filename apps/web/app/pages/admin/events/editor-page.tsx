@@ -601,8 +601,8 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
     )
 
   return (
-    <div className="-mx-4 -my-7 min-h-[calc(100svh-4rem)] bg-muted/15 sm:-mx-6 lg:-mx-8 lg:-my-9 xl:-mx-10">
-      <header className="sticky top-16 z-30 flex min-h-16 items-center justify-between gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8 xl:px-10">
+    <div className="-mx-4 -my-7 bg-muted/15 sm:-mx-6 lg:-mx-8 lg:-my-9 xl:-mx-10">
+      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8 xl:px-10">
         <div className="flex min-w-0 items-center gap-3">
           <NavigationLink href="/admin/events">
             <Button variant="ghost" size="icon-sm" aria-label="返回文章工作台">
@@ -848,7 +848,7 @@ export default function AdminEventEditorPage({ params }: Route.ComponentProps) {
             </p>
           </main>
 
-          <aside className="mt-8 min-w-0 rounded-xl border bg-card/85 p-5 shadow-sm lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:mt-9">
+          <aside className="mt-8 min-w-0 rounded-xl border bg-card/85 p-5 shadow-sm lg:sticky lg:top-20 lg:col-start-2 lg:row-start-2 lg:mt-9">
             {kind === "event" ? (
               <section aria-labelledby="event-settings-heading">
                 <h2

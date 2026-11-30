@@ -29,7 +29,7 @@ import {
   UsersRoundIcon,
   type LucideIcon,
 } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Navigate, Outlet, useLocation } from "react-router"
 import { toast } from "sonner"
 
@@ -478,6 +478,13 @@ function isEditorContentRoute(pathname: string): boolean {
 export default function AdminLayout() {
   const navigate = useNavigation()
   const location = useLocation()
+  const mainRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    // Switching sections starts at the top. Filters and dialogs on the same
+    // pathname keep their place in the workbench.
+    if (mainRef.current) mainRef.current.scrollTop = 0
+  }, [location.pathname])
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null)
   const [openNavGroup, setOpenNavGroup] = useState<string | null>(null)
@@ -532,9 +539,9 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-svh bg-background">
-      <SeriesAccentStrip className="h-1" />
-      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+      <SeriesAccentStrip className="h-1 shrink-0" />
+      <header className="z-20 shrink-0 border-b bg-background">
         <div className="mx-auto flex h-16 w-full max-w-400 items-center gap-4 px-4 sm:px-6 lg:px-8">
           <NavigationLink
             to={isEditor ? "/admin/stories" : "/admin"}
@@ -587,28 +594,28 @@ export default function AdminLayout() {
 
       <div
         className={cn(
-          "mx-auto grid w-full max-w-400 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none",
+          "mx-auto grid min-h-0 w-full max-w-400 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none lg:grid-rows-[minmax(0,1fr)]",
           sidebarCollapsed
             ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]"
             : "lg:grid-cols-[17rem_minmax(0,1fr)]"
         )}
       >
         <aside
-          className="min-w-0 border-b bg-admin-ink text-admin-ink-foreground lg:min-h-[calc(100svh-4.25rem)] lg:border-r lg:border-b-0"
+          className="min-h-0 min-w-0 border-b bg-admin-ink text-admin-ink-foreground lg:border-r lg:border-b-0"
           data-collapsed={sidebarCollapsed}
         >
           <TooltipProvider>
             <nav
               id="admin-navigation"
               className={cn(
-                "flex max-w-full min-w-0 gap-1 overflow-x-auto p-3 lg:sticky lg:top-16 lg:flex-col lg:gap-2",
+                "flex max-w-full min-w-0 gap-1 overflow-x-auto p-3 lg:h-full lg:flex-col lg:gap-2 lg:overflow-y-auto lg:overscroll-y-contain",
                 sidebarCollapsed ? "lg:p-3" : "lg:p-5"
               )}
               aria-label="管理业务"
             >
               <div
                 className={cn(
-                  "mb-3 hidden items-start lg:flex",
+                  "mb-3 hidden shrink-0 items-start lg:flex",
                   sidebarCollapsed
                     ? "justify-center"
                     : "justify-between gap-3 px-3"
@@ -749,7 +756,7 @@ export default function AdminLayout() {
                       <Collapsible
                         key={item.to}
                         open={expanded}
-                        className="flex flex-col gap-1"
+                        className="flex shrink-0 flex-col gap-1"
                         onMouseEnter={() => setHoveredMenu(item.to)}
                         onMouseLeave={() =>
                           setHoveredMenu((current) =>
@@ -841,7 +848,12 @@ export default function AdminLayout() {
             </nav>
           </TooltipProvider>
         </aside>
-        <main className="min-w-0 bg-muted/20 px-4 py-7 sm:px-6 lg:px-8 lg:py-9 xl:px-10">
+        <main
+          ref={mainRef}
+          aria-label="管理内容"
+          tabIndex={0}
+          className="min-h-0 min-w-0 overflow-auto overscroll-contain bg-muted/20 px-4 py-7 sm:px-6 lg:px-8 lg:py-9 xl:px-10"
+        >
           <Outlet context={{ adminSession: data.user }} />
         </main>
       </div>

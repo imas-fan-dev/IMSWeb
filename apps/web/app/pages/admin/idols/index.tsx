@@ -20,6 +20,7 @@ import {
 import { AdminPagination } from "~/components/admin/admin-pagination"
 import {
   AdminEmptyState,
+  AdminFilterToolbar,
   AdminPageHeader,
   AdminPanel,
 } from "~/components/admin/admin-ui"
@@ -44,6 +45,7 @@ import {
 import {
   catalogWorkspaceList,
   characterWorkspaceAddress,
+  workspaceProfile,
 } from "./catalog-workspace-model"
 import { CatalogCharacterStatusToggle } from "./components/catalog-character-status-toggle"
 
@@ -87,7 +89,8 @@ function CatalogWorkspace() {
   const status = params.get("status")
   const statusFilter =
     status === "active" || status === "retired" ? status : "all"
-  const includeMissing = params.get("includeMissing") === "1"
+  const allProjects = params.get("projectId") === "all"
+  const includeMissing = !allProjects && params.get("includeMissing") === "1"
   // 搜索框保留本地输入值，组字时不会触发路由重渲染；URL 查询从外部变化时在这里同步。
   const [searchInput, setSearchInput] = useState(query)
   const [syncedQuery, setSyncedQuery] = useState(query)
@@ -99,6 +102,16 @@ function CatalogWorkspace() {
   const project = params.has("projectId")
     ? catalog?.projects.find((p) => String(p.id) === params.get("projectId"))
     : catalog?.projects[0]
+  const projectScope = allProjects ? "all" : project?.id
+  const projectLabel = allProjects ? "全部企划" : project?.name
+  const projectItems =
+    catalog?.projects.map((p) => ({
+      value: String(p.id),
+      label: p.name,
+    })) ?? []
+  const listScroll = useRef<HTMLDivElement>(null)
+  const details = useRef<HTMLDivElement>(null)
+  const revealDetails = useRef(false)
   const {
     candidates,
     visible,
@@ -109,7 +122,7 @@ function CatalogWorkspace() {
     selectedProfile,
   } = catalogWorkspaceList(catalog, {
     kind,
-    projectId: project?.id,
+    projectId: projectScope,
     query,
     category,
     status: statusFilter,
@@ -117,10 +130,58 @@ function CatalogWorkspace() {
     ownerId: params.get("ownerId"),
     page: params.get("page"),
   })
+  const requestedProfileProjectId = params.get("profileProjectId")
+  const detailProject = allProjects
+    ? (catalog?.projects.find(
+        (p) => String(p.id) === requestedProfileProjectId
+      ) ??
+      catalog?.projects.find((p) => p.id === selectedProfile?.projectId) ??
+      catalog?.projects[0])
+    : project
+  const activeProfile = selected?.profiles.find(
+    (p) => p.projectId === detailProject?.id
+  )
   const selectedCharacter =
     kind === "character"
       ? catalog?.characters.find((owner) => owner.id === selected?.id)
       : null
+
+  useEffect(() => {
+    if (listScroll.current) listScroll.current.scrollTop = 0
+  }, [
+    projectScope,
+    kind,
+    query,
+    category,
+    statusFilter,
+    includeMissing,
+    page,
+    pinned?.id,
+  ])
+
+  useEffect(() => {
+    const list = listScroll.current
+    const row = list?.querySelector('[aria-pressed="true"]')
+    if (!list || !row) return
+    // Keep explicit selections visible without scrolling the page or the detail pane.
+    const { top, bottom } = row.getBoundingClientRect()
+    const viewport = list.getBoundingClientRect()
+    if (top < viewport.top) list.scrollTop += top - viewport.top
+    else if (bottom > viewport.bottom)
+      list.scrollTop += bottom - viewport.bottom
+  }, [projectScope, page, pinned?.id, selected?.id, loading, creating])
+
+  useEffect(() => {
+    if (!revealDetails.current || !details.current) return
+    revealDetails.current = false
+    if (
+      !window.matchMedia?.("(min-width: 80rem) and (min-height: 44rem)")
+        ?.matches
+    ) {
+      details.current.focus({ preventScroll: true })
+      details.current.scrollIntoView?.({ block: "start" })
+    }
+  })
 
   // 组字期间只更新本地输入值；路由重渲染会打断中文输入法，因此只在组字结束后提交 URL。
   function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -146,6 +207,10 @@ function CatalogWorkspace() {
           next.set("ownerId", String(selected.id))
         else if (key !== "ownerId") next.delete("ownerId")
         if (key !== "ownerId" && key !== "page") next.delete("page")
+        if (key !== "ownerId" || value !== String(selected?.id))
+          next.delete("profileProjectId")
+        if (key === "projectId" && value === "all")
+          next.delete("includeMissing")
         return next
       },
       { replace: key === "query", preventScrollReset: true }
@@ -182,7 +247,7 @@ function CatalogWorkspace() {
   }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="flex min-w-0 flex-col gap-5 xl:[@media(min-height:44rem)]:h-full">
       <AdminPageHeader
         eyebrow="IDOL CATALOG"
         title="角色档案"
@@ -199,8 +264,13 @@ function CatalogWorkspace() {
             </Button>
             {canWrite && kind === "character" ? (
               <Button
-                disabled={busy || loading || !project}
-                onClick={() => setCreating(true)}
+                disabled={
+                  busy || loading || !catalog?.projects.length || !projectScope
+                }
+                onClick={() => {
+                  revealDetails.current = true
+                  setCreating(true)
+                }}
               >
                 <PlusIcon data-icon="inline-start" />
                 新建人物档案
@@ -209,106 +279,118 @@ function CatalogWorkspace() {
           </div>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Field>
-          <FieldLabel htmlFor="catalog-workspace-project">当前企划</FieldLabel>
-          <Select
-            items={
-              catalog?.projects.map((p) => ({
-                value: String(p.id),
-                label: p.name,
-              })) ?? []
-            }
-            value={project ? String(project.id) : null}
-            disabled={loading || busy || !catalog?.projects.length}
-            onValueChange={(value) => filter("projectId", value ?? "")}
-          >
-            <SelectTrigger id="catalog-workspace-project" className="w-full">
-              <SelectValue placeholder="选择企划" />
-            </SelectTrigger>
-            <SelectContent>
-              {catalog?.projects.map((p) => (
-                <SelectItem key={p.id} value={String(p.id)}>
-                  {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="catalog-workspace-status">使用状态</FieldLabel>
-          <Select
-            items={[
-              { value: "all", label: "全部状态" },
-              { value: "active", label: "使用中" },
-              { value: "retired", label: "已停用" },
-            ]}
-            value={statusFilter}
-            disabled={busy}
-            onValueChange={(value) =>
-              filter("status", value === "all" ? "" : (value ?? ""))
-            }
-          >
-            <SelectTrigger id="catalog-workspace-status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">全部状态</SelectItem>
-              <SelectItem value="active">使用中</SelectItem>
-              <SelectItem value="retired">已停用</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
-        {kind === "character" ? (
+      <AdminFilterToolbar collapsible>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field>
-            <FieldLabel htmlFor="catalog-workspace-category">
-              角色分类筛选
+            <FieldLabel htmlFor="catalog-workspace-project">
+              当前企划
             </FieldLabel>
             <Select
-              items={[
-                { value: "all", label: "全部分类" },
-                ...NAMECARD_CHARACTER_CATEGORIES.map((value) => ({
-                  value,
-                  label: catalogCategoryLabels[value],
-                })),
-              ]}
-              value={category}
-              disabled={busy}
-              onValueChange={(value) => filter("category", value ?? "all")}
+              items={[{ value: "all", label: "全部企划" }, ...projectItems]}
+              value={projectScope ? String(projectScope) : null}
+              disabled={loading || busy || !catalog?.projects.length}
+              onValueChange={(value) => filter("projectId", value ?? "")}
             >
-              <SelectTrigger id="catalog-workspace-category">
-                <SelectValue />
+              <SelectTrigger id="catalog-workspace-project" className="w-full">
+                <SelectValue placeholder="选择企划" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">全部分类</SelectItem>
-                {NAMECARD_CHARACTER_CATEGORIES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {catalogCategoryLabels[value]}
+                <SelectItem value="all">全部企划</SelectItem>
+                {catalog?.projects.map((p) => (
+                  <SelectItem key={p.id} value={String(p.id)}>
+                    {p.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
+          <Field>
+            <FieldLabel htmlFor="catalog-workspace-status">使用状态</FieldLabel>
+            <Select
+              items={[
+                { value: "all", label: "全部状态" },
+                { value: "active", label: "使用中" },
+                { value: "retired", label: "已停用" },
+              ]}
+              value={statusFilter}
+              disabled={busy}
+              onValueChange={(value) =>
+                filter("status", value === "all" ? "" : (value ?? ""))
+              }
+            >
+              <SelectTrigger id="catalog-workspace-status">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部状态</SelectItem>
+                <SelectItem value="active">使用中</SelectItem>
+                <SelectItem value="retired">已停用</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          {kind === "character" ? (
+            <Field>
+              <FieldLabel htmlFor="catalog-workspace-category">
+                角色分类筛选
+              </FieldLabel>
+              <Select
+                items={[
+                  { value: "all", label: "全部分类" },
+                  ...NAMECARD_CHARACTER_CATEGORIES.map((value) => ({
+                    value,
+                    label: catalogCategoryLabels[value],
+                  })),
+                ]}
+                value={category}
+                disabled={busy}
+                onValueChange={(value) => filter("category", value ?? "all")}
+              >
+                <SelectTrigger id="catalog-workspace-category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">全部分类</SelectItem>
+                  {NAMECARD_CHARACTER_CATEGORIES.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {catalogCategoryLabels[value]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          ) : null}
+          <Field>
+            <FieldLabel htmlFor="catalog-workspace-search">搜索资料</FieldLabel>
+            <Input
+              id="catalog-workspace-search"
+              value={searchInput}
+              disabled={busy}
+              placeholder="中文名、日文名、英文名或别名"
+              onChange={handleSearchChange}
+              onCompositionStart={() => {
+                composingSearch.current = true
+              }}
+              onCompositionEnd={(event) => {
+                composingSearch.current = false
+                setSearchInput(event.currentTarget.value)
+                filter("query", event.currentTarget.value)
+              }}
+            />
+          </Field>
+        </div>
+        {canWrite && !allProjects && project && !loading ? (
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <Checkbox
+              checked={includeMissing}
+              disabled={busy}
+              onCheckedChange={(checked) =>
+                filter("includeMissing", checked ? "1" : "")
+              }
+            />
+            包括尚未建立此企划档案的对象
+          </label>
         ) : null}
-        <Field>
-          <FieldLabel htmlFor="catalog-workspace-search">搜索资料</FieldLabel>
-          <Input
-            id="catalog-workspace-search"
-            value={searchInput}
-            disabled={busy}
-            placeholder="中文名、日文名、英文名或别名"
-            onChange={handleSearchChange}
-            onCompositionStart={() => {
-              composingSearch.current = true
-            }}
-            onCompositionEnd={(event) => {
-              composingSearch.current = false
-              setSearchInput(event.currentTarget.value)
-              filter("query", event.currentTarget.value)
-            }}
-          />
-        </Field>
-      </div>
+      </AdminFilterToolbar>
       {loading ? (
         <p role="status">正在加载角色档案…</p>
       ) : error ? (
@@ -318,38 +400,29 @@ function CatalogWorkspace() {
             重试加载资料库
           </Button>
         </div>
-      ) : catalog && project ? (
+      ) : catalog?.projects.length && projectScope && detailProject ? (
         <>
-          {canWrite ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <Checkbox
-                id="catalog-workspace-missing"
-                checked={includeMissing}
-                disabled={busy}
-                onCheckedChange={(checked) =>
-                  filter("includeMissing", checked ? "1" : "")
-                }
-              />
-              <label htmlFor="catalog-workspace-missing" className="text-sm">
-                包括尚未建立此企划档案的对象
-              </label>
-              <span className="text-sm text-muted-foreground">
-                选中现有人物或组合即可新增该企划档案，身份保持不变。
-              </span>
-            </div>
-          ) : null}
-          <div className="grid items-start gap-5 xl:grid-cols-[18rem_minmax(0,1fr)]">
+          <div className="grid gap-5 xl:[@media(min-height:44rem)]:min-h-0 xl:[@media(min-height:44rem)]:flex-1 xl:[@media(min-height:44rem)]:grid-cols-[18rem_minmax(0,1fr)] xl:[@media(min-height:44rem)]:grid-rows-[minmax(0,1fr)]">
             <AdminPanel
-              title={`${project.name} · ${kind === "character" ? "人物" : "组合与分组"}（${candidates.length}）`}
-              className="min-w-0 overflow-hidden"
-              contentClassName="p-0"
+              title={`${projectLabel} · ${kind === "character" ? "人物" : "组合与分组"}（${candidates.length}）`}
+              className="min-h-0 min-w-0"
+              contentClassName="flex min-h-0 flex-1 flex-col px-0"
             >
               {visible.length ? (
-                <div className="max-h-64 overflow-y-auto xl:max-h-[70vh]">
+                <div
+                  ref={listScroll}
+                  role="region"
+                  aria-label={kind === "character" ? "人物列表" : "组合列表"}
+                  tabIndex={0}
+                  className="xl:[@media(min-height:44rem)]:flex-1 xl:[@media(min-height:44rem)]:overflow-y-auto xl:[@media(min-height:44rem)]:overscroll-y-contain"
+                >
                   {visible.map((owner) => {
-                    const profile = owner.profiles.find(
-                      (p) => p.projectId === project.id
-                    )
+                    const profile =
+                      workspaceProfile(
+                        owner,
+                        projectScope,
+                        kind === "character" ? category : "all"
+                      ) ?? workspaceProfile(owner, projectScope)
                     return (
                       <button
                         key={owner.id}
@@ -357,7 +430,10 @@ function CatalogWorkspace() {
                         disabled={busy}
                         aria-pressed={!creating && owner.id === selected?.id}
                         className="block w-full border-b px-4 py-3 text-left text-sm last:border-b-0 hover:bg-muted disabled:opacity-50 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-                        onClick={() => filter("ownerId", String(owner.id))}
+                        onClick={() => {
+                          revealDetails.current = true
+                          filter("ownerId", String(owner.id))
+                        }}
                       >
                         <span className="block font-medium">
                           {profile?.nameCn ?? owner.name}
@@ -392,7 +468,7 @@ function CatalogWorkspace() {
                   没有符合条件的资料。
                 </div>
               )}
-              <div className="px-4 pb-4">
+              <div className="shrink-0 px-4">
                 <AdminPagination
                   page={page}
                   totalPages={totalPages}
@@ -401,97 +477,145 @@ function CatalogWorkspace() {
                 />
               </div>
             </AdminPanel>
-            {creating ? (
-              <AdminPanel
-                title={`新建人物档案 · ${project.name}`}
-                description="填写完整企划资料，同时建立稳定身份和默认档案。"
-                contentClassName="p-4 sm:p-6"
-              >
-                <CatalogProfileEditor
-                  key={`create/${project.id}`}
-                  kind="character"
-                  ownerId={0}
-                  creating
-                  initialProjectId={project.id}
-                  initialCatalog={catalog}
-                  fixedProject
-                  presentation="panel"
-                  onBusyChange={setBusy}
-                  onCreated={(data, ownerId) => {
-                    startTransition(() => {
-                      setCatalog(data)
-                      setParams(
-                        {
-                          kind: "character",
-                          projectId: String(project.id),
-                          ownerId: String(ownerId),
-                        },
-                        { preventScrollReset: true }
-                      )
-                      setCreating(false)
-                    })
-                  }}
-                />
-                <Button
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => setCreating(false)}
+            <div
+              ref={details}
+              tabIndex={-1}
+              className="flex min-h-0 min-w-0 scroll-mt-20 flex-col lg:scroll-mt-40"
+            >
+              {creating || selected ? (
+                <AdminPanel
+                  title={
+                    creating
+                      ? allProjects
+                        ? "新建人物档案"
+                        : `新建人物档案 · ${detailProject.name}`
+                      : `${activeProfile?.nameCn ?? selected?.name} · ${detailProject.name}`
+                  }
+                  description={
+                    creating
+                      ? "填写完整企划资料，同时建立稳定身份和默认档案。"
+                      : `${activeProfile ? "完整企划档案" : "当前企划尚无档案"} · ${kind === "character" ? "人物" : "组合"} ID ${selected?.id}${selected?.retired ? " · 已停用，仅供查看" : ""}`
+                  }
+                  className="min-h-0 min-w-0 flex-1"
+                  contentClassName="flex min-h-0 flex-1 flex-col gap-3 px-4 sm:px-6"
                 >
-                  取消新建
-                </Button>
-              </AdminPanel>
-            ) : selected ? (
-              <AdminPanel
-                title={`${selectedProfile?.nameCn ?? selected.name} · ${project.name}`}
-                description={`${selectedProfile ? "完整企划档案" : "当前企划尚无档案"} · ${kind === "character" ? "人物" : "组合"} ID ${selected.id}${selected.retired ? " · 已停用，仅供查看" : ""}`}
-                className="min-w-0"
-                contentClassName="p-4 sm:p-6"
-              >
-                {canWrite && selectedCharacter ? (
-                  <CatalogCharacterStatusToggle
-                    key={`${selectedCharacter.id}/${selectedCharacter.revision}`}
-                    owner={selectedCharacter}
-                    disabled={busy}
-                    onBusyChange={setBusy}
-                    onChanged={async () => {
-                      filter("ownerId", String(selectedCharacter.id))
-                      await load()
-                    }}
-                  />
-                ) : null}
-                <CatalogProfileEditor
-                  key={`${kind}/${selected.id}/${project.id}`}
-                  kind={kind}
-                  ownerId={selected.id}
-                  initialProjectId={project.id}
-                  initialCatalog={catalog}
-                  fixedProject
-                  presentation="panel"
-                  readOnly={!canWrite || selected.retired}
-                  onBusyChange={setBusy}
-                  onSaved={(data) => {
-                    setCatalog(data)
-                    filter("ownerId", String(selected.id))
-                  }}
+                  {allProjects && !creating && selected ? (
+                    <Field className="shrink-0 sm:max-w-xs">
+                      <FieldLabel htmlFor="catalog-workspace-profile-project">
+                        档案所属企划
+                      </FieldLabel>
+                      <Select
+                        items={projectItems}
+                        value={String(detailProject.id)}
+                        disabled={busy}
+                        onValueChange={(value) => {
+                          if (!value) return
+                          setParams(
+                            (current) => {
+                              const next = new URLSearchParams(current)
+                              next.set("ownerId", String(selected.id))
+                              next.set("profileProjectId", value)
+                              return next
+                            },
+                            { preventScrollReset: true }
+                          )
+                        }}
+                      >
+                        <SelectTrigger id="catalog-workspace-profile-project">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {catalog.projects.map((p) => (
+                            <SelectItem key={p.id} value={String(p.id)}>
+                              {p.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  ) : null}
+                  {creating ? (
+                    <CatalogProfileEditor
+                      key={`create/${projectScope}`}
+                      kind="character"
+                      ownerId={0}
+                      creating
+                      initialProjectId={detailProject.id}
+                      initialCatalog={catalog}
+                      fixedProject={!allProjects}
+                      presentation="panel"
+                      onCancel={() => setCreating(false)}
+                      onBusyChange={setBusy}
+                      onCreated={(data, ownerId, projectId) => {
+                        startTransition(() => {
+                          setCatalog(data)
+                          setParams(
+                            {
+                              kind: "character",
+                              projectId: String(projectScope),
+                              ownerId: String(ownerId),
+                              ...(allProjects
+                                ? { profileProjectId: String(projectId) }
+                                : {}),
+                            },
+                            { preventScrollReset: true }
+                          )
+                          setCreating(false)
+                        })
+                      }}
+                    />
+                  ) : selected ? (
+                    <CatalogProfileEditor
+                      key={`${kind}/${selected.id}/${detailProject.id}`}
+                      kind={kind}
+                      ownerId={selected.id}
+                      initialProjectId={detailProject.id}
+                      initialCatalog={catalog}
+                      fixedProject
+                      presentation="panel"
+                      readOnly={!canWrite || selected.retired}
+                      beforeFields={
+                        canWrite && selectedCharacter ? (
+                          <CatalogCharacterStatusToggle
+                            key={`${selectedCharacter.id}/${selectedCharacter.revision}`}
+                            owner={selectedCharacter}
+                            disabled={busy}
+                            onBusyChange={setBusy}
+                            onChanged={async () => {
+                              filter("ownerId", String(selectedCharacter.id))
+                              await load()
+                            }}
+                          />
+                        ) : null
+                      }
+                      onBusyChange={setBusy}
+                      onSaved={(data) => {
+                        setCatalog(data)
+                        filter("ownerId", String(selected.id))
+                      }}
+                    />
+                  ) : null}
+                </AdminPanel>
+              ) : (
+                <AdminEmptyState
+                  icon={PlusIcon}
+                  title={
+                    params.has("ownerId")
+                      ? "找不到指定人物或组合"
+                      : "尚无可显示的档案"
+                  }
+                  description={
+                    params.has("ownerId")
+                      ? "请检查链接中的身份 ID，或从列表重新选择。"
+                      : allProjects
+                        ? "请调整筛选条件，或选择其他企划。"
+                        : canWrite
+                          ? "可直接新建人物档案，或包括其他企划的现有人物来建立此企划档案。"
+                          : "当前企划暂无符合条件的档案。"
+                  }
                 />
-              </AdminPanel>
-            ) : (
-              <AdminEmptyState
-                icon={PlusIcon}
-                title={
-                  params.has("ownerId")
-                    ? "找不到指定人物或组合"
-                    : "尚无可显示的档案"
-                }
-                description={
-                  params.has("ownerId")
-                    ? "请检查链接中的身份 ID，或从列表重新选择。"
-                    : canWrite
-                      ? "可直接新建人物档案，或包括其他企划的现有人物来建立此企划档案。"
-                      : "当前企划暂无符合条件的档案。"
-                }
-              />
-            )}
+              )}
+            </div>
           </div>
         </>
       ) : (

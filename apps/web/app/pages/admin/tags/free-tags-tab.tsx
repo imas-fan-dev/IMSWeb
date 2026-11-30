@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { AdminPagination } from "~/components/admin/admin-pagination"
 import {
   AdminEmptyState,
+  AdminFilterToolbar,
   AdminPanel,
   adminControlClass,
 } from "~/components/admin/admin-ui"
@@ -68,11 +69,7 @@ interface FreeTagsPageResult {
   error: boolean
 }
 
-export function FreeTagsTab({
-  refreshSignal = 0,
-}: {
-  refreshSignal?: number
-}) {
+export function FreeTagsTab({ refreshSignal = 0 }: { refreshSignal?: number }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const sort: AdminNamecardFreeSort =
     searchParams.get("freeSort") === "recent" ? "recent" : "frequency"
@@ -222,71 +219,73 @@ export function FreeTagsTab({
 
   return (
     <div className="flex flex-col gap-7">
-      <form
-        className="flex flex-col gap-3 lg:flex-row lg:items-end"
-        onSubmit={submitSearch}
-      >
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-sm font-medium">关键字</span>
-          <div className="relative">
-            <Input
-              value={draftQuery}
-              placeholder="搜索自由标签"
-              maxLength={TAG_NAME_MAX_LENGTH}
-              className={
-                draftQuery ? adminControlClass + " pr-9" : adminControlClass
-              }
+      <AdminFilterToolbar collapsible>
+        <form
+          className="flex flex-col gap-3 lg:flex-row lg:items-end"
+          onSubmit={submitSearch}
+        >
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-sm font-medium">关键字</span>
+            <div className="relative">
+              <Input
+                value={draftQuery}
+                placeholder="搜索自由标签"
+                maxLength={TAG_NAME_MAX_LENGTH}
+                className={
+                  draftQuery ? adminControlClass + " pr-9" : adminControlClass
+                }
+                disabled={loading}
+                onChange={(event) => {
+                  setDraftQuery(event.target.value)
+                  scheduleQuery(event.target.value)
+                }}
+              />
+              {draftQuery ? (
+                <button
+                  type="button"
+                  aria-label="清除关键字"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  onClick={clearKeyword}
+                >
+                  <XIcon className="size-4" />
+                </button>
+              ) : null}
+            </div>
+          </label>
+          <label className="flex flex-col gap-1.5 lg:w-56">
+            <span className="text-sm font-medium">排序</span>
+            <Select
+              items={SORT_ITEMS}
+              value={sort}
               disabled={loading}
-              onChange={(event) => {
-                setDraftQuery(event.target.value)
-                scheduleQuery(event.target.value)
-              }}
-            />
-            {draftQuery ? (
-              <button
-                type="button"
-                aria-label="清除关键字"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                onClick={clearKeyword}
-              >
-                <XIcon className="size-4" />
-              </button>
-            ) : null}
+              onValueChange={(value) => changeSort(String(value))}
+            >
+              <SelectTrigger className={`${adminControlClass} w-full`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {SORT_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </label>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loading}
+              onClick={clearFilters}
+            >
+              清空
+            </Button>
           </div>
-        </label>
-        <label className="flex flex-col gap-1.5 lg:w-56">
-          <span className="text-sm font-medium">排序</span>
-          <Select
-            items={SORT_ITEMS}
-            value={sort}
-            disabled={loading}
-            onValueChange={(value) => changeSort(String(value))}
-          >
-            <SelectTrigger className={`${adminControlClass} w-full`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {SORT_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </label>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loading}
-            onClick={clearFilters}
-          >
-            清空
-          </Button>
-        </div>
-      </form>
+        </form>
+      </AdminFilterToolbar>
 
       <AdminPanel
         title="自由标签"
@@ -302,9 +301,7 @@ export function FreeTagsTab({
         ) : error ? (
           <Alert variant="destructive">
             <AlertTitle>无法读取自由标签</AlertTitle>
-            <AlertDescription>
-              请确认管理会话有效，然后重试。
-            </AlertDescription>
+            <AlertDescription>请确认管理会话有效，然后重试。</AlertDescription>
             <div className="mt-3">
               <Button
                 type="button"

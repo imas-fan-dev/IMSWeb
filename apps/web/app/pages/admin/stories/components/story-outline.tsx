@@ -55,6 +55,7 @@ export function StoryOutline({
   query: controlledQuery,
   onQueryChange,
   expandedCategoryIds,
+  showControls = true,
   onCategoryOpenChange,
   onCreateCategory,
   onCreate,
@@ -69,6 +70,7 @@ export function StoryOutline({
   query?: string
   onQueryChange?: (query: string) => void
   expandedCategoryIds?: ReadonlySet<number>
+  showControls?: boolean
   onCategoryOpenChange?: (categoryId: number, open: boolean) => void
   onCreateCategory: () => void
   onCreate: (defaults: StoryCreateDefaults) => void
@@ -99,41 +101,14 @@ export function StoryOutline({
             {stories.stories.length} 个来源
           </p>
         </div>
-        <div className="flex min-w-0 flex-wrap gap-2">
-          <div className="relative min-w-0 flex-1 sm:w-64">
-            <SearchIcon
-              className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              aria-label="搜索剧情"
-              className="pl-8"
-              placeholder="卡片、标题、投稿者"
-              value={query}
-              onChange={(event) => {
-                const nextQuery = event.target.value
-                if (onQueryChange) onQueryChange(nextQuery)
-                else setLocalQuery(nextQuery)
-              }}
-            />
-          </div>
-          <Button type="button" variant="outline" onClick={onCreateCategory}>
-            <FolderIcon data-icon="inline-start" />
-            新增分类
-          </Button>
-          <Button
-            type="button"
-            onClick={() =>
-              onCreate({
-                category: "",
-                cardName: "",
-              })
-            }
-          >
-            <PlusIcon data-icon="inline-start" />
-            新增卡片
-          </Button>
-        </div>
+        {showControls ? (
+          <StoryOutlineControls
+            query={query}
+            onQueryChange={onQueryChange ?? setLocalQuery}
+            onCreateCategory={onCreateCategory}
+            onCreate={onCreate}
+          />
+        ) : null}
       </div>
 
       {categories.length ? (
@@ -176,6 +151,52 @@ export function StoryOutline({
         </Empty>
       )}
     </section>
+  )
+}
+
+export function StoryOutlineControls({
+  query,
+  onQueryChange,
+  onCreateCategory,
+  onCreate,
+}: {
+  query: string
+  onQueryChange: (query: string) => void
+  onCreateCategory: () => void
+  onCreate: (defaults: StoryCreateDefaults) => void
+}) {
+  return (
+    <div className="flex min-w-0 flex-wrap gap-2">
+      <div className="relative min-w-0 flex-1 sm:w-64">
+        <SearchIcon
+          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          aria-label="搜索剧情"
+          className="pl-8"
+          placeholder="卡片、标题、投稿者"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+        />
+      </div>
+      <Button type="button" variant="outline" onClick={onCreateCategory}>
+        <FolderIcon data-icon="inline-start" />
+        新增分类
+      </Button>
+      <Button
+        type="button"
+        onClick={() =>
+          onCreate({
+            category: "",
+            cardName: "",
+          })
+        }
+      >
+        <PlusIcon data-icon="inline-start" />
+        新增卡片
+      </Button>
+    </div>
   )
 }
 

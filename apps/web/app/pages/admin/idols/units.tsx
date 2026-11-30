@@ -21,6 +21,7 @@ import { CatalogProfilesDialog } from "~/components/admin/catalog-profiles-dialo
 import { MemberChipFilter } from "~/components/admin/member-chip-filter"
 import {
   AdminEmptyState,
+  AdminFilterToolbar,
   AdminPageHeader,
   AdminPanel,
   adminControlClass,
@@ -510,83 +511,85 @@ export default function AdminCatalogUnitsPage() {
         }
       />
 
-      <form
-        className="flex flex-col gap-3 lg:flex-row lg:items-end"
-        onSubmit={submitSearch}
-      >
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-sm font-medium">关键字</span>
-          <div className="relative">
-            <Input
-              value={draftQuery}
-              placeholder="搜索中文名 / 日文名 / 英文名 / 别名"
-              className={
-                draftQuery ? adminControlClass + " pr-9" : adminControlClass
-              }
-              disabled={loading}
-              onChange={(event) => {
-                setDraftQuery(event.target.value)
-                scheduleQuery(event.target.value)
-              }}
-            />
-            {draftQuery ? (
-              <button
-                type="button"
-                aria-label="清除关键字"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                onClick={clearKeyword}
-              >
-                <XIcon className="size-4" />
-              </button>
-            ) : null}
-          </div>
-        </label>
-        <label
-          className="flex min-w-0 flex-1 flex-col gap-1.5"
-          htmlFor="namecard-unit-member-filter"
+      <AdminFilterToolbar collapsible>
+        <form
+          className="flex flex-col gap-3 lg:flex-row lg:items-end"
+          onSubmit={submitSearch}
         >
-          <span className="text-sm font-medium">成员</span>
-          <MemberChipFilter
-            id="namecard-unit-member-filter"
-            selected={memberChips}
-            characters={catalog?.characters ?? []}
-            disabled={loading}
-            onChange={setMemberFilter}
-          />
-        </label>
-        <label className="flex flex-col gap-1.5 lg:w-56">
-          <span className="text-sm font-medium">企划</span>
-          <Select
-            items={agencyItems}
-            value={draftAgency}
-            disabled={loading}
-            onValueChange={(value) => selectAgency(String(value))}
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-sm font-medium">关键字</span>
+            <div className="relative">
+              <Input
+                value={draftQuery}
+                placeholder="搜索中文名 / 日文名 / 英文名 / 别名"
+                className={
+                  draftQuery ? adminControlClass + " pr-9" : adminControlClass
+                }
+                disabled={loading}
+                onChange={(event) => {
+                  setDraftQuery(event.target.value)
+                  scheduleQuery(event.target.value)
+                }}
+              />
+              {draftQuery ? (
+                <button
+                  type="button"
+                  aria-label="清除关键字"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  onClick={clearKeyword}
+                >
+                  <XIcon className="size-4" />
+                </button>
+              ) : null}
+            </div>
+          </label>
+          <label
+            className="flex min-w-0 flex-1 flex-col gap-1.5"
+            htmlFor="namecard-unit-member-filter"
           >
-            <SelectTrigger className={`${adminControlClass} w-full`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {agencyItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </label>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loading}
-            onClick={clearSearch}
-          >
-            清空
-          </Button>
-        </div>
-      </form>
+            <span className="text-sm font-medium">成员</span>
+            <MemberChipFilter
+              id="namecard-unit-member-filter"
+              selected={memberChips}
+              characters={catalog?.characters ?? []}
+              disabled={loading}
+              onChange={setMemberFilter}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 lg:w-56">
+            <span className="text-sm font-medium">企划</span>
+            <Select
+              items={agencyItems}
+              value={draftAgency}
+              disabled={loading}
+              onValueChange={(value) => selectAgency(String(value))}
+            >
+              <SelectTrigger className={`${adminControlClass} w-full`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {agencyItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </label>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loading}
+              onClick={clearSearch}
+            >
+              清空
+            </Button>
+          </div>
+        </form>
+      </AdminFilterToolbar>
 
       <AdminPanel
         title="组合目录"

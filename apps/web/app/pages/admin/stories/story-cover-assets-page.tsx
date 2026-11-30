@@ -46,7 +46,11 @@ import {
 } from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import { cn } from "~/lib/utils"
-import { AdminEmptyState, AdminPageHeader } from "~/components/admin/admin-ui"
+import {
+  AdminFilterToolbar,
+  AdminEmptyState,
+  AdminPageHeader,
+} from "~/components/admin/admin-ui"
 import { StoryCoverAssetDialog } from "~/pages/admin/stories/components/story-cover-asset-dialog"
 import {
   deleteWikiStoryCoverAsset,
@@ -208,55 +212,59 @@ export function StoryCoverAssetsPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
-        <Field>
-          <FieldLabel htmlFor="story-cover-assets-agency">企划</FieldLabel>
-          <Select
-            items={agencies.map((agency) => ({
-              label: agency.name,
-              value: String(agency.id),
-            }))}
-            value={selectedAgency ? String(selectedAgency.id) : ""}
-            onValueChange={(value) => {
-              const agencyId = positiveId(value ?? null)
-              if (!agencyId) return
-              setSearchParams(
-                (current) => {
-                  const next = new URLSearchParams(current)
-                  next.set("agencyId", String(agencyId))
-                  return next
-                },
-                { preventScrollReset: true }
-              )
-            }}
-          >
-            <SelectTrigger id="story-cover-assets-agency" className="w-full">
-              <SelectValue placeholder="选择企划" />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              <SelectGroup>
-                {agencies.map((agency) => (
-                  <SelectItem key={agency.id} value={String(agency.id)}>
-                    {agency.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="story-cover-assets-search">搜索素材</FieldLabel>
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="story-cover-assets-search"
-              className="pl-9"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
-        </Field>
-      </div>
+      <AdminFilterToolbar collapsible>
+        <div className="grid gap-4 sm:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]">
+          <Field>
+            <FieldLabel htmlFor="story-cover-assets-agency">企划</FieldLabel>
+            <Select
+              items={agencies.map((agency) => ({
+                label: agency.name,
+                value: String(agency.id),
+              }))}
+              value={selectedAgency ? String(selectedAgency.id) : ""}
+              onValueChange={(value) => {
+                const agencyId = positiveId(value ?? null)
+                if (!agencyId) return
+                setSearchParams(
+                  (current) => {
+                    const next = new URLSearchParams(current)
+                    next.set("agencyId", String(agencyId))
+                    return next
+                  },
+                  { preventScrollReset: true }
+                )
+              }}
+            >
+              <SelectTrigger id="story-cover-assets-agency" className="w-full">
+                <SelectValue placeholder="选择企划" />
+              </SelectTrigger>
+              <SelectContent align="start" alignItemWithTrigger={false}>
+                <SelectGroup>
+                  {agencies.map((agency) => (
+                    <SelectItem key={agency.id} value={String(agency.id)}>
+                      {agency.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="story-cover-assets-search">
+              搜索素材
+            </FieldLabel>
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="story-cover-assets-search"
+                className="pl-9"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+          </Field>
+        </div>
+      </AdminFilterToolbar>
 
       {error ? (
         <Alert>

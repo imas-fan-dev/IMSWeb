@@ -1,7 +1,8 @@
-import type { LucideIcon } from "lucide-react"
-import { useId, type ReactNode } from "react"
+import { SlidersHorizontalIcon, type LucideIcon } from "lucide-react"
+import { useId, useState, type ReactNode } from "react"
 
 import { Badge } from "~/components/ui/badge"
+import { Button } from "~/components/ui/button"
 import {
   Card,
   CardAction,
@@ -82,6 +83,59 @@ export function AdminPageHeader({
         <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>
       ) : null}
     </header>
+  )
+}
+
+/** Keep list controls outside the result card so the main viewport owns sticky positioning. */
+export function AdminFilterToolbar({
+  children,
+  leading,
+  collapsible = false,
+  className,
+}: {
+  children?: ReactNode
+  leading?: ReactNode
+  collapsible?: boolean
+  className?: string
+}) {
+  const filtersId = useId()
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <div
+      className={cn(
+        "sticky top-0 z-10 grid shrink-0 gap-3 rounded-lg border bg-background p-3",
+        className
+      )}
+    >
+      {leading}
+      {collapsible ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-fit lg:hidden"
+          aria-expanded={expanded}
+          aria-controls={filtersId}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          <SlidersHorizontalIcon data-icon="inline-start" aria-hidden="true" />
+          {expanded ? "收起筛选" : "展开筛选"}
+        </Button>
+      ) : null}
+      <div
+        id={filtersId}
+        className={cn(
+          "min-w-0",
+          collapsible && !expanded && "hidden lg:block",
+          collapsible &&
+            expanded &&
+            "max-lg:max-h-[35dvh] max-lg:overflow-y-auto max-lg:overscroll-contain"
+        )}
+      >
+        {children}
+      </div>
+    </div>
   )
 }
 
