@@ -73,13 +73,11 @@ export function diffImageSlots(
   live: DiffSide,
   pending: DiffSide | null
 ): ImageSlot[] {
-  const next = pending ?? live
   const liveFaces = faces(live.pages)
-  const nextFaces = faces(next.pages)
-  const middles = Math.max(
-    liveFaces.middles.length,
-    nextFaces.middles.length
-  )
+  // Metadata-only revisions omit `pages`; absence means "unchanged", not
+  // "every page was removed". An explicit empty array still means deletion.
+  const nextFaces = faces(pending?.pages ?? live.pages)
+  const middles = Math.max(liveFaces.middles.length, nextFaces.middles.length)
   const slots: ImageSlot[] = [
     ...pairSlots(liveFaces.front, nextFaces.front, "正面", "front"),
   ]

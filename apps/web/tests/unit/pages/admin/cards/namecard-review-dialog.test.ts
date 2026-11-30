@@ -49,6 +49,15 @@ describe("namecard review diff", () => {
     expect(slots.map((slot) => slot.label)).toEqual(["正面", "背面"])
   })
 
+  it("keeps the live artwork when a metadata-only revision omits pages", () => {
+    const slots = diffImageSlots(side(), side({ pages: undefined }))
+
+    expect(slots.map((slot) => [slot.state, slot.url])).toEqual([
+      ["same", "front.webp"],
+      ["same", "back.webp"],
+    ])
+  })
+
   it("shows the replaced image before the new one", () => {
     const slots = diffImageSlots(
       side(),
