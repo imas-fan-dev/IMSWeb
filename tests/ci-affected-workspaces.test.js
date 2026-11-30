@@ -58,6 +58,10 @@ const singlePathCases = [
     { ...REPOSITORY_ONLY, web: true },
   ],
   [
+    "apps/web/tests/e2e/fixtures/office-picker.ts",
+    { ...REPOSITORY_ONLY, app: true, web: true },
+  ],
+  [
     "apps/web/app/routes.ts",
     { ...REPOSITORY_ONLY, app: true, web: true, integration: true },
   ],
@@ -263,6 +267,7 @@ test.describe('affected workspace classification', () => {
         "apps/api/src/infra/http/filesystem/static-assets.ts",
         "apps/api/src/middleware/static-path-policy.ts",
         "apps/web/app/pages/home/idol-birthdays.json",
+        "apps/web/tests/e2e/fixtures/office-picker.ts",
       ].includes(name))) {
         const present = revision([name], empty);
         const removed = revision([], present);
@@ -346,8 +351,17 @@ test.describe('affected workspace classification', () => {
       const webOnly = report({ CI_HEAD_SHA: revision([web], empty) });
       assert.match(webOnly.summary, /\*\*App:\*\* lane not selected/);
 
+      const sharedFixture = report({
+        CI_HEAD_SHA: revision([e2e + "fixtures/test.ts"], empty),
+      });
+      assert.equal(sharedFixture.outputs, selected.outputs);
+      for (const lane of ["Web core", "App"]) {
+        assert.ok(sharedFixture.summary.includes(
+          `**${lane}:** full suite (diff is not limited to eligible Playwright specs)`,
+        ));
+      }
+
       for (const otherFile of [
-        e2e + "fixtures/test.ts",
         e2e + "ui-capture.spec.ts",
         "apps/web/app/routes.ts",
         "apps/web/playwright.config.ts",
