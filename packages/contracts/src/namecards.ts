@@ -245,6 +245,8 @@ export const adminNamecardSchema = exactJsonResponse({
   /** 制作人名读法：排序辅助，只有填写过的名片才带值。 */
   producerReading: z.string().min(1).max(80).nullable(),
   origin: z.string().min(1),
+  /** 绑定注册账号的 ID；游客投稿为 null。 */
+  ownerAccountId: z.string().min(1).nullable(),
   /** 锁定理由；只有 `locked` 状态的名片会带值。 */
   lockReason: z.string().min(1).nullable(),
   /**

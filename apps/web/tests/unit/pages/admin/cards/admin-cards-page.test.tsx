@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -22,6 +22,7 @@ function card(overrides: Record<string, unknown> = {}) {
     producerName: "ZheiZhei",
     producerReading: null,
     origin: "exchange",
+    ownerAccountId: null,
     lockReason: null,
     reviewStatus: null,
     reviewReason: null,
@@ -126,6 +127,29 @@ describe("AdminCardsPage review reasons", () => {
 
     expect(await screen.findByText("锁定理由")).toBeInTheDocument()
     expect(screen.getByText("违规内容")).toBeInTheDocument()
+  })
+
+  it("puts the wall owner mark after the producer name only for owned cards", async () => {
+    installFetchMock(async () =>
+      cardsBody([
+        card({ ownerAccountId: "account-1" }),
+        card({ id: 794, ownerAccountId: null }),
+      ])
+    )
+
+    renderPage(<AdminCardsPage />, { route: "/admin/cards" })
+
+    await screen.findByText("名片队列")
+    const ownedCard = document.querySelector('[data-namecard-id="793"]')
+    const guestCard = document.querySelector('[data-namecard-id="794"]')
+    expect(ownedCard).not.toBeNull()
+    expect(guestCard).not.toBeNull()
+    expect(
+      within(ownedCard as HTMLElement).getByTitle("已绑定注册账号")
+    ).toBeInTheDocument()
+    expect(
+      within(guestCard as HTMLElement).queryByTitle("已绑定注册账号")
+    ).toBeNull()
   })
 })
 

@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog"
 import { formatCredit } from "~/components/community/namecard-credit-format"
+import { NamecardOwnerMark } from "~/components/community/namecard-owner-mark"
 import { NamecardStatusBadge } from "~/components/community/namecard-status-badge"
 import {
   getAdminNamecardDiff,
@@ -191,7 +192,12 @@ export function NamecardReviewDialog({
         <DialogHeader>
           <DialogTitle>名片 #{card?.id ?? ""}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <span>{card ? (card.producerName ?? `名片 #${card.id}`) : ""}</span>
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <span className="truncate">
+                {card ? (card.producerName ?? `名片 #${card.id}`) : ""}
+              </span>
+              {card?.ownerAccountId ? <NamecardOwnerMark /> : null}
+            </span>
             {card ? (
               <NamecardStatusBadge
                 status={card.status}

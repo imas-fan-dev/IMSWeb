@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 
 import { AdminEmptyState, AdminPanel } from "~/components/admin/admin-ui"
 import { AdminPagination } from "~/components/admin/admin-pagination"
+import { NamecardOwnerMark } from "~/components/community/namecard-owner-mark"
 import { NamecardStatusBadge } from "~/components/community/namecard-status-badge"
 import { Badge } from "~/components/ui/badge"
 import type { AdminNamecard } from "~/lib/api"
@@ -75,13 +76,18 @@ export function NamecardQueuePanel({
                     </button>
                     <div className="flex flex-wrap items-center gap-3 p-4">
                       <div className="mr-auto">
-                        <p className="font-medium">
-                          {card.producerName ?? `名片 #${card.id}`}
+                        <p className="flex items-center gap-1 font-medium">
+                          <span className="min-w-0 truncate">
+                            {card.producerName ?? `名片 #${card.id}`}
+                          </span>
+                          {card.ownerAccountId ? <NamecardOwnerMark /> : null}
                         </p>
-                        <NamecardStatusBadge
-                          status={card.status}
-                          reviewStatus={card.reviewStatus}
-                        />
+                        <div className="mt-1">
+                          <NamecardStatusBadge
+                            status={card.status}
+                            reviewStatus={card.reviewStatus}
+                          />
+                        </div>
                       </div>
                       {renderRowActions(card)}
                     </div>

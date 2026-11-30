@@ -119,6 +119,7 @@ interface NamecardRow {
     producer_reading?: unknown;
     producer_name?: unknown;
     origin?: unknown;
+    owner_account_id?: unknown;
     lockReason?: unknown;
     reviewStatus?: unknown;
     reviewReason?: unknown;
@@ -141,7 +142,6 @@ interface NamecardRow {
     accent?: unknown;
     series_codes?: unknown;
     credits?: unknown;
-    owner_account_id?: unknown;
     tags?: unknown;
 }
 
@@ -369,6 +369,7 @@ export function toAdminNamecardResponse(
         producerReading: responseOptionalString(row.producer_reading),
         producerName: responseOptionalString(row.producer_name),
         origin: responseOptionalString(row.origin) ?? 'legacy',
+        ownerAccountId: responseOptionalString(row.owner_account_id),
         lockReason: responseOptionalString(row.lockReason),
         reviewStatus: responseReviewStatus(row.reviewStatus),
         reviewReason: responseOptionalString(row.reviewReason),
