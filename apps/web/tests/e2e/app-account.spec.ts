@@ -307,6 +307,8 @@ test.beforeEach(async ({ page }, testInfo) => {
     ),
     "The full account flow is covered on the three portrait App projects."
   )
+  // Account flows verify dismissal, not the timing of the startup fade.
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await page.addInitScript((accessToken) => {
     window.localStorage.setItem("imsweb.language", "zh-CN")
     window.localStorage.setItem("ims.platform.access-token", accessToken)
