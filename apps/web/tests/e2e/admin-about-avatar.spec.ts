@@ -98,10 +98,8 @@ async function moveDownWithKeyboard(
     })
   ).toBeAttached()
   // DndKit installs its document key listener in a separate timer task.
-  // Queue behind that task, rather than sleeping or retrying the move.
-  await page.evaluate(
-    () => new Promise<void>((resolve) => window.setTimeout(resolve, 0))
-  )
+  // Run the pending zero-delay timer on the controlled browser clock.
+  await page.clock.runFor(1)
   await page.keyboard.press("ArrowDown")
   // ArrowDown lands the dragged row on the following row's bottom edge, so the
   // displacement equals that row's height, not the gap between the two handles.
@@ -144,6 +142,7 @@ async function moveDownWithKeyboard(
 }
 
 test.beforeEach(async ({ page, api }) => {
+  await page.clock.install()
   await installAdminAuthMock(page, api, {
     csrfToken: "about-avatar-e2e",
     user: {
