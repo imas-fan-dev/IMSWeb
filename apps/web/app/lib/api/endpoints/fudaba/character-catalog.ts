@@ -1,5 +1,9 @@
 import { fudabaErrorResponseSchema } from "@imsweb/contracts/fudaba"
-import { namecardCharacterCatalogSchema } from "@imsweb/contracts/fudaba/characters"
+import {
+  namecardCharacterCandidatesSchema,
+  namecardCharacterCatalogSchema,
+  type NamecardCharacterCandidatesQuery,
+} from "@imsweb/contracts/fudaba/characters"
 import { exchangePath } from "@imsweb/contracts/paths"
 import { invalidateCache } from "alova"
 
@@ -25,6 +29,20 @@ export function getNamecardCharacterCatalog() {
     parsed(namecardCharacterCatalogSchema, {
       errorSchema: fudabaErrorResponseSchema,
       cacheFor: STABLE_CONTENT_CACHE_FOR,
+    })
+  )
+}
+
+export function getNamecardCharacterCandidates(
+  params: NamecardCharacterCandidatesQuery
+) {
+  return apiClient.Get(
+    exchangePath("/characters/candidates"),
+    parsed(namecardCharacterCandidatesSchema, {
+      params,
+      errorSchema: fudabaErrorResponseSchema,
+      cacheFor: 0,
+      shareRequest: false,
     })
   )
 }

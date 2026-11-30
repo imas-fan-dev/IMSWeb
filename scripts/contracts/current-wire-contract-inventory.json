@@ -3,7 +3,7 @@
   "generation": {
     "command": "node scripts/contracts/compile-route-inventory.mjs --write",
     "reportCommand": "node scripts/contracts/compile-route-inventory.mjs --report",
-    "semanticDigest": "de421bbb0a8f43d765a803ca196a8e5d67372ade3fd97e2ac3bf9ea31c4b0454",
+    "semanticDigest": "19df239bd04515789c42d347800b01cb2c5dea7d8233a0698cc088be3faaae13",
     "entry": "apps/api/src/app.ts",
     "entrySymbol": "createHonoApp"
   },
@@ -16,19 +16,19 @@
     "nonObjectApplicable": 84
   },
   "counts": {
-    "mountedRegistrations": 457,
-    "mountedMethodPaths": 351,
+    "mountedRegistrations": 458,
+    "mountedMethodPaths": 352,
     "noInputRoutes": 106,
-    "requestCarriers": 466,
+    "requestCarriers": 467,
     "policies": {
-      "reject": 129,
+      "reject": 130,
       "accept-and-project": 223,
       "passthrough": 17,
       "non-object-applicable": 97
     },
     "responses": {
-      "total": 899,
-      "json": 829,
+      "total": 901,
+      "json": 831,
       "nonJson": 70
     },
     "unresolved": 0
@@ -767,6 +767,16 @@
         "carriers": 1,
         "policy": "accept-and-project",
         "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/fudaba/characters",
+        "symbol": "namecardCharacterCandidatesQuerySchema",
+        "kind": "query",
+        "method": "GET",
+        "path": "/api/community/exchange/characters/candidates",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
       }
     ],
     "routeGroups": {
@@ -776,7 +786,7 @@
       "/api/cards": 8,
       "/api/check": 1,
       "/api/chronicle": 2,
-      "/api/community": 86,
+      "/api/community": 87,
       "/api/community-posts": 2,
       "/api/emojis": 3,
       "/api/events": 5,
@@ -5427,6 +5437,42 @@
       "responses": [
         {
           "file": "apps/api/src/domains/community/fudaba/directory/handlers/get-namecard-character-catalog.ts",
+          "kind": "json",
+          "expression": "payload"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/community/exchange/characters/candidates",
+      "registration": {
+        "file": "apps/api/src/domains/community/fudaba/directory/routes.ts"
+      },
+      "handlerSymbol": "handleListCharacterCandidates",
+      "carriers": [
+        {
+          "kind": "query",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/community/fudaba/directory/routes.ts"
+          },
+          "schemaSymbol": "namecardCharacterCandidatesQuerySchema",
+          "schemaModule": "@imsweb/contracts/fudaba/characters",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/community/fudaba/directory/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/community/fudaba/directory/handlers/list-character-candidates.ts",
+          "kind": "json",
+          "expression": "payload"
+        },
+        {
+          "file": "apps/api/src/domains/community/fudaba/directory/handlers/list-character-candidates.ts",
           "kind": "json",
           "expression": "payload"
         }
@@ -20175,6 +20221,23 @@
     },
     {
       "method": "GET",
+      "path": "/api/community/exchange/characters/candidates",
+      "handlerSymbol": "handleListCharacterCandidates",
+      "kind": "query",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/community/fudaba/directory/routes.ts"
+      },
+      "schemaSymbol": "namecardCharacterCandidatesQuerySchema",
+      "schemaModule": "@imsweb/contracts/fudaba/characters",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/community/fudaba/directory/routes.ts"
+      },
+      "policy": "reject",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
       "path": "/api/community/exchange/exchanges/:id",
       "handlerSymbol": "handleGetExchange",
       "kind": "param",
@@ -28030,6 +28093,22 @@
       "path": "/api/community/exchange/characters",
       "handlerSymbol": "handleGetNamecardCharacterCatalog",
       "file": "apps/api/src/domains/community/fudaba/directory/handlers/get-namecard-character-catalog.ts",
+      "kind": "json",
+      "expression": "payload"
+    },
+    {
+      "method": "GET",
+      "path": "/api/community/exchange/characters/candidates",
+      "handlerSymbol": "handleListCharacterCandidates",
+      "file": "apps/api/src/domains/community/fudaba/directory/handlers/list-character-candidates.ts",
+      "kind": "json",
+      "expression": "payload"
+    },
+    {
+      "method": "GET",
+      "path": "/api/community/exchange/characters/candidates",
+      "handlerSymbol": "handleListCharacterCandidates",
+      "file": "apps/api/src/domains/community/fudaba/directory/handlers/list-character-candidates.ts",
       "kind": "json",
       "expression": "payload"
     },

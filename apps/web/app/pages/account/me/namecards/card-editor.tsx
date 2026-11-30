@@ -447,6 +447,7 @@ export function CardEditor({
       >
         <CardFields
           draft={draft}
+          selectedCharacters={card?.favoriteCharacters}
           series={series}
           disabled={editDisabled}
           modes={modes}

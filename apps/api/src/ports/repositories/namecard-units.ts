@@ -54,6 +54,7 @@ export interface NamecardUnitListFilter {
     query: string | null;
     memberIds: number[];
     agencyId: number | null;
+    memberCategory?: NamecardCharacterCategory;
 }
 
 export interface NamecardUnitListInput extends NamecardUnitListFilter {

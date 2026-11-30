@@ -21,7 +21,10 @@ import { AccountMeWorkspace } from "~/pages/account/me/account-me-workspace"
 import { isProfileWorkspaceSection } from "~/pages/account/me/profile-workspace-navigation"
 import { ProfileEditor } from "~/pages/account/me/profile/profile-editor"
 import { ExchangeManagementDialog } from "~/pages/community/exchange/components/exchange-management-dialog"
-import { makeNamecardCharacterCatalog } from "@/mocks/data/characters"
+import {
+  makeNamecardCharacterCandidates,
+  makeNamecardCharacterCatalog,
+} from "@/mocks/data/characters"
 import { makeCardPage, makeNamecardCardLayout } from "@/mocks/data/namecards"
 
 const sessionMocks = vi.hoisted(() => ({
@@ -43,6 +46,7 @@ const apiMocks = vi.hoisted(() => ({
   getFudabaClaimEnvelopes: vi.fn(),
   getWikiCatalog: vi.fn(),
   getNamecardCharacterCatalog: vi.fn(),
+  getNamecardCharacterCandidates: vi.fn(),
   updatePlatformProfile: vi.fn(),
   uploadPlatformAvatar: vi.fn(),
   removePlatformAvatar: vi.fn(),
@@ -111,6 +115,7 @@ vi.mock("~/lib/api", async (importOriginal) => {
     getFudabaClaimEnvelopes: apiMocks.getFudabaClaimEnvelopes,
     getWikiCatalog: apiMocks.getWikiCatalog,
     getNamecardCharacterCatalog: apiMocks.getNamecardCharacterCatalog,
+    getNamecardCharacterCandidates: apiMocks.getNamecardCharacterCandidates,
     updatePlatformProfile: apiMocks.updatePlatformProfile,
     uploadPlatformAvatar: apiMocks.uploadPlatformAvatar,
     removePlatformAvatar: apiMocks.removePlatformAvatar,
@@ -326,6 +331,13 @@ describe("AccountMeWorkspace", () => {
     apiMocks.getNamecardCharacterCatalog.mockReturnValue({
       send: apiMocks.sendCharacterCatalog,
     })
+    apiMocks.getNamecardCharacterCandidates.mockReturnValue({
+      send: vi.fn().mockResolvedValue(makeNamecardCharacterCandidates({})),
+      abort: vi.fn().mockResolvedValue(undefined),
+    })
+    // jsdom doesn't measure the scroll viewport for the virtualized picker.
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(640)
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(224)
     apiMocks.updatePlatformProfile.mockReturnValue({
       send: apiMocks.sendProfileUpdate,
     })
@@ -1128,7 +1140,7 @@ describe("AccountMeWorkspace", () => {
     const cardName = await screen.findByRole("textbox", { name: "制作人名称" })
     await user.clear(cardName)
     await user.type(cardName, "新交换名片")
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(await screen.findByRole("checkbox", { name: /天海春香/ }))
 
     // The first page is the front, the last is the back, the rest are middles.
     await user.upload(screen.getByLabelText("选择名片图片"), [
@@ -1194,7 +1206,7 @@ describe("AccountMeWorkspace", () => {
     const cardName = await screen.findByRole("textbox", { name: "制作人名称" })
     await user.clear(cardName)
     await user.type(cardName, "新交换名片")
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(await screen.findByRole("checkbox", { name: /天海春香/ }))
     await user.upload(screen.getByLabelText("选择名片图片"), [
       new File(["front"], "front.png", { type: "image/png" }),
       new File(["back"], "back.png", { type: "image/png" }),

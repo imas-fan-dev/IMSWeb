@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
-import { toast } from "sonner"
-
-import { CharacterMultiSelect } from "~/components/community/character-multi-select"
+import {
+  CharacterMultiSelect,
+  type SelectedCharacter,
+} from "~/components/community/character-multi-select"
 import { NamecardIdentityFields } from "~/components/community/namecard-identity-fields"
 import { NamecardTagEditor } from "~/components/community/namecard-tag-editor"
 import { SeriesMultiSelect } from "~/components/community/series-multi-select"
@@ -16,7 +17,6 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Textarea } from "~/components/ui/textarea"
 import type { FudabaCardFields, FudabaSeries } from "~/lib/api"
-import { useNamecardCharacterCatalog } from "~/lib/use-namecard-character-catalog"
 import { CreditsEditor } from "./card-credits-editor"
 import { CardModule, type CardModuleModes } from "./card-module"
 
@@ -57,8 +57,24 @@ export function FieldCounter({
   )
 }
 
+function seriesForSelection(
+  ids: number[],
+  characters: readonly SelectedCharacter[]
+) {
+  const selected = new Set(ids)
+  return [
+    ...new Set(
+      characters
+        .filter((entry) => selected.has(entry.id))
+        .map((entry) => entry.seriesCode)
+        .filter(Boolean)
+    ),
+  ]
+}
+
 export function CardFields({
   draft,
+  selectedCharacters = [],
   series,
   disabled,
   modes,
@@ -66,6 +82,7 @@ export function CardFields({
   onChange,
 }: {
   draft: FudabaCardFields
+  selectedCharacters?: readonly SelectedCharacter[]
   series: FudabaSeries[]
   disabled: boolean
   /** 每个模块可单独设为仅显示 / 编辑 / 不可见。 */
@@ -74,25 +91,18 @@ export function CardFields({
   required?: boolean
   onChange: (draft: FudabaCardFields) => void
 }) {
-  const { catalog, loading, failed } = useNamecardCharacterCatalog()
+  const [addedCharacters, setAddedCharacters] = useState<SelectedCharacter[]>(
+    []
+  )
   const [modeDirection, setModeDirection] = useState<"next" | "previous">(
     "next"
   )
   // 担当角色所属的企划必须勾选且不可取消，否则角色与企划会互相矛盾。
-  const lockedSeriesCodes = Array.from(
-    new Set(
-      (catalog?.characters ?? [])
-        .filter((entry) => draft.favoriteCharacterIds.includes(entry.id))
-        .map((entry) => entry.agencyCode)
-        .filter((code): code is string => Boolean(code))
-    )
+  const selection = [...selectedCharacters, ...addedCharacters]
+  const lockedSeriesCodes = seriesForSelection(
+    draft.favoriteCharacterIds,
+    selection
   )
-
-  useEffect(() => {
-    if (failed) {
-      toast.error("担当角色目录载入失败，请稍后重试")
-    }
-  }, [failed])
 
   function patch(next: Partial<FudabaCardFields>) {
     const merged = { ...draft, ...next }
@@ -137,15 +147,21 @@ export function CardFields({
         <div data-card-field="favoriteCharacterIds">
           <CharacterMultiSelect
             id="exchange-card-characters"
-            catalog={catalog}
-            loading={loading}
+            paged
+            selectedCharacters={selection}
             selectedIds={draft.favoriteCharacterIds}
-            disabled={disabled || loading}
-            onChange={(favoriteCharacterIds) => {
-              const agencyCodes = (catalog?.characters ?? [])
-                .filter((entry) => favoriteCharacterIds.includes(entry.id))
-                .map((entry) => entry.agencyCode)
-                .filter((code): code is string => Boolean(code))
+            disabled={disabled}
+            onChange={(favoriteCharacterIds, added) => {
+              setAddedCharacters((previous) => [
+                ...previous.filter((entry) =>
+                  favoriteCharacterIds.includes(entry.id)
+                ),
+                ...added,
+              ])
+              const agencyCodes = seriesForSelection(favoriteCharacterIds, [
+                ...selection,
+                ...added,
+              ])
               patch({
                 favoriteCharacterIds,
                 seriesCodes: Array.from(

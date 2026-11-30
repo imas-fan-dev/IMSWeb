@@ -29,7 +29,11 @@ import {
     namecardCharacterMutationSchema,
     type NamecardCharacterList
 } from '@imsweb/contracts/fudaba/admin-characters';
-import { namecardCharacterCatalogSchema } from '@imsweb/contracts/fudaba/characters';
+import {
+    NAMECARD_CHARACTER_CANDIDATE_PAGE_SIZE,
+    namecardCharacterCandidatesSchema,
+    namecardCharacterCatalogSchema
+} from '@imsweb/contracts/fudaba/characters';
 import {
     errorResponseSchema,
     failureMessageResponseSchema
@@ -777,6 +781,52 @@ postgresTest('guards the character admin routes', async () => {
         })
     );
     assert.equal(bearerCreate.status, 201);
+});
+
+postgresTest('paginates candidate rows after applying the search and filters', async () => {
+    const { fixture, headers } = await loadFixture();
+    const agencyId = await insertNamecardAgency(fixture.connection, {
+        code: 'picker-agency', nameCn: '候选企划', displayOrder: 10000
+    });
+    const size = NAMECARD_CHARACTER_CANDIDATE_PAGE_SIZE;
+    const entries = [];
+    for (let index = 0; index < size + 1; index += 1) {
+        entries.push(await seedNamecardCharacter(fixture, headers, {
+            agencyId, category: 'idol', nameCn: `候选${index}`, aliases: 'stage%name'
+        }));
+    }
+    const first = entries[0]!;
+    const unit = await seedNamecardUnit(fixture, headers, {
+        nameCn: '候选组合', aliases: 'stage%name', agencyIds: [agencyId], memberIds: [first.id]
+    });
+    const candidates = async (params: string) => assertContractJson(
+        await testRequest(fixture.app, `${CATALOG}/candidates?${params}`),
+        200, namecardCharacterCandidatesSchema
+    );
+    const page = await candidates('agencyCode=picker-agency&category=idol');
+    assert.equal(page.items.length, size);
+    assert.ok(page.items.every((item) => item.kind === 'character'));
+    assert.deepEqual(page.pageInfo, { hasNextPage: true, nextCursor: String(size) });
+    const search = 'query=STAGE%25NAME&agencyCode=picker-agency&category=idol';
+    const matched = await candidates(search);
+    assert.equal(matched.items.length, size);
+    assert.deepEqual(matched.items[0], {
+        kind: 'unit', unit: {
+            id: unit.id, nameCn: '候选组合', nameJa: null,
+            members: [{ id: first.id, nameCn: first.nameCn, agencyCode: 'picker-agency' }]
+        }
+    });
+    const next = await candidates(`${search}&after=${matched.pageInfo.nextCursor}`);
+    assert.deepEqual(next.pageInfo, { hasNextPage: false, nextCursor: null });
+    assert.deepEqual([...matched.items, ...next.items].flatMap((item) =>
+        item.kind === 'character' ? [item.character.id] : []), entries.map((entry) => entry.id));
+    const categoryMiss = await candidates('query=STAGE%25NAME&category=staff');
+    assert.deepEqual(categoryMiss.items.map((item) => item.kind === 'character' && item.character.nameCn), ['其他职员']);
+    const literalMiss = await candidates('query=stage_name&agencyCode=picker-agency&category=idol');
+    assert.deepEqual(literalMiss.items.map((item) => item.kind === 'character' && item.character.nameCn), ['其他偶像']);
+    const fallback = await candidates('query=not-found&agencyCode=picker-agency&category=idol');
+    assert.deepEqual(fallback.items.map((item) => item.kind === 'character' && item.character.nameCn), ['其他偶像']);
+    assert.equal((await testRequest(fixture.app, `${CATALOG}/candidates?after=-1`)).status, 400);
 });
 
 postgresTest('serves the public catalog with the fallbacks and unit projection', async () => {

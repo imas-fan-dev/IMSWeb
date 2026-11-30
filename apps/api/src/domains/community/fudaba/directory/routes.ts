@@ -1,3 +1,5 @@
+import { namecardCharacterCandidatesQuerySchema } from '@imsweb/contracts/fudaba/characters';
+import { handleListCharacterCandidates } from '@/domains/community/fudaba/directory/handlers/list-character-candidates';
 import { fudabaWallQuerySchema } from '@imsweb/contracts/fudaba/wall';
 import { handleGetFudabaWall } from '@/domains/community/fudaba/directory/handlers/get-wall';
 import {
@@ -101,6 +103,13 @@ export function fudabaDirectoryRoutes(): ImsCapabilityRouter {
         optionalPlatformAuth,
         querySchemaValidator(fudabaEmptyQuerySchema),
         handleGetNamecardCharacterCatalog
+    );
+    routes.get(
+        '/characters/candidates',
+        requireFudabaPublicRead,
+        optionalPlatformAuth,
+        querySchemaValidator(namecardCharacterCandidatesQuerySchema),
+        handleListCharacterCandidates
     );
     routes.post(
         '/cards/:cardId/reactions',

@@ -1,8 +1,14 @@
 import { successFlagSchema } from "@imsweb/contracts/common"
+import {
+  NAMECARD_CHARACTER_CANDIDATE_PAGE_SIZE,
+  namecardCharacterCandidatesQuerySchema,
+  namecardCharacterCandidatesSchema,
+} from "@imsweb/contracts/fudaba/characters"
 import { platformHttpErrorSchema } from "@imsweb/contracts/platform"
 
 import AxeBuilder from "@axe-core/playwright"
 
+import { makeNamecardCharacterCandidates } from "../../mocks/data/characters"
 import { expect, test } from "./fixtures/test"
 import { installEmptyWikiCatalogMock } from "./fixtures/homepage"
 import { makeCharacterCatalog } from "./fixtures/fudaba-characters"
@@ -534,11 +540,29 @@ for (const section of ["offices", "namecards"] as const) {
       await api.mock({ method: "GET", path, times: 1 }, (route) =>
         route.fulfill({ json: { items: [] } })
       )
-    if (section === "namecards")
-      await api.mock(
-        { method: "GET", path: "/api/community/exchange/characters", times: 1 },
-        (route) => route.fulfill({ json: makeCharacterCatalog() })
-      )
+    const candidatesPath = "/api/community/exchange/characters/candidates"
+    const pageSize = NAMECARD_CHARACTER_CANDIDATE_PAGE_SIZE
+    if (section === "namecards") {
+      const catalog = makeCharacterCatalog()
+      const role = catalog.characters[0]!
+      catalog.characters = Array.from({ length: pageSize + 3 }, (_, index) => ({
+        ...role,
+        id: 100 + index,
+        nameCn: "候选 " + (index + 1),
+        aliases: index === pageSize + 1 ? "late-alias" : null,
+      }))
+      catalog.units = []
+      api.expect({
+        method: "GET",
+        path: candidatesPath,
+        query: namecardCharacterCandidatesQuerySchema,
+        responses: { 200: namecardCharacterCandidatesSchema },
+        times: 3,
+        handle: ({ query }) => ({
+          json: makeNamecardCharacterCandidates(query, catalog),
+        }),
+      })
+    }
     await page.goto(`/account/me/${section}`)
     const title = section === "offices" ? "新建事务所" : "新建名片"
     const field = section === "offices" ? "事务所名称" : "制作人名称"
@@ -548,6 +572,44 @@ for (const section of ["offices", "namecards"] as const) {
     await dialog
       .getByRole("textbox", { name: field, exact: true })
       .fill("尚未保存的响应式草稿")
+    if (section === "namecards") {
+      const list = dialog.getByRole("group", { name: "担当角色候选" })
+      const requests = () =>
+        api
+          .requests({ method: "GET", path: candidatesPath })
+          .map((record) => record.rawQuery)
+      await expect(
+        list.getByRole("checkbox", { name: /^候选 1 / })
+      ).toBeVisible()
+      expect(requests()).toEqual([{}])
+      expect(await list.getByRole("checkbox").count()).toBeLessThan(pageSize)
+      await list.hover()
+      await page.mouse.wheel(0, 2000)
+      await expect.poll(requests).toEqual([{}, { after: String(pageSize) }])
+      const later = list.getByRole("checkbox", {
+        name: new RegExp("^候选 " + (pageSize + 2) + " "),
+      })
+      await expect(later).toBeVisible()
+      await later.click()
+      await expect(
+        list.getByRole("checkbox", { name: /^候选 1 / })
+      ).toHaveCount(0)
+      expect(await list.getByRole("checkbox").count()).toBeLessThan(pageSize)
+      await dialog.getByRole("searchbox").fill("late-alias")
+      await expect
+        .poll(requests)
+        .toEqual([{}, { after: String(pageSize) }, { query: "late-alias" }])
+      await expect(later).toBeChecked()
+      await expect(
+        dialog.getByRole("button", { name: "移除担当 候选 " + (pageSize + 2) })
+      ).toBeVisible()
+      expect(
+        api.requests({
+          method: "GET",
+          path: "/api/community/exchange/characters",
+        })
+      ).toHaveLength(0)
+    }
     const readyCounts = ownerPaths.map(
       (path) => api.requests({ method: "GET", path }).length
     )

@@ -1,9 +1,49 @@
-import type {
-  NamecardCharacterCatalog,
-  NamecardCharacterCatalogAgency,
-  NamecardCharacterCatalogEntry,
-  NamecardCharacterCatalogUnit,
+import {
+  NAMECARD_CHARACTER_CANDIDATE_PAGE_SIZE,
+  type NamecardCharacterCandidate,
+  type NamecardCharacterCandidates,
+  type NamecardCharacterCandidatesQuery,
+  type NamecardCharacterCatalog,
+  type NamecardCharacterCatalogAgency,
+  type NamecardCharacterCatalogEntry,
+  type NamecardCharacterCatalogUnit,
 } from "@imsweb/contracts/fudaba/characters"
+
+import { CHARACTER_FILTER_ALL, matchCharacterCandidates } from "~/lib/namecard-character-match"
+
+export function makeNamecardCharacterCandidates(
+  filters: NamecardCharacterCandidatesQuery,
+  catalog = makeNamecardCharacterCatalog()
+): NamecardCharacterCandidates {
+  const { characters, matchedUnits, matchedCharacters, fallbackCharacters } = matchCharacterCandidates({
+    catalog,
+    agencyCode: filters.agencyCode ?? CHARACTER_FILTER_ALL,
+    category: filters.category ?? CHARACTER_FILTER_ALL,
+    query: filters.query?.toLocaleLowerCase("zh-CN") ?? "",
+  })
+  const choices: NamecardCharacterCandidate[] = [
+    ...matchedUnits.map(({ id, nameCn, nameJa, memberIds }) => ({
+      kind: "unit" as const,
+      unit: { id, nameCn, nameJa, members: memberIds.flatMap((id) => {
+        const member = characters.get(id)
+        return member ? [{ id, nameCn: member.nameCn, agencyCode: member.agencyCode }] : []
+      }) },
+    })),
+    ...[...matchedCharacters, ...fallbackCharacters].map(({ id, nameCn, agencyCode, agencyName, isFallback }) => ({
+      kind: "character" as const,
+      character: { id, nameCn, agencyCode, agencyName, isFallback },
+    })),
+  ]
+  const start = Number(filters.after ?? 0)
+  const end = start + NAMECARD_CHARACTER_CANDIDATE_PAGE_SIZE
+  const hasNextPage = end < choices.length
+  return {
+    agencies: catalog.agencies,
+    categories: catalog.categories,
+    items: choices.slice(start, end),
+    pageInfo: { hasNextPage, nextCursor: hasNextPage ? String(end) : null },
+  }
+}
 
 /**
  * The public character catalog behind the namecard picker.

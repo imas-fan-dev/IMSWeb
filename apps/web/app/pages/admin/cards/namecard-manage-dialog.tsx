@@ -909,6 +909,9 @@ export function NamecardManageDialog({
               <CardFields
                 required={false}
                 draft={draft}
+                selectedCharacters={
+                  diff ? manageDisplaySide(diff).favoriteCharacters : undefined
+                }
                 series={series}
                 disabled={busy || queued}
                 onChange={setDraft}

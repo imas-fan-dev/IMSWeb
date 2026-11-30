@@ -93,6 +93,7 @@ const EXPLICIT_ROUTE_ADDITIONS = [
   ...EXPLICIT_ADMIN_ADDITIONS,
   ...EXPLICIT_MESSAGE_WALL_ADDITIONS,
   { module: "@imsweb/contracts/namecards", symbol: "namecardScanTokenParamsSchema", kind: "param", method: "GET", path: "/api/community/exchange/scan/sessions/:token/stream", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/fudaba/characters", symbol: "namecardCharacterCandidatesQuerySchema", kind: "query", method: "GET", path: "/api/community/exchange/characters/candidates", carriers: 1, policy: "reject" },
 ];
 const PATH_PREFIXES = {
   apiPath: "/api", adminApiPath: "/api/admin", platformApiPath: "/api/platform", platformAuthPath: "/api/platform/auth",

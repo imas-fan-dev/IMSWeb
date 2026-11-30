@@ -34,7 +34,7 @@ const CHARACTER_SELECT = `SELECT entry.id, profile.project_id AS agency_id, prof
  * tiebreak. Keep the `CASE` arms in sync with `NAMECARD_CHARACTER_CATEGORIES`
  * in `@imsweb/contracts/fudaba/admin-characters`.
  */
-const CHARACTER_ORDER = `ORDER BY agency.display_order, agency.id,
+const CHARACTER_ORDER = `agency.display_order, agency.id,
         CASE profile.category
             WHEN 'idol' THEN 0
             WHEN 'staff' THEN 1
@@ -64,21 +64,26 @@ interface FilterFragment {
  * `filter.query` already carries the `%` wildcards and escaped literals, so it
  * is bound once per searched column and matched with `ESCAPE '\'`.
  */
-function characterFilter(filter: NamecardCharacterListFilter): FilterFragment {
+function characterFilter(
+    filter: NamecardCharacterListFilter,
+    primaryAgencyOnly = false,
+): FilterFragment {
     const clauses = ['entry.deleted_at IS NULL'];
     const values: unknown[] = [];
     if (filter.query !== null) {
         clauses.push(
-            `(profile.name_cn ILIKE ? ESCAPE '\'
-              OR profile.name_ja ILIKE ? ESCAPE '\'
-              OR profile.name_en ILIKE ? ESCAPE '\'
-              OR profile.aliases ILIKE ? ESCAPE '\')`
+            `(profile.name_cn ILIKE ? ESCAPE '\\'
+              OR profile.name_ja ILIKE ? ESCAPE '\\'
+              OR profile.name_en ILIKE ? ESCAPE '\\'
+              OR profile.aliases ILIKE ? ESCAPE '\\')`
         );
         values.push(filter.query, filter.query, filter.query, filter.query);
     }
     if (filter.agencyId !== null) {
-        clauses.push(`EXISTS (SELECT 1 FROM catalog_character_project_profiles participation
-            WHERE participation.character_id=entry.id AND participation.project_id=?)`);
+        clauses.push(primaryAgencyOnly
+            ? 'profile.project_id=?'
+            : `EXISTS (SELECT 1 FROM catalog_character_project_profiles participation
+                WHERE participation.character_id=entry.id AND participation.project_id=?)`);
         values.push(filter.agencyId);
     }
     if (filter.category !== null) {
@@ -116,7 +121,7 @@ export class SqlNamecardCharacterRepository implements NamecardCharacterReposito
         const filter = characterFilter(input);
         return queryAll<NamecardCharacterRecord>(
             this.database,
-            `${CHARACTER_SELECT} WHERE ${filter.clause} ${CHARACTER_ORDER} LIMIT ? OFFSET ?`,
+            `${CHARACTER_SELECT} WHERE ${filter.clause} ORDER BY ${CHARACTER_ORDER} LIMIT ? OFFSET ?`,
             [...filter.values, input.limit, input.offset],
         );
     }
@@ -148,7 +153,41 @@ export class SqlNamecardCharacterRepository implements NamecardCharacterReposito
     listNamecardCharacterCatalog(): Promise<NamecardCharacterRecord[]> {
         return queryAll<NamecardCharacterRecord>(
             this.database,
-            `${CHARACTER_SELECT} WHERE entry.deleted_at IS NULL ${CHARACTER_ORDER}`,
+            `${CHARACTER_SELECT} WHERE entry.deleted_at IS NULL ORDER BY ${CHARACTER_ORDER}`,
+        );
+    }
+
+    listNamecardCharacterCandidates(
+        input: NamecardCharacterListInput & { offerCrossAgencyFallbacks: boolean },
+    ): Promise<NamecardCharacterRecord[]> {
+        const matches = characterFilter(input, true);
+        const fallback = characterFilter({ ...input, query: null }, true);
+        // Widen only the fallback branch, and only when there are no regular
+        // matches for the entire search (not just none on the current page).
+        let widen = '';
+        const values = [...matches.values, ...fallback.values];
+        if (input.offerCrossAgencyFallbacks && input.agencyId !== null) {
+            const allAgencies = characterFilter({ ...input, query: null, agencyId: null });
+            widen = ` OR (profile.is_fallback AND ${allAgencies.clause} AND NOT EXISTS (
+                ${CHARACTER_SELECT} WHERE NOT profile.is_fallback AND ${matches.clause}
+            ))`;
+            values.push(...allAgencies.values, ...matches.values);
+        }
+        return queryAll<NamecardCharacterRecord>(this.database,
+            `${CHARACTER_SELECT}
+             WHERE (NOT profile.is_fallback AND ${matches.clause})
+                OR (profile.is_fallback AND ${fallback.clause})${widen}
+             ORDER BY profile.is_fallback, ${CHARACTER_ORDER} LIMIT ? OFFSET ?`,
+            [...values, input.limit, input.offset],
+        );
+    }
+
+    listNamecardCharactersByIds(ids: number[]): Promise<NamecardCharacterRecord[]> {
+        if (!ids.length) return Promise.resolve([]);
+        return queryAll<NamecardCharacterRecord>(this.database,
+            `${CHARACTER_SELECT} WHERE entry.deleted_at IS NULL
+             AND entry.id IN (${ids.map(() => '?').join(', ')})`,
+            ids,
         );
     }
 

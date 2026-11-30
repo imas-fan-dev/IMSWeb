@@ -1,6 +1,10 @@
 import { test as base, type BrowserContext } from "@playwright/test"
 import { fudabaSeriesListSchema } from "@imsweb/contracts/fudaba"
-import { namecardCharacterCatalogSchema } from "@imsweb/contracts/fudaba/characters"
+import {
+  namecardCharacterCandidatesQuerySchema,
+  namecardCharacterCandidatesSchema,
+  namecardCharacterCatalogSchema,
+} from "@imsweb/contracts/fudaba/characters"
 import {
   namecardNotificationListResponseSchema,
   type NamecardNotification,
@@ -22,6 +26,7 @@ import {
   platformApiPath,
 } from "@imsweb/contracts/paths"
 
+import { makeNamecardCharacterCandidates } from "../../../mocks/data/characters"
 import { ApiDispatcher } from "./api-dispatcher"
 
 async function installInboxStreamProbe(
@@ -176,6 +181,21 @@ function installCharactersProbe(dispatcher: ApiDispatcher) {
   })
 }
 
+function installCharacterCandidatesProbe(dispatcher: ApiDispatcher) {
+  dispatcher.expect({
+    method: "GET",
+    path: exchangePath("/characters/candidates"),
+    query: namecardCharacterCandidatesQuerySchema,
+    responses: { 200: namecardCharacterCandidatesSchema },
+    times: { min: 0, max: 100 },
+    fallback: true,
+    handle: ({ query }) => ({
+      status: 200,
+      json: makeNamecardCharacterCandidates(query),
+    }),
+  })
+}
+
 function installSeriesProbe(dispatcher: ApiDispatcher) {
   dispatcher.expect({
     method: "GET",
@@ -260,6 +280,7 @@ export const test = base.extend<
       installPolicyProbe(dispatcher)
       installSeriesProbe(dispatcher)
       installCharactersProbe(dispatcher)
+      installCharacterCandidatesProbe(dispatcher)
       installWallInsightsProbe(dispatcher)
       installPlatformAccountsProbe(dispatcher)
       installCardLayoutProbe(dispatcher)

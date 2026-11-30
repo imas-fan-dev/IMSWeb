@@ -120,7 +120,11 @@ import {
   fudabaRevisionRequestSchema,
   fudabaSeriesListSchema,
 } from "@imsweb/contracts/fudaba"
-import { namecardCharacterCatalogSchema } from "@imsweb/contracts/fudaba/characters"
+import {
+  namecardCharacterCandidatesQuerySchema,
+  namecardCharacterCandidatesSchema,
+  namecardCharacterCatalogSchema,
+} from "@imsweb/contracts/fudaba/characters"
 import {
   namecardCharacterAgencyListSchema,
   namecardCharacterListSchema,
@@ -596,6 +600,11 @@ export function resolveApiContract(
     (path === `${exchange}/series` || path === `${exchange}/office-series`)
   )
     return { responses: { 200: fudabaSeriesListSchema, ...fudabaErrors } }
+  if (method === "GET" && path === `${exchange}/characters/candidates`)
+    return {
+      query: namecardCharacterCandidatesQuerySchema,
+      responses: { 200: namecardCharacterCandidatesSchema, ...fudabaErrors },
+    }
   if (method === "GET" && path === `${exchange}/characters`)
     return {
       responses: { 200: namecardCharacterCatalogSchema, ...fudabaErrors },
