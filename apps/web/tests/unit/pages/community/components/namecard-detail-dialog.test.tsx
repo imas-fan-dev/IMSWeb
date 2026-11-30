@@ -97,7 +97,7 @@ describe("NamecardDetailDialog", () => {
     expect(first).toHaveClass("whitespace-pre-line")
     expect(second.tagName).toBe("P")
     expect(third.tagName).toBe("P")
-    expect(first.parentElement).toHaveClass("space-y-2")
+    expect(first.parentElement).toHaveClass("space-y-1")
     expect(first.parentElement?.querySelectorAll("p")).toHaveLength(3)
   })
 
