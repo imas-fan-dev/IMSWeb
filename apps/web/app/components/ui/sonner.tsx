@@ -37,6 +37,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "rgb(var(--glass-rgb) / var(--glass-alpha-panel))",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--glass-edge)",
+          "--success-bg": "var(--success-soft)",
+          "--success-text": "var(--success-soft-foreground)",
+          "--success-border": "var(--border)",
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
