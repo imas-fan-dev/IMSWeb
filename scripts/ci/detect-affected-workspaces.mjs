@@ -182,6 +182,10 @@ function classifyPath(changedPath) {
     return ownedJobs("app");
   }
 
+  if (changedPath.startsWith("apps/web/tests/e2e/fixtures/")) {
+    return ownedJobs("app", "web");
+  }
+
   if (
     changedPath.startsWith("apps/web/tests/unit/") ||
     changedPath.startsWith("apps/web/tests/e2e/") ||

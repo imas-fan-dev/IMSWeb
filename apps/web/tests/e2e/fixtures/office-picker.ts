@@ -1,6 +1,5 @@
 import { test, expect } from "./test"
 import { installEmptyWikiCatalogMock } from "./homepage"
-import { settleToasts } from "./toast"
 import { platformProfileWithHandle } from "./platform-auth"
 import { installOfficePageDefaults } from "./office-page-defaults"
 
@@ -399,7 +398,6 @@ export function officePickerScenario() {
               })
           ).toBeVisible()
         }
-        await settleToasts(page)
       }
       expect(reversePoints).toHaveLength(2)
       expect(payloads).toHaveLength(1)
