@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { NamecardCollectionEntry } from "~/lib/api"
 import { NamecardCollection } from "~/pages/account/me/collection/namecard-collection"
 import { makeNamecard } from "@/mocks/data/namecards"
-import { makeNamecardCharacterCatalog } from "@/mocks/data/characters"
+import {
+  makeNamecardCharacterCandidates,
+  makeNamecardCharacterCatalog,
+} from "@/mocks/data/characters"
 import { renderPage } from "@/tests/unit/support/harness"
 
 const apiMocks = vi.hoisted(() => ({
@@ -14,6 +17,7 @@ const apiMocks = vi.hoisted(() => ({
   setNamecardCollectionHidden: vi.fn(),
   getFudabaSeries: vi.fn(),
   getNamecardReactions: vi.fn(),
+  getNamecardCharacterCandidates: vi.fn(),
   addNamecardReaction: vi.fn(),
   sendPage: vi.fn(),
   sendOwners: vi.fn(),
@@ -36,6 +40,7 @@ vi.mock("~/lib/api", async (importOriginal) => {
     setNamecardCollectionHidden: apiMocks.setNamecardCollectionHidden,
     getFudabaSeries: apiMocks.getFudabaSeries,
     getNamecardReactions: apiMocks.getNamecardReactions,
+    getNamecardCharacterCandidates: apiMocks.getNamecardCharacterCandidates,
     addNamecardReaction: apiMocks.addNamecardReaction,
   }
 })
@@ -149,6 +154,9 @@ beforeEach(() => {
   apiMocks.addNamecardReaction.mockReturnValue({
     send: apiMocks.sendAddReaction,
   })
+  apiMocks.getNamecardCharacterCandidates.mockImplementation((params) => ({
+    send: () => Promise.resolve(makeNamecardCharacterCandidates(params ?? {})),
+  }))
   apiMocks.getFudabaSeries.mockReturnValue({
     send: vi.fn().mockResolvedValue({
       items: [{ code: "765", displayName: "本家", color: "#f34f6d" }],
@@ -325,7 +333,7 @@ describe("NamecardCollection", () => {
     })
 
     await user.click(screen.getByRole("textbox", { name: "搜索担当角色" }))
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(await screen.findByRole("checkbox", { name: /天海春香/ }))
     await user.click(screen.getByRole("checkbox", { name: /同时包含/ }))
     await user.click(screen.getByRole("textbox", { name: "搜索企划" }))
     await user.click(screen.getByRole("checkbox", { name: /本家/ }))

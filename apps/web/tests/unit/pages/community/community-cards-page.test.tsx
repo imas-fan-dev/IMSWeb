@@ -13,7 +13,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { NamecardPage } from "~/lib/api"
 import { resetNamecardCharacterCatalogCache } from "~/lib/use-namecard-character-catalog"
 import CommunityCardsPage from "~/pages/community/community-cards-page"
-import { makeNamecardCharacterCatalog } from "@/mocks/data/characters"
+import {
+  makeNamecardCharacterCandidates,
+  makeNamecardCharacterCatalog,
+} from "@/mocks/data/characters"
 import { makeCardPage } from "@/mocks/data/namecards"
 
 const elementScrollToDescriptor = Object.getOwnPropertyDescriptor(
@@ -27,6 +30,7 @@ const apiMocks = vi.hoisted(() => ({
   sendPublicCard: vi.fn(),
   getNamecardReactions: vi.fn(),
   getNamecardCharacterCatalog: vi.fn(),
+  getNamecardCharacterCandidates: vi.fn(),
   getNamecardTagSuggestions: vi.fn(),
   setNamecardCardTags: vi.fn(),
   addNamecardReaction: vi.fn(),
@@ -57,6 +61,7 @@ vi.mock("~/lib/api", async (importOriginal) => {
     getNamecardPage: apiMocks.getNamecardPage,
     getPublicCard: apiMocks.getPublicCard,
     getNamecardCharacterCatalog: apiMocks.getNamecardCharacterCatalog,
+    getNamecardCharacterCandidates: apiMocks.getNamecardCharacterCandidates,
     getNamecardTagSuggestions: apiMocks.getNamecardTagSuggestions,
     setNamecardCardTags: apiMocks.setNamecardCardTags,
     requestCardExchange: apiMocks.requestCardExchange,
@@ -216,6 +221,10 @@ describe("CommunityCardsPage", () => {
     apiMocks.getNamecardCharacterCatalog.mockReturnValue({
       send: apiMocks.sendCharacterCatalog,
     })
+    apiMocks.getNamecardCharacterCandidates.mockImplementation((params) => ({
+      send: () =>
+        Promise.resolve(makeNamecardCharacterCandidates(params ?? {})),
+    }))
     Object.defineProperty(HTMLElement.prototype, "scrollTo", {
       configurable: true,
       value: vi.fn(),
@@ -1760,7 +1769,7 @@ describe("CommunityCardsPage", () => {
     )
 
     await user.click(screen.getByRole("textbox", { name: "搜索担当角色" }))
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(await screen.findByRole("checkbox", { name: /天海春香/ }))
     await user.click(screen.getByRole("checkbox", { name: /同时包含/ }))
     await user.click(screen.getByRole("textbox", { name: "搜索企划" }))
     await user.click(screen.getByRole("checkbox", { name: /本家/ }))
