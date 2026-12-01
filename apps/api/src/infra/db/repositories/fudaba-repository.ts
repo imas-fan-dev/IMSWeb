@@ -4805,42 +4805,66 @@ export class SqlFudabaRepository implements FudabaRepository {
         };
     }
 
-    async randomOwnerlessCardMissingSeries(
+    /**
+     * Picks one ownerless wall card that still has missing fields.
+     *
+     * Weighted by the smallest useful unit of work: a card with no series (or
+     * no info at all) is most likely to need a supplement; a missing producer
+     * name or character comes next; only a missing group name is deliberately
+     * rare. Cards with all four fields filled are never returned.
+     */
+    async randomOwnerlessCardMissingInfo(
         viewerAccountId: string | null,
     ): Promise<number | null> {
         const row = await queryOne<{ card_number: number }>(
             this.database,
-            `SELECT card.card_number
-               FROM fudaba_cards card
-              WHERE card.owner_account_id IS NULL
-                AND card.deleted_at IS NULL
-                AND card.publication_status='published'
-                AND NOT EXISTS (
-                    SELECT 1 FROM fudaba_card_series series WHERE series.card_id=card.id
-                )
-                AND NOT EXISTS (
-                    SELECT 1 FROM fudaba_card_supplements open_supplement
-                     WHERE open_supplement.card_id=card.id
-                       AND open_supplement.state IN ('pending', 'approving')
-                )
-                AND NOT EXISTS (
-                    SELECT 1 FROM fudaba_card_claims open_claim
-                     WHERE open_claim.legacy_card_id=card.card_number
-                       AND open_claim.state IN ('pending', 'approving')
-                )
-                AND (
-                    CAST(? AS text) IS NULL
-                    OR NOT EXISTS (
-                        SELECT 1 FROM fudaba_card_supplements own_supplement
-                         WHERE own_supplement.card_id=card.id
-                           AND own_supplement.submitter_account_id=?
-                           AND own_supplement.state IN ('pending', 'approving')
+            `WITH candidates AS (
+                 SELECT card.card_number,
+                        NOT EXISTS (
+                            SELECT 1 FROM fudaba_card_series series
+                             WHERE series.card_id=card.id
+                        ) AS missing_series,
+                        NOT EXISTS (
+                            SELECT 1 FROM fudaba_card_favorite_characters favorite
+                             WHERE favorite.card_id=card.id
+                        ) AS missing_characters,
+                        btrim(COALESCE(card.producer_name, '')) = '' AS missing_producer,
+                        btrim(COALESCE(card.group_name, '')) = '' AS missing_group
+                   FROM fudaba_cards card
+                  WHERE card.owner_account_id IS NULL
+                    AND card.deleted_at IS NULL
+                    AND card.publication_status='published'
+                    AND NOT EXISTS (
+                        SELECT 1 FROM fudaba_card_supplements open_supplement
+                         WHERE open_supplement.card_id=card.id
+                           AND open_supplement.state IN ('pending', 'approving')
                     )
-                )
-              ORDER BY (
-                    SELECT COUNT(*) FROM fudaba_card_supplements seen
-                     WHERE seen.card_id=card.id
-                ) ASC, random()
+                    AND NOT EXISTS (
+                        SELECT 1 FROM fudaba_card_claims open_claim
+                         WHERE open_claim.legacy_card_id=card.card_number
+                           AND open_claim.state IN ('pending', 'approving')
+                    )
+                    AND (
+                        CAST(? AS text) IS NULL
+                        OR NOT EXISTS (
+                            SELECT 1 FROM fudaba_card_supplements own_supplement
+                             WHERE own_supplement.card_id=card.id
+                               AND own_supplement.submitter_account_id=?
+                               AND own_supplement.state IN ('pending', 'approving')
+                        )
+                    )
+             )
+             SELECT card_number
+               FROM candidates
+              WHERE missing_series
+                 OR missing_characters
+                 OR missing_producer
+                 OR missing_group
+              ORDER BY -ln(1 - random()) / CASE
+                  WHEN missing_series THEN 1000
+                  WHEN missing_characters OR missing_producer THEN 100
+                  ELSE 1
+              END
               LIMIT 1`,
             [viewerAccountId, viewerAccountId],
         );

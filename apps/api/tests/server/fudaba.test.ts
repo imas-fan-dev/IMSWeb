@@ -2240,6 +2240,34 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
             );
         });
 
+        postgresTest('random supplement ignores cards whose four fields are all filled', async () => {
+            const { database, platform, fudaba } = await fixture();
+            const owner = 'filled-wall-owner';
+            await platform.createAccountWithProfile(account(owner));
+            await fudaba.createCard(
+                makeFudabaCardInput('wall-filled-info', owner, {
+                    producerName: 'Filled Producer',
+                    groupName: 'Filled Group',
+                    seriesCodes: ['765'],
+                    favoriteCharacterIds: [900_001]
+                })
+            );
+            await database
+                .prepare(
+                    `UPDATE fudaba_cards
+                        SET owner_account_id=NULL, trade_note=NULL, exchange_mode='none'
+                      WHERE id=?`
+                )
+                .bind('wall-filled-info')
+                .run();
+
+            assert.equal(
+                await fudaba.randomOwnerlessCardMissingInfo(null),
+                null,
+                '四项都填写完整的名片不能进入随机补充'
+            );
+        });
+
         postgresTest('real PostgreSQL counts the wall backlog and picks a card nobody has supplemented', async () => {
             const { database, platform, fudaba } = await fixture();
             const viewer = 'wall-insights-viewer';
@@ -2274,11 +2302,11 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
             assert.equal(summary.claimed, 0);
             assert.equal(summary.supplements_pending, 0);
 
-            const picked = await fudaba.randomOwnerlessCardMissingSeries(other);
+            const picked = await fudaba.randomOwnerlessCardMissingInfo(other);
             assert.equal(
                 typeof picked,
                 'number',
-                '只有缺少企划的那张卡能被抽中'
+                '仍有缺失信息（企划或支部 / 社团）的无主卡可以被抽中'
             );
 
             // 匿名档（认领/补充进度的分母）是 legacy 回填 + 游客投稿；注册卡不算。

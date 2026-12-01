@@ -1137,9 +1137,9 @@ export interface FudabaRepository {
         pageSize: number;
     }): Promise<NamecardContributorsPageRecord>;
     /**
-     * 随机挑一张缺少企划的无主名片，优先没人补充过的那些；没有可抽的返回 null。
+     * 随机挑一张仍有缺失信息的无主名片，按缺失字段的权重抽取；没有可抽的返回 null。
      */
-    randomOwnerlessCardMissingSeries(
+    randomOwnerlessCardMissingInfo(
         viewerAccountId: string | null,
     ): Promise<number | null>;
     listLegacyNamecardClaimStatuses(

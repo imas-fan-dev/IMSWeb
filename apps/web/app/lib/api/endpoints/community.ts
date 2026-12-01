@@ -107,7 +107,7 @@ export function getNamecardContributors(page = 1) {
   )
 }
 
-/** 抽一张缺少企划的无主名片；池子空了返回 404 `FUDABA_NO_OWNERLESS_CARD`。 */
+/** 抽一张仍有缺失信息的无主名片；池子空了返回 404 `FUDABA_NO_OWNERLESS_CARD`。 */
 export function getRandomOwnerlessCard() {
   return apiClient.Get(
     apiPath("/cards/random-ownerless"),

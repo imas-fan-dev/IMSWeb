@@ -7,7 +7,7 @@ import { services } from "@/middleware/hono-context";
 import type { Context } from "hono";
 
 /**
- * 抽一张缺少企划的无主名片：优先没人补充过的，其次随机。
+ * 抽一张仍有缺失信息的无主名片：按缺失字段的权重随机。
  * 前端拿编号走 `?card=` 深链，认领/补充按钮就在那张卡的详情里。
  */
 export async function handleGetRandomOwnerlessCard(
@@ -15,7 +15,7 @@ export async function handleGetRandomOwnerlessCard(
 ): Promise<Response> {
     const repository = services(c).fudaba;
     const cardNumber = repository
-        ? await repository.randomOwnerlessCardMissingSeries(
+        ? await repository.randomOwnerlessCardMissingInfo(
               c.get("platformUser")?.id ?? null,
           )
         : null;

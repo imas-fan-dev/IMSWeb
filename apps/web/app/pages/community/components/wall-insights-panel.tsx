@@ -99,7 +99,7 @@ function ProgressRow({
 
 /**
  * 名片墙顶部的维护面板：认领/补充进度、贡献榜前三、完整榜单与当前用户的贡献，
- * 以及一个「随机找一张缺企划的无主名片」的入口。可以折叠，选择记在本地。
+ * 以及一个「随机找一张仍有缺失信息的无主名片」的入口。可以折叠，选择记在本地。
  */
 export function WallInsightsPanel({
   onPickCard,
@@ -157,7 +157,7 @@ export function WallInsightsPanel({
     } catch (error) {
       toast.error(
         isApiError(error)
-          ? "暂时没有缺少企划的无主名片了"
+          ? "暂时没有需要补充信息的无主名片了"
           : "抽取名片失败，请重试"
       )
     } finally {

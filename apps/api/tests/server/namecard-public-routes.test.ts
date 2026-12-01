@@ -130,7 +130,7 @@ function fixture(overrides: {
                 viewer: null,
             } as Awaited<ReturnType<FudabaRepository['wallInsights']>>;
         },
-        async randomOwnerlessCardMissingSeries() {
+        async randomOwnerlessCardMissingInfo() {
             return 42;
         },
         async listCardPagesBatchByNumbers(numbers) {
@@ -346,7 +346,7 @@ test('the random pick returns a number or the no-card error', async () => {
 
     const none = fixture({
         fudaba: {
-            async randomOwnerlessCardMissingSeries() {
+            async randomOwnerlessCardMissingInfo() {
                 return null;
             },
         },
