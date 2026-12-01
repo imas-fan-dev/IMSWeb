@@ -149,9 +149,11 @@ function madeOnLabel(value: string | null): string {
 function FieldRow({
   label,
   children,
+  size,
 }: {
   label: string
   children: React.ReactNode
+  size?: "tall"
 }) {
   const { ref: valueRef, fade } = useCardFieldFade(children)
   return (
@@ -162,6 +164,7 @@ function FieldRow({
       <dd
         ref={valueRef}
         data-fade={fade}
+        data-size={size}
         className="card-field-scroll min-w-0 flex-1 text-sm/5 wrap-break-word"
       >
         {children}
@@ -566,14 +569,14 @@ export function NamecardDetailDialog({
                     <EmptyDash />
                   )}
                 </FieldRow>
-                <FieldRow label="简介">
+                <FieldRow label="简介" size="tall">
                   {card && hasText(card.bio) ? (
                     <MultilineText text={card.bio} />
                   ) : (
                     <EmptyDash />
                   )}
                 </FieldRow>
-                <FieldRow label="交换说明">
+                <FieldRow label="交换说明" size="tall">
                   {card && hasText(card.tradeNote) ? (
                     <MultilineText text={card.tradeNote} />
                   ) : (

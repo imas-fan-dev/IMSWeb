@@ -99,6 +99,7 @@ describe("NamecardDetailDialog", () => {
     expect(third.tagName).toBe("P")
     expect(first.parentElement).toHaveClass("space-y-1")
     expect(first.parentElement?.querySelectorAll("p")).toHaveLength(3)
+    expect(first.closest("dd")).toHaveAttribute("data-size", "tall")
   })
 
   it("normalizes CRLF and whitespace-only blank lines", async () => {
