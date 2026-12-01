@@ -1,6 +1,7 @@
 import { LoaderCircleIcon, LockIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 
+import { NavigationLink } from "~/components/navigation/navigation-link"
 import { useRetainedValue } from "~/lib/use-retained-value"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Button } from "~/components/ui/button"
@@ -185,6 +186,7 @@ export function NamecardReviewDialog({
   const slots = diff ? diffImageSlots(diff.live, diff.pending) : []
   const fields = diff ? diffFields(diff.live, diff.pending, labels) : []
   const outcomeReason = diff ? reviewOutcomeReason(diff) : null
+  const ownerUid = diff?.ownerUid ?? card?.ownerUid ?? null
 
   return (
     <Dialog open={incomingCard !== null} onOpenChange={onOpenChange}>
@@ -193,9 +195,18 @@ export function NamecardReviewDialog({
           <DialogTitle>名片 #{card?.id ?? ""}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span className="inline-flex min-w-0 items-center gap-1">
-              <span className="truncate">
-                {card ? (card.producerName ?? `名片 #${card.id}`) : ""}
-              </span>
+              {ownerUid ? (
+                <NavigationLink
+                  to={`/user/${ownerUid}`}
+                  className="truncate underline-offset-2 hover:underline"
+                >
+                  {card?.producerName ?? `名片 #${card?.id ?? ""}`}
+                </NavigationLink>
+              ) : (
+                <span className="truncate">
+                  {card ? (card.producerName ?? `名片 #${card.id}`) : ""}
+                </span>
+              )}
               {card?.ownerAccountId ? <NamecardOwnerMark /> : null}
             </span>
             {card ? (

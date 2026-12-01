@@ -666,6 +666,7 @@ test.describe("namecard claim workflow", () => {
     producerReading: null,
     origin: "exchange",
     ownerAccountId: "platform-claimant",
+    ownerUid: 7,
     lockReason: null,
     reviewStatus: null,
     reviewReason: null,

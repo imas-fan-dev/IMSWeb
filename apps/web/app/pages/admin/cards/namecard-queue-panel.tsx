@@ -2,6 +2,7 @@ import { CheckIcon, ContactRoundIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { AdminEmptyState, AdminPanel } from "~/components/admin/admin-ui"
+import { NavigationLink } from "~/components/navigation/navigation-link"
 import { AdminPagination } from "~/components/admin/admin-pagination"
 import { NamecardOwnerMark } from "~/components/community/namecard-owner-mark"
 import { NamecardStatusBadge } from "~/components/community/namecard-status-badge"
@@ -77,9 +78,18 @@ export function NamecardQueuePanel({
                     <div className="flex flex-wrap items-center gap-3 p-4">
                       <div className="mr-auto">
                         <p className="flex items-center gap-1 font-medium">
-                          <span className="min-w-0 truncate">
-                            {card.producerName ?? `名片 #${card.id}`}
-                          </span>
+                          {card.ownerUid ? (
+                            <NavigationLink
+                              to={`/user/${card.ownerUid}`}
+                              className="min-w-0 truncate underline-offset-2 hover:underline"
+                            >
+                              {card.producerName ?? `名片 #${card.id}`}
+                            </NavigationLink>
+                          ) : (
+                            <span className="min-w-0 truncate">
+                              {card.producerName ?? `名片 #${card.id}`}
+                            </span>
+                          )}
                           {card.ownerAccountId ? <NamecardOwnerMark /> : null}
                         </p>
                         <div className="mt-1">

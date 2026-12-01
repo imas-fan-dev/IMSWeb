@@ -48,6 +48,7 @@ export interface CardMediaRecord {
     exchange_mode?: 'auto' | 'manual' | 'none';
     accent?: string | null;
     owner_account_id?: string | null;
+    ownerUid?: number | null;
     series_codes?: string[];
     credits?: FudabaCardCredit[];
 }
@@ -78,6 +79,7 @@ export interface NamecardDiffRecord {
     reviewStatus: 'pending' | 'rejected' | 'locked' | null;
     revision: number;
     ownerAccountId: string | null;
+    ownerUid: number | null;
     ownerDisplayName: string | null;
     lockReason: string | null;
     reviewReason: string | null;

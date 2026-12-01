@@ -23,6 +23,7 @@ function card(overrides: Record<string, unknown> = {}) {
     producerReading: null,
     origin: "exchange",
     ownerAccountId: null,
+    ownerUid: null,
     lockReason: null,
     reviewStatus: null,
     reviewReason: null,
@@ -53,6 +54,7 @@ function diffBody(overrides: Record<string, unknown> = {}) {
     reviewStatus: null,
     revision: 5,
     ownerAccountId: null,
+    ownerUid: null,
     ownerDisplayName: null,
     lockReason: "违规内容",
     reviewReason: null,
@@ -115,7 +117,14 @@ describe("AdminCardsPage review reasons", () => {
     installFetchMock(async (input) => {
       const url = new URL(String(input), "http://x")
       if (url.pathname.endsWith("/cards/793/diff")) return diffBody()
-      return cardsBody([card({ status: "locked", lockReason: "违规内容" })])
+      return cardsBody([
+        card({
+          status: "locked",
+          ownerAccountId: "account-1",
+          ownerUid: 7,
+          lockReason: "违规内容",
+        }),
+      ])
     })
     const user = userEvent.setup()
 
@@ -127,12 +136,17 @@ describe("AdminCardsPage review reasons", () => {
 
     expect(await screen.findByText("锁定理由")).toBeInTheDocument()
     expect(screen.getByText("违规内容")).toBeInTheDocument()
+    expect(
+      within(screen.getByRole("dialog")).getByRole("link", {
+        name: /ZheiZhei/,
+      })
+    ).toHaveAttribute("href", "/user/7")
   })
 
   it("puts the wall owner mark after the producer name only for owned cards", async () => {
     installFetchMock(async () =>
       cardsBody([
-        card({ ownerAccountId: "account-1" }),
+        card({ ownerAccountId: "account-1", ownerUid: 7 }),
         card({ id: 794, ownerAccountId: null }),
       ])
     )
@@ -147,6 +161,9 @@ describe("AdminCardsPage review reasons", () => {
     expect(
       within(ownedCard as HTMLElement).getByTitle("已绑定注册账号")
     ).toBeInTheDocument()
+    expect(
+      within(ownedCard as HTMLElement).getByRole("link", { name: "ZheiZhei" })
+    ).toHaveAttribute("href", "/user/7")
     expect(
       within(guestCard as HTMLElement).queryByTitle("已绑定注册账号")
     ).toBeNull()

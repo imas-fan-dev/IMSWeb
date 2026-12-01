@@ -27,6 +27,7 @@ function card(overrides: Record<string, unknown> = {}) {
     producerReading: null,
     origin: "exchange",
     ownerAccountId: null,
+    ownerUid: null,
     lockReason: null,
     reviewStatus: null,
     reviewReason: null,

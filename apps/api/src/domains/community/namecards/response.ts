@@ -120,6 +120,7 @@ interface NamecardRow {
     producer_name?: unknown;
     origin?: unknown;
     owner_account_id?: unknown;
+    ownerUid?: unknown;
     lockReason?: unknown;
     reviewStatus?: unknown;
     reviewReason?: unknown;
@@ -149,6 +150,12 @@ function responseId(value: unknown): NamecardResponseId {
     const id = typeof value === 'string' ? Number(value) : value;
     if (typeof id === 'number' && Number.isSafeInteger(id) && id > 0) return id;
     throw new Error('Namecard response has an invalid id');
+}
+
+function responseOptionalUid(value: unknown): number | null {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+        ? value
+        : null;
 }
 
 function responseOptionalString(value: unknown): string | null {
@@ -348,6 +355,7 @@ export function toAdminNamecardDiffResponse(
         reviewStatus: record.reviewStatus,
         revision: record.revision,
         ownerAccountId: record.ownerAccountId,
+        ownerUid: record.ownerUid,
         ownerDisplayName: record.ownerDisplayName,
         lockReason: record.lockReason,
         reviewReason: record.reviewReason,
@@ -370,6 +378,7 @@ export function toAdminNamecardResponse(
         producerName: responseOptionalString(row.producer_name),
         origin: responseOptionalString(row.origin) ?? 'legacy',
         ownerAccountId: responseOptionalString(row.owner_account_id),
+        ownerUid: responseOptionalUid(row.ownerUid),
         lockReason: responseOptionalString(row.lockReason),
         reviewStatus: responseReviewStatus(row.reviewStatus),
         reviewReason: responseOptionalString(row.reviewReason),

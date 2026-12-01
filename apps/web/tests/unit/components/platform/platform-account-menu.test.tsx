@@ -123,6 +123,10 @@ describe("PlatformAccountMenu", () => {
     expect(
       screen.getByRole("link", { name: /Platform Producer/ })
     ).toHaveAttribute("href", "/user/7")
+    expect(screen.getByRole("link", { name: "名片册" })).toHaveAttribute(
+      "href",
+      "/account/me/collection"
+    )
     await userEvent.click(screen.getByRole("button", { name: "退出帐号" }))
     expect(sessionMocks.logout).toHaveBeenCalledOnce()
   })

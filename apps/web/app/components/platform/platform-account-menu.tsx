@@ -2,6 +2,7 @@ import {
   CircleAlertIcon,
   CircleUserRoundIcon,
   CreditCardIcon,
+  LibraryBigIcon,
   LoaderCircleIcon,
   LogInIcon,
   LogOutIcon,
@@ -206,6 +207,17 @@ export function PlatformAccountMenu() {
             >
               <CreditCardIcon data-icon="inline-start" aria-hidden="true" />
               {t("platformAccount.namecards")}
+            </NavigationLink>
+            <NavigationLink
+              to="/account/me/collection"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "w-full",
+              })}
+            >
+              <LibraryBigIcon data-icon="inline-start" aria-hidden="true" />
+              {t("platformAccount.collection")}
             </NavigationLink>
             <NavigationLink
               to="/account/me/inbox"

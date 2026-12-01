@@ -696,6 +696,7 @@ type NamecardCardRow = {
     exchange_mode?: string | null;
     accent?: string | null;
     owner_account_id?: string | null;
+    owner_uid?: number | null;
     review_submitted_at?: string | Date | null;
     created_at: string | Date | null;
 };
@@ -965,6 +966,7 @@ export class SqlCoreRepository implements NamecardRepository {
                 : 'none',
             accent: row.accent ?? null,
             owner_account_id: row.owner_account_id ?? null,
+            ownerUid: row.owner_uid ?? null,
             // A pending revision is a queue item even though the live copy is
             // still published; the wall reads the database directly and is not
             // affected by how the queue labels the card.
@@ -1531,7 +1533,10 @@ export class SqlCoreRepository implements NamecardRepository {
     async listAdminCards(limit: number, offset: number, filter?: NamecardAdminFilter): Promise<NamecardSubmissionRecord[]> {
         const where = namecardAdminWhere(filter);
         const rows = await queryAll<NamecardCardRow>(this.database,
-            `SELECT ${NAMECARD_COLUMNS} FROM fudaba_cards
+            `SELECT ${NAMECARD_COLUMNS},
+                    (SELECT profile.uid FROM platform_profiles profile
+                      WHERE profile.account_id = fudaba_cards.owner_account_id) AS owner_uid
+               FROM fudaba_cards
              WHERE ${where.sql}
              ORDER BY CASE
                           WHEN publication_status IN ('pending', 'approving') OR review_status = 'pending' THEN 0
@@ -1592,6 +1597,12 @@ export class SqlCoreRepository implements NamecardRepository {
                 ? pendingNamecardPayload(row.pending_payload)
                 : null;
         const ownerAccountId = row.owner_account_id ?? null;
+        const [ownerDisplayName, ownerUid] = ownerAccountId
+            ? await Promise.all([
+                  this.accountLabel(this.database, ownerAccountId),
+                  this.accountUid(this.database, ownerAccountId)
+              ])
+            : [null, null];
         return {
             id: Number(row.card_number),
             status: toLegacyNamecardStatus(row.publication_status),
@@ -1599,9 +1610,8 @@ export class SqlCoreRepository implements NamecardRepository {
             reviewStatus: toNamecardReviewStatus(row.review_status),
             revision: Number(row.revision),
             ownerAccountId,
-            ownerDisplayName: ownerAccountId
-                ? await this.accountLabel(this.database, ownerAccountId)
-                : null,
+            ownerUid,
+            ownerDisplayName,
             lockReason: row.lock_reason ?? null,
             reviewReason: row.review_reason ?? null,
             live,
@@ -2997,6 +3007,18 @@ export class SqlCoreRepository implements NamecardRepository {
             unique
         );
         return new Map(rows.map((row) => [Number(row.id), row.name_cn]));
+    }
+
+    private async accountUid(
+        database: SqlDatabase,
+        accountId: string
+    ): Promise<number | null> {
+        const row = await queryOne<{ uid: number | string | null }>(database,
+            'SELECT uid FROM platform_profiles WHERE account_id=?',
+            [accountId]
+        );
+        const uid = row?.uid === null || row?.uid === undefined ? null : Number(row.uid);
+        return uid !== null && Number.isSafeInteger(uid) && uid > 0 ? uid : null;
     }
 
     private async accountLabel(

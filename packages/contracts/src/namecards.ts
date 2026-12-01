@@ -135,6 +135,8 @@ export const adminNamecardDiffSchema = exactJsonResponse({
   revision: z.number().int().nonnegative(),
   /** The account the card belongs to; null for an unclaimed row. */
   ownerAccountId: z.string().min(1).nullable(),
+  /** 公开主页地址使用 uid；它和 account id 都指向同一个帐号。 */
+  ownerUid: z.number().int().positive().nullable(),
   ownerDisplayName: z.string().min(1).nullable(),
   lockReason: z.string().min(1).nullable(),
   reviewReason: z.string().min(1).nullable(),
@@ -247,6 +249,8 @@ export const adminNamecardSchema = exactJsonResponse({
   origin: z.string().min(1),
   /** 绑定注册账号的 ID；游客投稿为 null。 */
   ownerAccountId: z.string().min(1).nullable(),
+  /** 公开主页地址使用的 uid；与 ownerAccountId 同源。 */
+  ownerUid: z.number().int().positive().nullable(),
   /** 锁定理由；只有 `locked` 状态的名片会带值。 */
   lockReason: z.string().min(1).nullable(),
   /**
