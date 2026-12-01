@@ -46,6 +46,9 @@
 
 ### 2.1 编辑类窗口
 
+担当角色选择器的分页候选、三种外壳、分组显示与选择语义见
+[名片担当角色选择器](namecard-character-picker.md)。
+
 | 入口 | 窗口 | 媒体 | 字段 | 动作 |
 | --- | --- | --- | --- | --- |
 | 个人名片管理（`account/me/namecards`） | `CardWorkspace`：`CardManager`（分组 / 经典两态，1:1 瓦片网格 + 角标 + 交换模式徽标）→ `CardEditor`（3xl） | `CardMediaGallery`：上传 + 拖动排序 + 替换 + 删除 + 旋转（预览区左上角两个按钮） | `CardFields` 13 项（身份四字段 + 团体标记来自 `NamecardIdentityFields`）；必填：制作人名称（团体名片改为选填、改由团体名称必填）、企划、至少一张图 | 首次 `createFudabaCard`；之后 `updateFudabaCard`；图片有改动先 `replaceFudabaCardMedia`；`deleteFudabaCard` |
