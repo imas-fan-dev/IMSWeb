@@ -8,7 +8,10 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router"
 
-import { AdminPageHeader } from "~/components/admin/admin-ui"
+import {
+  AdminPageHeader,
+  AdminResultsLayout,
+} from "~/components/admin/admin-ui"
 import { Button } from "~/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import {
@@ -278,7 +281,7 @@ export default function AdminNamecardManagePage() {
     deleteConfirm.submitting
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="NAMECARD MANAGEMENT"
         title="名片管理"
@@ -296,17 +299,28 @@ export default function AdminNamecardManagePage() {
         }
       />
 
-      <Tabs value={tab} onValueChange={changeTab}>
+      <Tabs
+        value={tab}
+        onValueChange={changeTab}
+        data-admin-results
+        className="min-w-0 admin-results:min-h-0 admin-results:flex-1"
+      >
         <TabsList aria-label="名片管理类型">
           <TabsTrigger value="feedback">反馈处理</TabsTrigger>
           <TabsTrigger value="advanced">信息修改</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="feedback" className="flex flex-col gap-7 pt-5">
+        <TabsContent
+          value="feedback"
+          className="min-w-0 flex-col gap-6 pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           <NamecardFeedbackQueue reloadToken={reloadToken} />
         </TabsContent>
 
-        <TabsContent value="advanced" className="flex flex-col gap-7 pt-5">
+        <TabsContent
+          value="advanced"
+          className="min-w-0 flex-col gap-6 pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           <NamecardAdminFilters
             query={draftQuery}
             onQueryChange={setDraftQuery}
@@ -403,6 +417,6 @@ export default function AdminNamecardManagePage() {
         confirmLabel="确认删除"
         variant="destructive"
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

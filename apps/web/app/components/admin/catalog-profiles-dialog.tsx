@@ -500,7 +500,7 @@ export function CatalogProfileEditor({
       <Body
         className={
           presentation === "panel"
-            ? "xl:[@media(min-height:44rem)]:min-h-0 xl:[@media(min-height:44rem)]:flex-1 xl:[@media(min-height:44rem)]:overflow-y-auto xl:[@media(min-height:44rem)]:overscroll-y-contain"
+            ? "admin-split:min-h-0 admin-split:flex-1 admin-split:overflow-y-auto admin-split:overscroll-y-contain"
             : undefined
         }
         {...(presentation === "panel"

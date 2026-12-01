@@ -8,6 +8,7 @@ import { useId, useState, type FormEvent } from "react"
 
 import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
+import { cn } from "~/lib/utils"
 
 /**
  * The footer shared by the admin namecard tables: a page readout, the
@@ -21,13 +22,17 @@ import { Input } from "~/components/ui/input"
 export function AdminPagination({
   page,
   totalPages,
+  total,
   disabled,
   onChange,
+  className,
 }: {
   page: number
   totalPages: number
+  total?: number
   disabled: boolean
   onChange: (page: number) => void
+  className?: string
 }) {
   const jumpInputId = useId()
   const lastPage = Math.max(1, totalPages)
@@ -38,7 +43,9 @@ export function AdminPagination({
     // Digit keys only, and never above the last page: the box mirrors the range
     // it can actually jump to instead of holding values submit would reject.
     const digits = value.replace(/\D/g, "").slice(0, maxDigits)
-    setJumpDraft(digits === "" ? "" : String(Math.min(Number(digits), lastPage)))
+    setJumpDraft(
+      digits === "" ? "" : String(Math.min(Number(digits), lastPage))
+    )
   }
 
   function submitJump(event: FormEvent<HTMLFormElement>) {
@@ -53,10 +60,22 @@ export function AdminPagination({
   }
 
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-muted-foreground">
-        第 {page} / {lastPage} 页
-      </p>
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-3",
+        className ?? "mt-5"
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+        {total !== undefined && !disabled ? (
+          <span>
+            共 {total} 条记录，第 {page} 页
+          </span>
+        ) : null}
+        <span>
+          第 {page} / {lastPage} 页
+        </span>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"

@@ -1,16 +1,28 @@
-import { CheckIcon, IdCardIcon, PlusIcon, XIcon } from "lucide-react"
+import { CheckIcon, IdCardIcon, XIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
 import {
   AdminFilterToolbar,
   AdminEmptyState,
-  AdminPanel,
+  AdminResultsPanel,
+  AdminResultsTable,
+  AdminRowActions,
+  AdminStatus,
+  AdminResultsLayout,
 } from "~/components/admin/admin-ui"
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table"
 import { AdminPagination } from "~/components/admin/admin-pagination"
 import { CheckboxFilterGroup, SearchField } from "~/components/admin/filter-bar"
 import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
 import { ReviewRowAction } from "./review-row-action"
 import { Badge } from "~/components/ui/badge"
+import { Button } from "~/components/ui/button"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
   getAdminFudabaReviewQueue,
@@ -284,7 +296,7 @@ export function ClaimReviewTab({ reloadToken = 0 }: { reloadToken?: number }) {
     supplementReject.submitting
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout nested>
       <AdminFilterToolbar collapsible>
         <div className="flex flex-wrap items-end gap-3">
           <SearchField
@@ -305,22 +317,38 @@ export function ClaimReviewTab({ reloadToken = 0 }: { reloadToken?: number }) {
         </div>
       </AdminFilterToolbar>
 
-      <AdminPanel
-        title="旧名片认领"
-        description={`名片认领与信息补充共用这一页 · 共 ${pageInfo.total} 条待审核记录`}
-        icon={IdCardIcon}
+      <AdminResultsPanel
+        footer={
+          <AdminPagination
+            total={pageInfo.total}
+            className="w-full"
+            page={page}
+            totalPages={pageInfo.totalPages}
+            disabled={loading}
+            onChange={(nextPage) => setPage(Math.max(1, nextPage))}
+          />
+        }
       >
-        <div aria-label="名片认领队列内容">
-          {loading ? (
-            <QueueSkeleton />
-          ) : error ? (
-            <AdminEmptyState
-              icon={IdCardIcon}
-              title="无法读取认领队列"
-              description="请确认管理会话有效，然后重试。"
-            />
-          ) : rows.length ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">
+        {loading ? (
+          <QueueSkeleton />
+        ) : error ? (
+          <AdminEmptyState
+            icon={IdCardIcon}
+            title="无法读取认领队列"
+            description="请确认管理会话有效，然后重试。"
+          />
+        ) : rows.length ? (
+          <AdminResultsTable label="名片认领队列内容">
+            <TableHeader>
+              <TableRow>
+                <TableHead>名片</TableHead>
+                <TableHead>类型</TableHead>
+                <TableHead>提交人</TableHead>
+                <TableHead>状态</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => {
                 const key =
                   row.type === "claim"
@@ -333,118 +361,118 @@ export function ClaimReviewTab({ reloadToken = 0 }: { reloadToken?: number }) {
                       row.card.producerName ||
                       `名片 #${row.card.cardNumber}`
                 return (
-                  <article
-                    key={key}
-                    className="relative overflow-hidden rounded-xl border"
-                  >
-                    <button
-                      type="button"
-                      className="relative block w-full cursor-zoom-in text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      aria-label={`查看${row.type === "claim" ? "名片认领" : "信息补充"} ${label} 的审核详情`}
-                      onClick={() => {
-                        if (row.type === "claim") setClaimRow(row)
-                        else setSupplementRow(row)
-                      }}
-                    >
-                      {row.type === "claim" ? (
-                        <NamecardMediaPreview
-                          pages={row.claim.legacyCard.pages}
-                          rotations={
-                            row.claim.targetCardId === null
-                              ? row.claim.payload.rotations
-                              : undefined
-                          }
-                          altBase={label}
-                        />
-                      ) : (
-                        <NamecardMediaPreview
-                          pages={row.card.pages}
-                          rotations={row.supplement.payload.rotations}
-                          altBase={label}
-                        />
-                      )}
-                    </button>
-                    <div className="flex flex-wrap items-center gap-3 p-4">
-                      <div className="mr-auto">
-                        <p className="font-medium">{label}</p>
-                        <div className="mt-1 flex flex-wrap items-center gap-2">
-                          <Badge variant="secondary">
-                            {row.type === "claim" ? (
-                              <IdCardIcon aria-hidden="true" />
-                            ) : (
-                              <PlusIcon aria-hidden="true" />
-                            )}
-                            {row.type === "claim" ? "名片认领" : "信息补充"}
-                          </Badge>
+                  <TableRow key={key}>
+                    <TableCell>
+                      <div className="flex min-w-48 items-center gap-3">
+                        <div className="w-20 shrink-0">
                           {row.type === "claim" ? (
-                            <span className="text-xs text-muted-foreground">
-                              {row.claim.claimant.displayName}
-                            </span>
-                          ) : null}
+                            <NamecardMediaPreview
+                              pages={row.claim.legacyCard.pages}
+                              rotations={
+                                row.claim.targetCardId === null
+                                  ? row.claim.payload.rotations
+                                  : undefined
+                              }
+                              altBase={label}
+                            />
+                          ) : (
+                            <NamecardMediaPreview
+                              pages={row.card.pages}
+                              rotations={row.supplement.payload.rotations}
+                              altBase={label}
+                            />
+                          )}
                         </div>
+                        <span className="max-w-56 truncate font-medium">
+                          {label}
+                        </span>
                       </div>
-                      <ReviewRowAction
-                        label="通过"
-                        icon={<CheckIcon />}
-                        pending={
-                          row.type === "claim"
-                            ? claimApprove.submitting &&
-                              claimApprove.target?.id === row.claim.id
-                            : supplementApprove.submitting &&
-                              supplementApprove.target?.id === row.supplement.id
-                        }
-                        disabled={submitting}
-                        onRequest={(trigger) =>
-                          row.type === "claim"
-                            ? claimApprove.requestAction(row.claim, trigger)
-                            : supplementApprove.requestAction(
-                                row.supplement,
-                                trigger
-                              )
-                        }
-                      />
-                      <ReviewRowAction
-                        label="驳回"
-                        icon={<XIcon />}
-                        variant="outline"
-                        pending={
-                          row.type === "claim"
-                            ? claimReject.submitting &&
-                              claimReject.target?.id === row.claim.id
-                            : supplementReject.submitting &&
-                              supplementReject.target?.id === row.supplement.id
-                        }
-                        disabled={submitting}
-                        onRequest={(trigger) =>
-                          row.type === "claim"
-                            ? claimReject.requestAction(row.claim, trigger)
-                            : supplementReject.requestAction(
-                                row.supplement,
-                                trigger
-                              )
-                        }
-                      />
-                    </div>
-                  </article>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">
+                        {row.type === "claim" ? "名片认领" : "信息补充"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {row.type === "claim"
+                        ? row.claim.claimant.displayName
+                        : "—"}
+                    </TableCell>
+                    <TableCell>
+                      <AdminStatus tone="warning">待审核</AdminStatus>
+                    </TableCell>
+                    <TableCell>
+                      <AdminRowActions>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-label={`查看${row.type === "claim" ? "名片认领" : "信息补充"} ${label} 的审核详情`}
+                          onClick={() => {
+                            if (row.type === "claim") setClaimRow(row)
+                            else setSupplementRow(row)
+                          }}
+                        >
+                          详情
+                        </Button>
+                        <ReviewRowAction
+                          label="通过"
+                          icon={<CheckIcon />}
+                          pending={
+                            row.type === "claim"
+                              ? claimApprove.submitting &&
+                                claimApprove.target?.id === row.claim.id
+                              : supplementApprove.submitting &&
+                                supplementApprove.target?.id ===
+                                  row.supplement.id
+                          }
+                          disabled={submitting}
+                          onRequest={(trigger) =>
+                            row.type === "claim"
+                              ? claimApprove.requestAction(row.claim, trigger)
+                              : supplementApprove.requestAction(
+                                  row.supplement,
+                                  trigger
+                                )
+                          }
+                        />
+                        <ReviewRowAction
+                          label="驳回"
+                          icon={<XIcon />}
+                          variant="outline"
+                          pending={
+                            row.type === "claim"
+                              ? claimReject.submitting &&
+                                claimReject.target?.id === row.claim.id
+                              : supplementReject.submitting &&
+                                supplementReject.target?.id ===
+                                  row.supplement.id
+                          }
+                          disabled={submitting}
+                          onRequest={(trigger) =>
+                            row.type === "claim"
+                              ? claimReject.requestAction(row.claim, trigger)
+                              : supplementReject.requestAction(
+                                  row.supplement,
+                                  trigger
+                                )
+                          }
+                        />
+                      </AdminRowActions>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </div>
-          ) : (
-            <AdminEmptyState
-              icon={CheckIcon}
-              title="没有待审核的认领或补充"
-              description="名片墙上的认领与补充提交后会显示在这里。"
-            />
-          )}
-        </div>
-      </AdminPanel>
-
-      <AdminPagination
-        page={page}
-        totalPages={pageInfo.totalPages}
-        disabled={loading}
-        onChange={(nextPage) => setPage(Math.max(1, nextPage))}
-      />
+            </TableBody>
+          </AdminResultsTable>
+        ) : (
+          <AdminEmptyState
+            icon={CheckIcon}
+            title="没有待审核的认领或补充"
+            description="名片墙上的认领与补充提交后会显示在这里。"
+          />
+        )}
+      </AdminResultsPanel>
 
       <ClaimReviewDialog
         claim={activeClaim?.claim ?? null}
@@ -509,7 +537,7 @@ export function ClaimReviewTab({ reloadToken = 0 }: { reloadToken?: number }) {
         onConfirm={() => void supplementReject.confirmAction()}
         confirmLabel="确认驳回"
       />
-    </div>
+    </AdminResultsLayout>
   )
 }
 

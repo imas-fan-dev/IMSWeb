@@ -850,9 +850,10 @@ export default function AdminLayout() {
         </aside>
         <main
           ref={mainRef}
+          data-admin-scroller
           aria-label="管理内容"
           tabIndex={0}
-          className="min-h-0 min-w-0 overflow-auto overscroll-contain bg-muted/20 px-4 py-7 sm:px-6 lg:px-8 lg:py-9 xl:px-10"
+          className="@container-size/admin min-h-0 min-w-0 overflow-auto overscroll-contain bg-muted/20 px-4 py-7 sm:px-6 lg:px-8 lg:py-9 xl:px-10"
         >
           <Outlet context={{ adminSession: data.user }} />
         </main>

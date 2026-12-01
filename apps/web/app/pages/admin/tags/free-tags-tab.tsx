@@ -7,7 +7,9 @@ import { AdminPagination } from "~/components/admin/admin-pagination"
 import {
   AdminEmptyState,
   AdminFilterToolbar,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
   adminControlClass,
 } from "~/components/admin/admin-ui"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
@@ -23,7 +25,6 @@ import {
 } from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -218,7 +219,7 @@ export function FreeTagsTab({ refreshSignal = 0 }: { refreshSignal?: number }) {
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout nested>
       <AdminFilterToolbar collapsible>
         <form
           className="flex flex-col gap-3 lg:flex-row lg:items-end"
@@ -287,10 +288,17 @@ export function FreeTagsTab({ refreshSignal = 0 }: { refreshSignal?: number }) {
         </form>
       </AdminFilterToolbar>
 
-      <AdminPanel
-        title="自由标签"
-        description={`共 ${pageInfo.total} 条记录，第 ${pageInfo.page} 页；可提升为预设、并入别名或屏蔽。`}
-        icon={TagsIcon}
+      <AdminResultsPanel
+        footer={
+          <AdminPagination
+            total={pageInfo.total}
+            className="w-full"
+            page={pageInfo.page}
+            totalPages={pageInfo.totalPages}
+            disabled={loading}
+            onChange={changePage}
+          />
+        }
       >
         {loading ? (
           <div className="flex flex-col gap-3" aria-busy="true">
@@ -320,72 +328,63 @@ export function FreeTagsTab({ refreshSignal = 0 }: { refreshSignal?: number }) {
             description="调整关键字，或等待用户在世界观名片上添加标签。"
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>标签</TableHead>
-                  <TableHead>使用次数</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
+          <AdminResultsTable label="自由标签记录">
+            <TableHeader>
+              <TableRow>
+                <TableHead>标签</TableHead>
+                <TableHead>使用次数</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((tag) => (
+                <TableRow key={tag.name}>
+                  <TableCell
+                    className="max-w-64 truncate font-medium"
+                    title={tag.name}
+                  >
+                    {tag.name}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums">
+                    {tag.count}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="flex flex-nowrap justify-end gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={saving}
+                        onClick={() => setPromoteTarget(tag)}
+                      >
+                        转为预设
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={saving}
+                        onClick={() => setMergeTarget(tag)}
+                      >
+                        并入预设
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        disabled={saving}
+                        onClick={() => setBlockTarget(tag)}
+                      >
+                        屏蔽
+                      </Button>
+                    </div>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((tag) => (
-                  <TableRow key={tag.name}>
-                    <TableCell
-                      className="max-w-64 truncate font-medium"
-                      title={tag.name}
-                    >
-                      {tag.name}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {tag.count}
-                    </TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="flex flex-nowrap justify-end gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={saving}
-                          onClick={() => setPromoteTarget(tag)}
-                        >
-                          转为预设
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={saving}
-                          onClick={() => setMergeTarget(tag)}
-                        >
-                          并入预设
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="destructive"
-                          disabled={saving}
-                          onClick={() => setBlockTarget(tag)}
-                        >
-                          屏蔽
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </AdminResultsTable>
         )}
-
-        <AdminPagination
-          page={pageInfo.page}
-          totalPages={pageInfo.totalPages}
-          disabled={loading}
-          onChange={changePage}
-        />
-      </AdminPanel>
+      </AdminResultsPanel>
 
       <PromoteTagDialog
         open={promoteTarget !== null}
@@ -416,6 +415,6 @@ export function FreeTagsTab({ refreshSignal = 0 }: { refreshSignal?: number }) {
         }}
         onSubmit={submitBlock}
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

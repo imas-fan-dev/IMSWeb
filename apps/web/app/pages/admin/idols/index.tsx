@@ -109,6 +109,7 @@ function CatalogWorkspace() {
       value: String(p.id),
       label: p.name,
     })) ?? []
+  const workspace = useRef<HTMLDivElement>(null)
   const listScroll = useRef<HTMLDivElement>(null)
   const details = useRef<HTMLDivElement>(null)
   const revealDetails = useRef(false)
@@ -175,11 +176,23 @@ function CatalogWorkspace() {
     if (!revealDetails.current || !details.current) return
     revealDetails.current = false
     if (
-      !window.matchMedia?.("(min-width: 80rem) and (min-height: 44rem)")
-        ?.matches
+      !workspace.current ||
+      getComputedStyle(workspace.current)
+        .getPropertyValue("--catalog-split")
+        .trim() !== "1"
     ) {
-      details.current.focus({ preventScroll: true })
-      details.current.scrollIntoView?.({ block: "start" })
+      const target = details.current
+      target.focus({ preventScroll: true })
+      const scroller = target.closest<HTMLElement>("[data-admin-scroller]")
+      if (scroller) {
+        const margin =
+          Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0
+        scroller.scrollTop +=
+          target.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top -
+          scroller.clientTop -
+          margin
+      }
     }
   })
 
@@ -247,7 +260,7 @@ function CatalogWorkspace() {
   }, [])
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 xl:[@media(min-height:44rem)]:h-full">
+    <div className="flex min-w-0 flex-col gap-5 admin-split:h-full">
       <AdminPageHeader
         eyebrow="IDOL CATALOG"
         title="角色档案"
@@ -280,7 +293,7 @@ function CatalogWorkspace() {
         }
       />
       <AdminFilterToolbar collapsible>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 @min-[40rem]/admin:grid-cols-2 @min-[56rem]/admin:grid-cols-4">
           <Field>
             <FieldLabel htmlFor="catalog-workspace-project">
               当前企划
@@ -402,7 +415,10 @@ function CatalogWorkspace() {
         </div>
       ) : catalog?.projects.length && projectScope && detailProject ? (
         <>
-          <div className="grid gap-5 xl:[@media(min-height:44rem)]:min-h-0 xl:[@media(min-height:44rem)]:flex-1 xl:[@media(min-height:44rem)]:grid-cols-[18rem_minmax(0,1fr)] xl:[@media(min-height:44rem)]:grid-rows-[minmax(0,1fr)]">
+          <div
+            ref={workspace}
+            className="grid gap-5 admin-split:min-h-0 admin-split:flex-1 admin-split:grid-cols-[18rem_minmax(0,1fr)] admin-split:grid-rows-[minmax(0,1fr)] admin-split:[--catalog-split:1]"
+          >
             <AdminPanel
               title={`${projectLabel} · ${kind === "character" ? "人物" : "组合与分组"}（${candidates.length}）`}
               className="min-h-0 min-w-0"
@@ -414,7 +430,7 @@ function CatalogWorkspace() {
                   role="region"
                   aria-label={kind === "character" ? "人物列表" : "组合列表"}
                   tabIndex={0}
-                  className="xl:[@media(min-height:44rem)]:flex-1 xl:[@media(min-height:44rem)]:overflow-y-auto xl:[@media(min-height:44rem)]:overscroll-y-contain"
+                  className="admin-split:flex-1 admin-split:overflow-y-auto admin-split:overscroll-y-contain"
                 >
                   {visible.map((owner) => {
                     const profile =

@@ -26,7 +26,16 @@ import {
   AdminEmptyState,
   AdminPageHeader,
   AdminPanel,
+  AdminResultsPanel,
+  AdminResultsTable,
+  AdminResultCount,
 } from "~/components/admin/admin-ui"
+import {
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table"
 import { RecommendationDraftPreview } from "./components/recommendation-draft-preview"
 import { RecommendationRow } from "./components/recommendation-row"
 
@@ -227,9 +236,14 @@ export function RecommendationManager() {
         </form>
       </AdminPanel>
 
-      <AdminPanel
+      <AdminResultsPanel
+        className="admin-results:max-h-[min(32rem,65cqh)]"
         title="已发布推荐"
-        description={`${data.data.length} 条推荐`}
+        footer={
+          !loading && !error ? (
+            <AdminResultCount total={data.data.length} />
+          ) : null
+        }
         icon={ImageIcon}
         contentClassName="pt-1"
       >
@@ -241,16 +255,26 @@ export function RecommendationManager() {
         ) : loading ? (
           <p className="py-6 text-sm text-muted-foreground">正在加载推荐</p>
         ) : data.data.length ? (
-          <div>
-            {data.data.map((recommendation) => (
-              <RecommendationRow
-                key={recommendation.id}
-                recommendation={recommendation}
-                deleting={deletingId === recommendation.id}
-                onDelete={() => void remove(recommendation)}
-              />
-            ))}
-          </div>
+          <AdminResultsTable label="推荐列表">
+            <TableHeader>
+              <TableRow>
+                <TableHead>推荐内容</TableHead>
+                <TableHead>发布者</TableHead>
+                <TableHead>发布日期</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.data.map((recommendation) => (
+                <RecommendationRow
+                  key={recommendation.id}
+                  recommendation={recommendation}
+                  deleting={deletingId === recommendation.id}
+                  onDelete={() => void remove(recommendation)}
+                />
+              ))}
+            </TableBody>
+          </AdminResultsTable>
         ) : (
           <AdminEmptyState
             icon={ImageIcon}
@@ -258,7 +282,7 @@ export function RecommendationManager() {
             description="使用上方表单发布第一条首页推荐。"
           />
         )}
-      </AdminPanel>
+      </AdminResultsPanel>
     </div>
   )
 }

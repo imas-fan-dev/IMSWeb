@@ -370,6 +370,7 @@ export function toAdminNamecardResponse(
         producerName: responseOptionalString(row.producer_name),
         origin: responseOptionalString(row.origin) ?? 'legacy',
         ownerAccountId: responseOptionalString(row.owner_account_id),
+        createdAt: responseTimestamp(row.created_at ?? null),
         lockReason: responseOptionalString(row.lockReason),
         reviewStatus: responseReviewStatus(row.reviewStatus),
         reviewReason: responseOptionalString(row.reviewReason),

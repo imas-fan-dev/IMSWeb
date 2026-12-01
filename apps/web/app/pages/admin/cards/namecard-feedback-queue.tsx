@@ -2,9 +2,23 @@ import { FlagIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { useSearchParams } from "react-router"
 
-import { AdminEmptyState, AdminPanel } from "~/components/admin/admin-ui"
+import {
+  AdminEmptyState,
+  AdminResultsPanel,
+  AdminResultsTable,
+  AdminRowActions,
+} from "~/components/admin/admin-ui"
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table"
 import { AdminPagination } from "~/components/admin/admin-pagination"
-import { Skeleton } from "~/components/ui/skeleton"
+import { Button } from "~/components/ui/button"
+import { feedbackReasonLabel } from "~/pages/community/exchange/components/namecard-feedback-model"
+import { NamecardQueueSkeleton } from "./namecard-queue-skeleton"
 import {
   getAdminNamecardFeedback,
   type AdminNamecardFeedback,
@@ -13,20 +27,6 @@ import {
 import { NamecardManageDialog } from "./namecard-manage-dialog"
 import { NamecardMediaPreview } from "./namecard-media-preview"
 
-function QueueSkeleton() {
-  return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">
-      {[0, 1, 2, 3].map((index) => (
-        <Skeleton key={index} className="h-64 rounded-xl" />
-      ))}
-    </div>
-  )
-}
-
-/**
- * The default face of the management entry: reports filed from the card wall.
- * Cards carry no actions — opening one shows the reported card in the editor.
- */
 /**
  * `reloadToken` lets the page header's refresh button re-read the queue:
  * the button lives outside this component but must refresh whatever tab
@@ -93,13 +93,20 @@ export function NamecardFeedbackQueue({
 
   return (
     <>
-      <AdminPanel
-        title="反馈队列"
-        description={`名片墙上提交的反馈 · 共 ${pageInfo.total} 条待处理`}
-        icon={FlagIcon}
+      <AdminResultsPanel
+        footer={
+          <AdminPagination
+            total={pageInfo.total}
+            className="w-full"
+            page={pageInfo.page}
+            totalPages={pageInfo.totalPages}
+            disabled={loading}
+            onChange={changePage}
+          />
+        }
       >
         {loading ? (
-          <QueueSkeleton />
+          <NamecardQueueSkeleton />
         ) : error ? (
           <AdminEmptyState
             icon={FlagIcon}
@@ -107,36 +114,66 @@ export function NamecardFeedbackQueue({
             description="请确认管理会话有效，然后刷新页面重试。"
           />
         ) : items.length ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">
-            {items.map((item) => (
-              <article
-                key={item.id}
-                data-feedback-id={item.id}
-                className="relative overflow-hidden rounded-xl border"
-              >
-                <button
-                  type="button"
-                  className="relative block w-full cursor-zoom-in text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  aria-label={`处理反馈 #${item.id}`}
-                  onClick={() => setOpenItem(item)}
-                >
-                  <NamecardMediaPreview
-                    pages={item.pages}
-                    altBase={`名片 #${item.cardNumber}`}
-                    pageCount={item.pageCount}
-                  />
-                </button>
-                <div className="flex flex-col gap-1 p-4">
-                  <p className="font-medium">
-                    {item.producerName ?? `名片 #${item.cardNumber}`}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    反馈人：{item.reporterName}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <AdminResultsTable label="反馈队列内容">
+            <TableHeader>
+              <TableRow>
+                <TableHead>名片</TableHead>
+                <TableHead>反馈人</TableHead>
+                <TableHead>反馈原因</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id} data-feedback-id={item.id}>
+                  <TableCell>
+                    <div className="flex min-w-48 items-center gap-3">
+                      <div className="w-20 shrink-0">
+                        <NamecardMediaPreview
+                          pages={item.pages}
+                          altBase={`名片 #${item.cardNumber}`}
+                          pageCount={item.pageCount}
+                        />
+                      </div>
+                      <div>
+                        <p className="max-w-56 truncate font-medium">
+                          {item.producerName ?? `名片 #${item.cardNumber}`}
+                        </p>
+                        <span className="text-xs text-muted-foreground">
+                          #{item.cardNumber}
+                        </span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>{item.reporterName}</TableCell>
+                  <TableCell>
+                    <p>{feedbackReasonLabel(item.reason)}</p>
+                    {item.detail ? (
+                      <p
+                        className="max-w-56 truncate text-xs text-muted-foreground"
+                        title={item.detail}
+                      >
+                        {item.detail}
+                      </p>
+                    ) : null}
+                  </TableCell>
+                  <TableCell>
+                    <AdminRowActions>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        aria-label={`处理反馈 #${item.id}`}
+                        onClick={() => setOpenItem(item)}
+                      >
+                        处理反馈
+                      </Button>
+                    </AdminRowActions>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </AdminResultsTable>
         ) : (
           <AdminEmptyState
             icon={FlagIcon}
@@ -144,14 +181,7 @@ export function NamecardFeedbackQueue({
             description="名片墙上提交的反馈会显示在这里。"
           />
         )}
-      </AdminPanel>
-
-      <AdminPagination
-        page={pageInfo.page}
-        totalPages={pageInfo.totalPages}
-        disabled={loading}
-        onChange={changePage}
-      />
+      </AdminResultsPanel>
 
       {openItem ? (
         <NamecardManageDialog

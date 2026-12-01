@@ -29,10 +29,10 @@ export function ReviewRowAction({
   return (
     <Button
       type="button"
-      size="icon-sm"
+      size="sm"
       variant={variant}
       aria-label={label}
-      title={label}
+      aria-busy={pending || undefined}
       disabled={disabled}
       onClick={(event) => onRequest(event.currentTarget)}
     >
@@ -41,6 +41,7 @@ export function ReviewRowAction({
       ) : (
         icon
       )}
+      {label}
     </Button>
   )
 }

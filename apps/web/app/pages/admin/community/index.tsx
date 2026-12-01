@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import {
+  AdminEditorActions,
   AdminPageHeader,
   AdminPanel,
   AdminField,
@@ -180,47 +181,44 @@ export default function AdminCommunity() {
         eyebrow="COMMUNITY"
         title="制作人社区"
         description="管理社区首页文字、入口与显示范围。"
-        actions={
-          <>
-            <Button
-              variant="outline"
-              disabled={busy || session !== null}
-              onClick={() => {
-                if (dirty && draft) setConfirmation({ kind: "reload" })
-                else reload()
-              }}
-            >
-              {busy && !draft ? "正在读取" : "重新读取"}
-            </Button>
-            {draft && (
-              <Button
-                disabled={
-                  busy || conflict || !loaded || !dirty || session !== null
-                }
-                onClick={() => void save()}
-              >
-                保存配置
-              </Button>
-            )}
-          </>
-        }
       />
+      <AdminEditorActions
+        status={
+          busy
+            ? "正在处理"
+            : !loaded
+              ? "读取失败，保存已禁用"
+              : conflict
+                ? "配置冲突，重新读取后才能保存"
+                : dirty
+                  ? "有未保存修改"
+                  : "已与服务器同步"
+        }
+      >
+        <Button
+          variant="outline"
+          disabled={busy || session !== null}
+          onClick={() => {
+            if (dirty && draft) setConfirmation({ kind: "reload" })
+            else reload()
+          }}
+        >
+          {busy && !draft ? "正在读取" : "重新读取"}
+        </Button>
+        {draft && (
+          <Button
+            disabled={busy || conflict || !loaded || !dirty || session !== null}
+            onClick={() => void save()}
+          >
+            保存配置
+          </Button>
+        )}
+      </AdminEditorActions>
       {message && (
         <p role="alert" className="wrap-anywhere">
           {message}
         </p>
       )}
-      <span role="status" className="text-sm text-muted-foreground">
-        {busy
-          ? "正在处理"
-          : !loaded
-            ? "读取失败，保存已禁用"
-            : conflict
-              ? "配置冲突，重新读取后才能保存"
-              : dirty
-                ? "有未保存修改"
-                : "已与服务器同步"}
-      </span>
       {draft && (
         <>
           <AdminPanel title="基础设置">

@@ -2,7 +2,6 @@ import { useRequest } from "alova/client"
 import {
   CheckIcon,
   ConstructionIcon,
-  HistoryIcon,
   ImageIcon,
   Trash2Icon,
   XIcon,
@@ -16,8 +15,11 @@ import { Skeleton } from "~/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import {
   AdminEmptyState,
+  AdminFilterToolbar,
   AdminPageHeader,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsScroll,
 } from "~/components/admin/admin-ui"
 import {
   approveChronicleMedia,
@@ -112,13 +114,13 @@ function PendingSection() {
             {items.map((item) => (
               <div
                 key={item.filename}
-                className="flex items-start gap-4 rounded-lg border bg-card p-4"
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-lg border bg-card p-3 @min-[36rem]/admin:grid-cols-[auto_minmax(0,1fr)_auto] @min-[36rem]/admin:gap-4 @min-[36rem]/admin:p-4"
               >
                 <NavigationLink
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block size-24 shrink-0 overflow-hidden rounded-md border bg-muted"
+                  className="block size-16 overflow-hidden rounded-md border bg-muted @min-[36rem]/admin:size-24"
                 >
                   <img
                     src={item.url}
@@ -127,10 +129,8 @@ function PendingSection() {
                     loading="lazy"
                   />
                 </NavigationLink>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">
-                    {item.filename}
-                  </p>
+                <div className="min-w-0 wrap-anywhere">
+                  <p className="text-sm font-medium">{item.filename}</p>
                   {item.uploader ? (
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       上传者：{item.uploader}
@@ -140,7 +140,7 @@ function PendingSection() {
                     <p className="text-xs text-muted-foreground">{item.time}</p>
                   ) : null}
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="col-span-2 flex flex-wrap justify-end gap-2 @min-[36rem]/admin:col-span-1">
                   <Button
                     type="button"
                     size="sm"
@@ -235,13 +235,13 @@ function UsedSection() {
             {items.map((item) => (
               <div
                 key={item.filename}
-                className="flex items-start gap-4 rounded-lg border bg-card p-4"
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-lg border bg-card p-3 @min-[36rem]/admin:grid-cols-[auto_minmax(0,1fr)_auto] @min-[36rem]/admin:gap-4 @min-[36rem]/admin:p-4"
               >
                 <NavigationLink
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block size-24 shrink-0 overflow-hidden rounded-md border bg-muted"
+                  className="block size-16 overflow-hidden rounded-md border bg-muted @min-[36rem]/admin:size-24"
                 >
                   <img
                     src={item.url}
@@ -250,12 +250,10 @@ function UsedSection() {
                     loading="lazy"
                   />
                 </NavigationLink>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">
-                    {item.filename}
-                  </p>
+                <div className="min-w-0 wrap-anywhere">
+                  <p className="text-sm font-medium">{item.filename}</p>
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="col-span-2 flex flex-wrap justify-end gap-2 @min-[36rem]/admin:col-span-1">
                   <Button
                     type="button"
                     size="sm"
@@ -278,38 +276,54 @@ function UsedSection() {
 
 export default function AdminChronicle() {
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="CHRONICLE REVIEW"
         title="活动纪年审核"
         description="审核活动纪年投稿与图片素材。"
         actions={
-          <NavigationLink href="/admin/chronicle/new">
-            <Button type="button" variant="outline">
-              新建编年史文章
-            </Button>
-          </NavigationLink>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<NavigationLink href="/admin/chronicle/new" />}
+          >
+            新建编年史文章
+          </Button>
         }
       />
 
-      <AdminPanel
-        title="审核队列"
-        description="待处理投稿与素材状态"
-        icon={HistoryIcon}
+      <Tabs
+        defaultValue="pending"
+        data-admin-results
+        className="min-w-0 gap-5 admin-results:min-h-0 admin-results:flex-1"
       >
-        <Tabs defaultValue="pending">
-          <TabsList>
+        <AdminFilterToolbar>
+          <TabsList aria-label="审核队列">
             <TabsTrigger value="pending">待审核</TabsTrigger>
             <TabsTrigger value="used">已通过</TabsTrigger>
           </TabsList>
-          <TabsContent value="pending">
-            <PendingSection />
-          </TabsContent>
-          <TabsContent value="used">
-            <UsedSection />
-          </TabsContent>
-        </Tabs>
-      </AdminPanel>
-    </div>
+        </AdminFilterToolbar>
+        <TabsContent
+          value="pending"
+          className="min-w-0 flex-col admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
+          <AdminResultsPanel>
+            <AdminResultsScroll aria-label="待审核素材">
+              <PendingSection />
+            </AdminResultsScroll>
+          </AdminResultsPanel>
+        </TabsContent>
+        <TabsContent
+          value="used"
+          className="min-w-0 flex-col admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
+          <AdminResultsPanel>
+            <AdminResultsScroll aria-label="已通过素材列表">
+              <UsedSection />
+            </AdminResultsScroll>
+          </AdminResultsPanel>
+        </TabsContent>
+      </Tabs>
+    </AdminResultsLayout>
   )
 }

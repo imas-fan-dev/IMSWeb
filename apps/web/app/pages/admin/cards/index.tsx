@@ -12,7 +12,10 @@ import { useSearchParams } from "react-router"
 
 import { Button } from "~/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
-import { AdminPageHeader } from "~/components/admin/admin-ui"
+import {
+  AdminPageHeader,
+  AdminResultsLayout,
+} from "~/components/admin/admin-ui"
 import { useConfirmAction } from "~/pages/admin/hooks/use-confirm-action"
 import { ActionConfirmDialog } from "./action-confirm-dialog"
 import { ClaimReviewTab } from "./claim-review-tab"
@@ -334,7 +337,7 @@ export default function AdminCardsPage() {
     unlockConfirm.submitting
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="NAMECARD REVIEW"
         title="制作人名片审核"
@@ -355,14 +358,21 @@ export default function AdminCardsPage() {
         }
       />
 
-      <Tabs defaultValue="guest">
+      <Tabs
+        defaultValue="guest"
+        data-admin-results
+        className="min-w-0 admin-results:min-h-0 admin-results:flex-1"
+      >
         <TabsList aria-label="名片审核类型">
           <TabsTrigger value="guest">投稿审核</TabsTrigger>
           <TabsTrigger value="messages">留言管理</TabsTrigger>
           <TabsTrigger value="claims">旧名片认领</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="guest" className="flex flex-col gap-7 pt-5">
+        <TabsContent
+          value="guest"
+          className="min-w-0 flex-col gap-6 pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           <NamecardAdminFilters
             query={draftQuery}
             onQueryChange={setDraftQuery}
@@ -464,10 +474,16 @@ export default function AdminCardsPage() {
           />
         </TabsContent>
 
-        <TabsContent value="messages" className="pt-5">
+        <TabsContent
+          value="messages"
+          className="min-w-0 flex-col pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           <MessagesPanel mode="admin" />
         </TabsContent>
-        <TabsContent value="claims" className="flex flex-col gap-7 pt-5">
+        <TabsContent
+          value="claims"
+          className="min-w-0 flex-col gap-6 pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           <ClaimReviewTab reloadToken={reloadToken} />
         </TabsContent>
       </Tabs>
@@ -506,6 +522,6 @@ export default function AdminCardsPage() {
         confirmLabel="确认解锁"
         variant="destructive"
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

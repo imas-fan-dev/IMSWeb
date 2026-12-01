@@ -1,6 +1,10 @@
-import {
-  NAMECARD_ADMIN_STATUS_LABELS,
-} from "~/components/community/namecard-status-labels"
+import { NAMECARD_ADMIN_STATUS_LABELS } from "~/components/community/namecard-status-labels"
+
+export const NAMECARD_ORIGIN_OPTIONS = [
+  { value: "exchange", label: "用户投稿" },
+  { value: "guest", label: "游客投稿" },
+  { value: "legacy", label: "历史投稿" },
+] as const
 
 /**
  * 名片状态的统一词汇表。

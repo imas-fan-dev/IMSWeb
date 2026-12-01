@@ -14,7 +14,9 @@ import {
   AdminEmptyState,
   AdminFilterToolbar,
   AdminPageHeader,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
   adminControlClass,
 } from "~/components/admin/admin-ui"
 import { NavigationLink } from "~/components/navigation/navigation-link"
@@ -33,7 +35,6 @@ import {
 } from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -183,7 +184,18 @@ export default function AdminPlatformUsersPage() {
     const row = document.getElementById(`platform-user-row-${highlightId}`)
     if (row) {
       row.focus({ preventScroll: true })
-      row.scrollIntoView?.({ block: "center" })
+      const results = row.closest<HTMLElement>("[data-slot=table-container]")
+      const scroller =
+        results && results.scrollHeight > results.clientHeight
+          ? results
+          : row.closest<HTMLElement>("[data-admin-scroller]")
+      if (scroller) {
+        const rowRect = row.getBoundingClientRect()
+        scroller.scrollTop +=
+          rowRect.top -
+          scroller.getBoundingClientRect().top -
+          (scroller.clientHeight - rowRect.height) / 2
+      }
       lastHighlighted.current = token
     }
   }, [
@@ -359,7 +371,7 @@ export default function AdminPlatformUsersPage() {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow={t("adminPlatformUsers.eyebrow")}
         title={t("adminPlatformUsers.title")}
@@ -472,12 +484,37 @@ export default function AdminPlatformUsersPage() {
           </AlertDescription>
         </Alert>
       ) : null}
-      <AdminPanel
-        title={t("adminPlatformUsers.title")}
-        description={t("adminPlatformUsers.pagination.total", {
-          total: pageInfo.total,
-        })}
-        icon={UserRoundIcon}
+      <AdminResultsPanel
+        footer={
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={page <= 1 || loading}
+              onClick={() => changePage(page - 1)}
+            >
+              <ArrowLeftIcon data-icon="inline-start" />
+              {t("adminPlatformUsers.pagination.previous")}
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {pageInfo.totalPages
+                ? t("adminPlatformUsers.pagination.pageOf", {
+                    page,
+                    totalPages: pageInfo.totalPages,
+                  })
+                : t("adminPlatformUsers.pagination.noRecords")}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!pageInfo.hasNextPage || loading}
+              onClick={() => changePage(page + 1)}
+            >
+              {t("adminPlatformUsers.pagination.next")}
+              <ArrowRightIcon data-icon="inline-end" />
+            </Button>
+          </div>
+        }
       >
         {loading ? (
           <div className="flex flex-col gap-3" aria-busy="true">
@@ -509,201 +546,160 @@ export default function AdminPlatformUsersPage() {
             description={t("adminPlatformUsers.table.emptyDescription")}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    {t("adminPlatformUsers.table.displayName")}
-                  </TableHead>
-                  <TableHead>{t("adminPlatformUsers.table.email")}</TableHead>
-                  <TableHead>{t("adminPlatformUsers.table.status")}</TableHead>
-                  <TableHead>
-                    {t("adminPlatformUsers.table.activeSessions")}
-                  </TableHead>
-                  <TableHead>
-                    {t("adminPlatformUsers.table.lastLogin")}
-                  </TableHead>
-                  <TableHead className="text-right">
-                    {t("adminPlatformUsers.table.actions")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map((user) => (
-                  <TableRow
-                    key={user.id}
-                    id={`platform-user-row-${user.id}`}
-                    tabIndex={-1}
-                    data-highlighted={
-                      user.id === highlightId ? "true" : undefined
-                    }
-                    className="focus-visible:outline-2 focus-visible:outline-primary data-[highlighted=true]:bg-primary/10"
-                  >
-                    <TableCell className="min-w-40 whitespace-normal">
-                      <p className="font-medium">
-                        <NavigationLink
-                          to={`/user/${user.uid}`}
-                          className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                          {user.displayName}
-                        </NavigationLink>{" "}
-                        <span className="font-mono text-xs font-normal text-muted-foreground">
-                          UID: {user.uid}
+          <AdminResultsTable label="平台用户记录">
+            <TableHeader>
+              <TableRow>
+                <TableHead>
+                  {t("adminPlatformUsers.table.displayName")}
+                </TableHead>
+                <TableHead>{t("adminPlatformUsers.table.email")}</TableHead>
+                <TableHead>{t("adminPlatformUsers.table.status")}</TableHead>
+                <TableHead>
+                  {t("adminPlatformUsers.table.activeSessions")}
+                </TableHead>
+                <TableHead>{t("adminPlatformUsers.table.lastLogin")}</TableHead>
+                <TableHead className="text-right">
+                  {t("adminPlatformUsers.table.actions")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {users.map((user) => (
+                <TableRow
+                  key={user.id}
+                  id={`platform-user-row-${user.id}`}
+                  tabIndex={-1}
+                  data-highlighted={
+                    user.id === highlightId ? "true" : undefined
+                  }
+                  className="focus-visible:outline-2 focus-visible:outline-primary data-[highlighted=true]:bg-primary/10"
+                >
+                  <TableCell className="min-w-40 whitespace-normal">
+                    <p className="font-medium">
+                      <NavigationLink
+                        to={`/user/${user.uid}`}
+                        className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                      >
+                        {user.displayName}
+                      </NavigationLink>{" "}
+                      <span className="font-mono text-xs font-normal text-muted-foreground">
+                        UID: {user.uid}
+                      </span>
+                      {user.pageSlug ? (
+                        <span className="ml-1 font-mono text-xs font-normal text-muted-foreground">
+                          [{user.pageSlug}]
                         </span>
-                        {user.pageSlug ? (
-                          <span className="ml-1 font-mono text-xs font-normal text-muted-foreground">
-                            [{user.pageSlug}]
-                          </span>
-                        ) : null}
-                      </p>
-                      <p className="font-mono text-xs break-all text-muted-foreground">
-                        {user.id}
-                      </p>
-                    </TableCell>
-                    <TableCell className="min-w-40 whitespace-normal">
-                      {user.email ?? t("adminPlatformUsers.detail.noEmail")}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          user.status === "suspended"
-                            ? "destructive"
-                            : user.status === "active"
-                              ? "secondary"
-                              : "outline"
+                      ) : null}
+                    </p>
+                    <p className="font-mono text-xs break-all text-muted-foreground">
+                      {user.id}
+                    </p>
+                  </TableCell>
+                  <TableCell className="min-w-40 whitespace-normal">
+                    {user.email ?? t("adminPlatformUsers.detail.noEmail")}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        user.status === "suspended"
+                          ? "destructive"
+                          : user.status === "active"
+                            ? "secondary"
+                            : "outline"
+                      }
+                    >
+                      {t(
+                        `adminPlatformUsers.statusLabel.${user.status}` as const
+                      )}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{user.activeSessionCount}</TableCell>
+                  <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
+                    {formatTime(
+                      user.lastLoginAt,
+                      t("adminPlatformUsers.detail.never")
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => setDetailUserId(user.id)}
+                      >
+                        {t("adminPlatformUsers.actions.detail")}
+                      </Button>
+                      {user.status === "suspended" ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={busy}
+                          onClick={(event) =>
+                            activateConfirm.requestAction(
+                              user,
+                              event.currentTarget
+                            )
+                          }
+                        >
+                          {t("adminPlatformUsers.actions.activate")}
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          disabled={busy}
+                          onClick={(event) =>
+                            suspendConfirm.requestAction(
+                              user,
+                              event.currentTarget
+                            )
+                          }
+                        >
+                          {t("adminPlatformUsers.actions.suspend")}
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={(event) =>
+                          logoutConfirm.requestAction(user, event.currentTarget)
                         }
                       >
-                        {t(
-                          `adminPlatformUsers.statusLabel.${user.status}` as const
-                        )}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{user.activeSessionCount}</TableCell>
-                    <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
-                      {formatTime(
-                        user.lastLoginAt,
-                        t("adminPlatformUsers.detail.never")
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex flex-wrap justify-end gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() => setDetailUserId(user.id)}
-                        >
-                          {t("adminPlatformUsers.actions.detail")}
-                        </Button>
-                        {user.status === "suspended" ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={busy}
-                            onClick={(event) =>
-                              activateConfirm.requestAction(
-                                user,
-                                event.currentTarget
-                              )
-                            }
-                          >
-                            {t("adminPlatformUsers.actions.activate")}
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="destructive"
-                            disabled={busy}
-                            onClick={(event) =>
-                              suspendConfirm.requestAction(
-                                user,
-                                event.currentTarget
-                              )
-                            }
-                          >
-                            {t("adminPlatformUsers.actions.suspend")}
-                          </Button>
-                        )}
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={busy}
-                          onClick={(event) =>
-                            logoutConfirm.requestAction(
-                              user,
-                              event.currentTarget
-                            )
-                          }
-                        >
-                          {t("adminPlatformUsers.actions.forceLogout")}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={
-                            busy ||
-                            !user.hasPassword ||
-                            user.status === "suspended"
-                          }
-                          title={
-                            user.hasPassword
-                              ? undefined
-                              : t(
-                                  "adminPlatformUsers.messages.resetUnavailable"
-                                )
-                          }
-                          onClick={(event) =>
-                            resetConfirm.requestAction(
-                              user,
-                              event.currentTarget
-                            )
-                          }
-                        >
-                          {t("adminPlatformUsers.actions.resetPassword")}
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                        {t("adminPlatformUsers.actions.forceLogout")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={
+                          busy ||
+                          !user.hasPassword ||
+                          user.status === "suspended"
+                        }
+                        title={
+                          user.hasPassword
+                            ? undefined
+                            : t("adminPlatformUsers.messages.resetUnavailable")
+                        }
+                        onClick={(event) =>
+                          resetConfirm.requestAction(user, event.currentTarget)
+                        }
+                      >
+                        {t("adminPlatformUsers.actions.resetPassword")}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </AdminResultsTable>
         )}
-      </AdminPanel>
-
-      <div className="flex items-center justify-between">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={page <= 1 || loading}
-          onClick={() => changePage(page - 1)}
-        >
-          <ArrowLeftIcon data-icon="inline-start" />
-          {t("adminPlatformUsers.pagination.previous")}
-        </Button>
-        <span className="text-xs text-muted-foreground">
-          {pageInfo.totalPages
-            ? t("adminPlatformUsers.pagination.pageOf", {
-                page,
-                totalPages: pageInfo.totalPages,
-              })
-            : t("adminPlatformUsers.pagination.noRecords")}
-        </span>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!pageInfo.hasNextPage || loading}
-          onClick={() => changePage(page + 1)}
-        >
-          {t("adminPlatformUsers.pagination.next")}
-          <ArrowRightIcon data-icon="inline-end" />
-        </Button>
-      </div>
+      </AdminResultsPanel>
 
       <UserDetailDialog
         userId={detailUserId}
@@ -787,6 +783,6 @@ export default function AdminPlatformUsersPage() {
         confirmLabel={t("adminPlatformUsers.confirm.unlinkLabel")}
         cancelLabel={t("adminPlatformUsers.confirm.cancel")}
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

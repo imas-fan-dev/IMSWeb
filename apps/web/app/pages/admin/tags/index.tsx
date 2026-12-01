@@ -2,16 +2,16 @@ import { RefreshCwIcon } from "lucide-react"
 import { useState } from "react"
 import { useSearchParams } from "react-router"
 
-import { AdminPageHeader } from "~/components/admin/admin-ui"
+import {
+  AdminPageHeader,
+  AdminResultsLayout,
+} from "~/components/admin/admin-ui"
 import { Button } from "~/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { BlocklistTab } from "./blocklist-tab"
 import { FreeTagsTab } from "./free-tags-tab"
 import { PresetTagsTab } from "./preset-tags-tab"
-import {
-  DEFAULT_TAG_LIBRARY_TAB,
-  tagLibraryTab,
-} from "./tag-library-model"
+import { DEFAULT_TAG_LIBRARY_TAB, tagLibraryTab } from "./tag-library-model"
 
 export function meta() {
   return [{ title: "标签管理 | IMSWeb" }]
@@ -32,7 +32,7 @@ export default function AdminTagLibraryPage() {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="NAMECARD TAGS"
         title="标签管理"
@@ -49,31 +49,45 @@ export default function AdminTagLibraryPage() {
         }
       />
 
-      <Tabs value={tab} onValueChange={changeTab}>
+      <Tabs
+        value={tab}
+        onValueChange={changeTab}
+        data-admin-results
+        className="min-w-0 admin-results:min-h-0 admin-results:flex-1"
+      >
         <TabsList aria-label="标签库分类">
           <TabsTrigger value="free">自由标签</TabsTrigger>
           <TabsTrigger value="presets">预设标签</TabsTrigger>
           <TabsTrigger value="blocklist">屏蔽词</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="free" className="flex flex-col gap-7 pt-5">
+        <TabsContent
+          value="free"
+          className="min-w-0 flex-col gap-6 pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           {tab === "free" ? (
             <FreeTagsTab refreshSignal={refreshSignal} />
           ) : null}
         </TabsContent>
 
-        <TabsContent value="presets" className="flex flex-col gap-7 pt-5">
+        <TabsContent
+          value="presets"
+          className="min-w-0 flex-col gap-6 pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           {tab === "presets" ? (
             <PresetTagsTab refreshSignal={refreshSignal} />
           ) : null}
         </TabsContent>
 
-        <TabsContent value="blocklist" className="flex flex-col gap-7 pt-5">
+        <TabsContent
+          value="blocklist"
+          className="min-w-0 flex-col gap-6 pt-3 admin-results:min-h-0 [&:not([hidden])]:flex"
+        >
           {tab === "blocklist" ? (
             <BlocklistTab refreshSignal={refreshSignal} />
           ) : null}
         </TabsContent>
       </Tabs>
-    </div>
+    </AdminResultsLayout>
   )
 }

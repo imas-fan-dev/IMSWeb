@@ -15,7 +15,9 @@ import { useDebouncedValue } from "~/lib/use-debounced-value"
 import {
   AdminEmptyState,
   AdminPageHeader,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
 } from "~/components/admin/admin-ui"
 import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
 import { Badge } from "~/components/ui/badge"
@@ -32,6 +34,13 @@ import {
 import { Field, FieldLabel } from "~/components/ui/field"
 import { cn } from "~/lib/utils"
 import { Input } from "~/components/ui/input"
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table"
 import {
   Select,
   SelectContent,
@@ -87,7 +96,10 @@ function iconPreview(
   if (draft.iconUrl) return { src: draft.iconUrl, letter }
   const slug = key.trim()
   if (!slug) return { src: null, letter }
-  return { src: `https://cdn.simpleicons.org/${encodeURIComponent(slug)}`, letter }
+  return {
+    src: `https://cdn.simpleicons.org/${encodeURIComponent(slug)}`,
+    letter,
+  }
 }
 
 /** 后台填的正则要能编译，否则名片编辑器会把它当成永远不匹配。 */
@@ -186,7 +198,9 @@ export default function AdminPlatformAccountKindsPage() {
     [pendingIconUrl]
   )
   const debouncedIcon = useDebouncedValue(draft?.icon ?? "", 400)
-  const preview = draft ? iconPreview(draft, debouncedIcon, pendingIconUrl) : null
+  const preview = draft
+    ? iconPreview(draft, debouncedIcon, pendingIconUrl)
+    : null
   const previewKey = `${pendingIconUrl ?? ""}|${debouncedIcon}|${draft?.iconUrl ?? ""}`
   const previewFailed = failedPreview === previewKey
   const patternIssue = draft ? patternError(draft.pattern) : null
@@ -223,7 +237,9 @@ export default function AdminPlatformAccountKindsPage() {
           await uploadAdminPlatformAccountKindIcon(savedId, icon).send()
           toast.success("图标已上传")
         } catch (error) {
-          toast.error(isApiError(error) ? error.message : "图标上传失败，请重试")
+          toast.error(
+            isApiError(error) ? error.message : "图标上传失败，请重试"
+          )
         }
         setReloadToken((token) => token + 1)
       }
@@ -250,44 +266,51 @@ export default function AdminPlatformAccountKindsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="PLATFORM ACCOUNTS"
         title="平台账号"
         description="维护可用于个人主页的平台：标识符、校验正则、品牌色与图标键。用户填报的内容按这里的规则校验。"
         actions={
           <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loading}
-            onClick={() => setReloadToken((token) => token + 1)}
-          >
-            <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
-            刷新
-          </Button>
-          <Button
-            type="button"
-            onClick={() => {
-              setCreating(true)
-              setDraft(emptyDraft())
-            }}
-          >
-            <PlusIcon data-icon="inline-start" aria-hidden="true" />
-            新增平台
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loading}
+              onClick={() => setReloadToken((token) => token + 1)}
+            >
+              <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
+              刷新
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setCreating(true)
+                setDraft(emptyDraft())
+              }}
+            >
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              新增平台
+            </Button>
           </div>
         }
       />
 
-      <AdminPanel
-        title="平台目录"
-        description={`共 ${kinds.length} 个平台，按排序值升序`}
-        icon={PencilIcon}
+      <AdminResultsPanel
+        footer={
+          !loading && !error ? (
+            <span className="text-sm text-muted-foreground">
+              共 {kinds.length} 个平台，按排序值升序
+            </span>
+          ) : null
+        }
       >
         {loading ? (
           <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-            <LoaderCircleIcon className="mr-2 size-4 animate-spin" aria-hidden="true" />
+            <LoaderCircleIcon
+              className="mr-2 size-4 animate-spin"
+              aria-hidden="true"
+            />
             正在载入
           </div>
         ) : error ? (
@@ -303,58 +326,92 @@ export default function AdminPlatformAccountKindsPage() {
             description="点击右上角【新增平台】开始配置。"
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-2 pr-3">标识符</th>
-                  <th className="py-2 pr-3">名称</th>
-                  <th className="py-2 pr-3">分组</th>
-                  <th className="py-2 pr-3">校验正则</th>
-                  <th className="py-2 pr-3">链接模板</th>
-                  <th className="py-2 pr-3">色值</th>
-                  <th className="py-2 pr-3">图标</th>
-                  <th className="py-2 pr-3">排序</th>
-                  <th className="py-2 pr-3">状态</th>
-                  <th className="py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {kinds.map((kind) => (
-                  <tr key={kind.id} className="border-t">
-                    <td className="py-2 pr-3 font-mono text-xs">{kind.id}</td>
-                    <td className="py-2 pr-3">{kind.name}</td>
-                    <td className="py-2 pr-3 text-muted-foreground">
-                      {GROUP_ITEMS.find((item) => item.value === kind.group)?.label}
-                    </td>
-                    <td className="max-w-56 truncate py-2 pr-3 font-mono text-xs">
-                      {kind.pattern}
-                    </td>
-                    <td className="max-w-56 truncate py-2 pr-3 font-mono text-xs">
-                      {kind.baseUrl ?? "—"}
-                    </td>
-                    <td className="py-2 pr-3">
-                      {kind.color ? (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+          <AdminResultsTable label="账号类型" className="table-fixed">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">平台</TableHead>
+                <TableHead
+                  scope="col"
+                  className="hidden @min-[48rem]/admin:table-cell"
+                >
+                  校验与链接
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="hidden w-28 @min-[54rem]/admin:table-cell"
+                >
+                  色值与图标
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="hidden w-16 @min-[54rem]/admin:table-cell"
+                >
+                  排序
+                </TableHead>
+                <TableHead scope="col" className="w-16">
+                  状态
+                </TableHead>
+                <TableHead scope="col" className="w-22 text-right">
+                  操作
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {kinds.map((kind) => {
+                const group = GROUP_ITEMS.find(
+                  (item) => item.value === kind.group
+                )?.label
+                return (
+                  <TableRow key={kind.id}>
+                    <TableCell className="whitespace-normal">
+                      <span className="block font-medium wrap-anywhere">
+                        {kind.name}
+                      </span>
+                      <span className="block font-mono text-xs wrap-anywhere text-muted-foreground">
+                        {kind.id}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {group}
+                      </span>
+                    </TableCell>
+                    <TableCell className="hidden font-mono text-xs @min-[48rem]/admin:table-cell">
+                      <span className="block truncate" title={kind.pattern}>
+                        {kind.pattern}
+                      </span>
+                      <span
+                        className="block truncate text-muted-foreground"
+                        title={kind.baseUrl ?? undefined}
+                      >
+                        {kind.baseUrl ?? "—"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="hidden font-mono text-xs @min-[54rem]/admin:table-cell">
+                      <span className="flex items-center gap-1.5">
+                        {kind.color && (
                           <span
                             aria-hidden="true"
-                            className="inline-block size-3 rounded-full border"
+                            className="size-3 shrink-0 rounded-full border"
                             style={{ backgroundColor: kind.color }}
                           />
-                          {kind.color}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="py-2 pr-3 font-mono text-xs">{kind.icon ?? "—"}</td>
-                    <td className="py-2 pr-3 font-mono text-xs">{kind.displayOrder}</td>
-                    <td className="py-2 pr-3">
+                        )}
+                        {kind.color ?? "—"}
+                      </span>
+                      <span
+                        className="block truncate text-muted-foreground"
+                        title={kind.icon ?? undefined}
+                      >
+                        {kind.icon ?? "—"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="hidden tabular-nums @min-[54rem]/admin:table-cell">
+                      {kind.displayOrder}
+                    </TableCell>
+                    <TableCell>
                       <Badge variant={kind.enabled ? "secondary" : "outline"}>
                         {kind.enabled ? "启用" : "停用"}
                       </Badge>
-                    </td>
-                    <td className="py-2">
+                    </TableCell>
+                    <TableCell>
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           type="button"
@@ -378,19 +435,24 @@ export default function AdminPlatformAccountKindsPage() {
                           <TrashIcon />
                         </Button>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </AdminResultsTable>
         )}
-      </AdminPanel>
+      </AdminResultsPanel>
 
-      <Dialog open={draft !== null} onOpenChange={(open) => !open && setDraft(null)}>
+      <Dialog
+        open={draft !== null}
+        onOpenChange={(open) => !open && setDraft(null)}
+      >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{creating ? "新增平台" : `编辑 ${draft?.name ?? ""}`}</DialogTitle>
+            <DialogTitle>
+              {creating ? "新增平台" : `编辑 ${draft?.name ?? ""}`}
+            </DialogTitle>
           </DialogHeader>
           <DialogBody className="grid gap-4 sm:grid-cols-2">
             <Field>
@@ -458,10 +520,14 @@ export default function AdminPlatformAccountKindsPage() {
                 placeholder="https://example.com/{value}"
                 className="font-mono"
                 aria-invalid={templateIssue ? true : undefined}
-                onChange={(event) => patch({ baseUrl: event.currentTarget.value })}
+                onChange={(event) =>
+                  patch({ baseUrl: event.currentTarget.value })
+                }
               />
               {templateIssue ? (
-                <span className="text-xs text-destructive">{templateIssue}</span>
+                <span className="text-xs text-destructive">
+                  {templateIssue}
+                </span>
               ) : null}
             </Field>
             <Field className="sm:col-span-2">
@@ -473,7 +539,9 @@ export default function AdminPlatformAccountKindsPage() {
                 placeholder="^[A-Za-z0-9_-]{1,32}$"
                 className="font-mono"
                 aria-invalid={patternIssue ? true : undefined}
-                onChange={(event) => patch({ pattern: event.currentTarget.value })}
+                onChange={(event) =>
+                  patch({ pattern: event.currentTarget.value })
+                }
               />
               {patternIssue ? (
                 <span className="text-xs text-destructive">{patternIssue}</span>
@@ -491,7 +559,9 @@ export default function AdminPlatformAccountKindsPage() {
                 maxLength={7}
                 placeholder="#ff6699"
                 className="font-mono"
-                onChange={(event) => patch({ color: event.currentTarget.value })}
+                onChange={(event) =>
+                  patch({ color: event.currentTarget.value })
+                }
               />
             </Field>
             <Field>
@@ -551,7 +621,8 @@ export default function AdminPlatformAccountKindsPage() {
                 ) : null}
               </div>
               <p className="text-xs text-muted-foreground">
-                只收带透明通道的 PNG、WebP、AVIF、GIF 或 SVG；重传会直接替换现有文件。没有上传时按图标键取
+                只收带透明通道的 PNG、WebP、AVIF、GIF 或
+                SVG；重传会直接替换现有文件。没有上传时按图标键取
                 <NavigationLink
                   href="https://simpleicons.org/"
                   className="mx-0.5 underline underline-offset-2"
@@ -566,7 +637,9 @@ export default function AdminPlatformAccountKindsPage() {
                 checked={draft?.enabled ?? true}
                 onCheckedChange={(checked) =>
                   setDraft((current) =>
-                    current ? { ...current, enabled: checked === true } : current
+                    current
+                      ? { ...current, enabled: checked === true }
+                      : current
                   )
                 }
               />
@@ -574,7 +647,11 @@ export default function AdminPlatformAccountKindsPage() {
             </label>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setDraft(null)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDraft(null)}
+            >
               取消
             </Button>
             <Button
@@ -598,6 +675,6 @@ export default function AdminPlatformAccountKindsPage() {
         submitting={false}
         onConfirm={() => void remove()}
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

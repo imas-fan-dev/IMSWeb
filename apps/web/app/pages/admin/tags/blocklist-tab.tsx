@@ -14,6 +14,9 @@ import {
   AdminEmptyState,
   AdminFilterToolbar,
   AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
   adminControlClass,
 } from "~/components/admin/admin-ui"
 import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
@@ -23,7 +26,6 @@ import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -242,7 +244,7 @@ export function BlocklistTab({
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout nested>
       <AdminFilterToolbar collapsible>
         <form
           className="flex flex-col gap-3 lg:flex-row lg:items-end"
@@ -276,6 +278,15 @@ export function BlocklistTab({
               ) : null}
             </div>
           </label>
+          <Button
+            type="button"
+            size="sm"
+            disabled={saving || deleting || removingMatches}
+            onClick={openCreate}
+          >
+            <PlusIcon data-icon="inline-start" />
+            新增屏蔽词
+          </Button>
         </form>
       </AdminFilterToolbar>
 
@@ -320,20 +331,16 @@ export function BlocklistTab({
         </AdminPanel>
       ) : null}
 
-      <AdminPanel
-        title="屏蔽词"
-        description={`共 ${pageInfo.total} 条记录，第 ${pageInfo.page} 页；只阻止新建标签。`}
-        icon={BanIcon}
-        action={
-          <Button
-            type="button"
-            size="sm"
-            disabled={saving || deleting || removingMatches}
-            onClick={openCreate}
-          >
-            <PlusIcon data-icon="inline-start" />
-            新增屏蔽词
-          </Button>
+      <AdminResultsPanel
+        footer={
+          <AdminPagination
+            total={pageInfo.total}
+            className="w-full"
+            page={pageInfo.page}
+            totalPages={pageInfo.totalPages}
+            disabled={loading}
+            onChange={changePage}
+          />
         }
       >
         {loading ? (
@@ -364,80 +371,71 @@ export function BlocklistTab({
             description="新增屏蔽词后，新建标签会被立刻拒绝。"
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>屏蔽词</TableHead>
-                  <TableHead>匹配方式</TableHead>
-                  <TableHead>创建时间</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
+          <AdminResultsTable label="屏蔽词记录">
+            <TableHeader>
+              <TableRow>
+                <TableHead>屏蔽词</TableHead>
+                <TableHead>匹配方式</TableHead>
+                <TableHead>创建时间</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell
+                    className="max-w-72 truncate font-mono text-sm"
+                    title={item.pattern}
+                  >
+                    {item.pattern}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={item.isRegex ? "default" : "secondary"}>
+                      {item.isRegex ? "正则" : "包含"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                    {formatTagTimestamp(item.createdAt)}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="flex flex-nowrap justify-end gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={saving || deleting || removingMatches}
+                        onClick={() => openEdit(item)}
+                      >
+                        <PencilIcon data-icon="inline-start" />
+                        编辑
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={saving || deleting || removingMatches}
+                        onClick={() => setRemoveMatchesTarget(item)}
+                      >
+                        <Trash2Icon data-icon="inline-start" />
+                        移除命中
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        disabled={saving || deleting || removingMatches}
+                        onClick={() => setDeleteTarget(item)}
+                      >
+                        删除
+                      </Button>
+                    </div>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell
-                      className="max-w-72 truncate font-mono text-sm"
-                      title={item.pattern}
-                    >
-                      {item.pattern}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={item.isRegex ? "default" : "secondary"}>
-                        {item.isRegex ? "正则" : "包含"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {formatTagTimestamp(item.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="flex flex-nowrap justify-end gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={saving || deleting || removingMatches}
-                          onClick={() => openEdit(item)}
-                        >
-                          <PencilIcon data-icon="inline-start" />
-                          编辑
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={saving || deleting || removingMatches}
-                          onClick={() => setRemoveMatchesTarget(item)}
-                        >
-                          <Trash2Icon data-icon="inline-start" />
-                          移除命中
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="destructive"
-                          disabled={saving || deleting || removingMatches}
-                          onClick={() => setDeleteTarget(item)}
-                        >
-                          删除
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </AdminResultsTable>
         )}
-
-        <AdminPagination
-          page={pageInfo.page}
-          totalPages={pageInfo.totalPages}
-          disabled={loading}
-          onChange={changePage}
-        />
-      </AdminPanel>
+      </AdminResultsPanel>
 
       <BlocklistEditorDialog
         open={editorOpen}
@@ -489,6 +487,6 @@ export function BlocklistTab({
         submitting={deleting}
         onConfirm={() => void confirmDelete()}
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

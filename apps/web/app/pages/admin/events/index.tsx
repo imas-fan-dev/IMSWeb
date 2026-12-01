@@ -23,11 +23,24 @@ import {
   AdminPageHeader,
   AdminFilterToolbar,
   AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsScroll,
+  AdminResultsTable,
+  AdminResultCount,
+  AdminRowActions,
   adminControlClass,
 } from "~/components/admin/admin-ui"
 import { editorialCoverStyle } from "~/components/editorial/editorial-cover"
 import { Badge } from "~/components/ui/badge"
 import { Button } from "~/components/ui/button"
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table"
 import { Input } from "~/components/ui/input"
 import {
   Select,
@@ -224,7 +237,7 @@ export default function AdminEventsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="EDITORIAL CONTENT"
         title="文章"
@@ -392,103 +405,132 @@ export default function AdminEventsPage() {
       ) : null}
 
       {!loading && !error && tab === "articles" ? (
-        <AdminPanel
-          title="文章工作台"
-          description="快速定位内容、检查发布状态，并进入全页编辑器。"
-          contentClassName="px-0"
+        <AdminResultsPanel
+          footer={<AdminResultCount total={filteredPosts.length} />}
         >
           {filteredPosts.length ? (
-            <div className="divide-y">
-              {filteredPosts.map((post) => {
-                const readiness = articleReadiness(post)
-                const imageUrl = post.cover_url ?? post.image_url
-                const publishedAt = stringValue(post.published_at)
-                return (
-                  <article
-                    key={post.id}
-                    className="group grid gap-4 p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)_auto] sm:items-center sm:px-5"
-                  >
-                    <div className="aspect-16/10 overflow-hidden rounded-lg border bg-muted/40">
-                      {imageUrl ? (
-                        <img
-                          src={imageUrl}
-                          alt=""
-                          className="size-full object-cover"
-                          style={editorialCoverStyle(post.cover_transform)}
-                        />
-                      ) : (
-                        <div className="grid size-full place-items-center text-muted-foreground">
-                          <ImageIcon className="size-5" />
+            <AdminResultsTable label="文章列表">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>文章</TableHead>
+                  <TableHead>类型</TableHead>
+                  <TableHead>状态</TableHead>
+                  <TableHead>时间</TableHead>
+                  <TableHead className="text-right">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredPosts.map((post) => {
+                  const readiness = articleReadiness(post)
+                  const imageUrl = post.cover_url ?? post.image_url
+                  const publishedAt = stringValue(post.published_at)
+                  return (
+                    <TableRow key={post.id}>
+                      <TableCell>
+                        <div className="flex min-w-56 items-center gap-3">
+                          <div className="aspect-16/10 w-16 shrink-0 overflow-hidden rounded-lg border bg-muted/40">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt=""
+                                className="size-full object-cover"
+                                style={editorialCoverStyle(
+                                  post.cover_transform
+                                )}
+                              />
+                            ) : (
+                              <div className="grid size-full place-items-center text-muted-foreground">
+                                <ImageIcon className="size-5" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <NavigationLink
+                              href={`/admin/events/${post.id}`}
+                              className="block max-w-72 truncate font-medium hover:underline"
+                              title={post.title}
+                            >
+                              {post.title}
+                            </NavigationLink>
+                            <p
+                              className="max-w-72 truncate text-xs text-muted-foreground"
+                              title={post.summary ?? undefined}
+                            >
+                              {post.summary ||
+                                (post.source_url
+                                  ? "该文章会引导用户查看原页面。"
+                                  : "尚未填写文章摘要。")}
+                            </p>
+                          </div>
                         </div>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant={
-                            post.status === "published"
-                              ? "default"
-                              : "secondary"
-                          }
-                        >
-                          {statusLabel(post.status)}
-                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {" "}
                         <Badge variant="outline">{kindLabel(post.kind)}</Badge>
-                        <Badge
-                          variant={readiness.warning ? "secondary" : "outline"}
-                        >
-                          {readiness.label}
-                        </Badge>
-                        {selectedIds.has(Number(post.id)) ? (
-                          <Badge variant="outline">
-                            <StarIcon className="size-3" />
-                            首页精选
+                      </TableCell>
+                      <TableCell>
+                        {" "}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant={
+                              post.status === "published"
+                                ? "secondary"
+                                : "outline"
+                            }
+                          >
+                            {statusLabel(post.status)}
                           </Badge>
-                        ) : null}
-                      </div>
-                      <NavigationLink
-                        href={`/admin/events/${post.id}`}
-                        className="mt-2 block w-fit leading-6 font-semibold hover:text-primary hover:underline"
-                      >
-                        {post.title}
-                      </NavigationLink>
-                      <p className="mt-1 line-clamp-2 text-sm/6 text-muted-foreground">
-                        {post.summary ||
-                          (post.source_url
-                            ? "该文章会引导用户查看原页面。"
-                            : "尚未填写文章摘要。")}
-                      </p>
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        {publishedAt
-                          ? `发布于 ${formatDate(publishedAt)}`
-                          : `最近更新 ${formatDate(post.updated_at ?? post.created_at)}`}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 gap-2 sm:justify-self-end">
-                      <NavigationLink href={`/admin/events/${post.id}`}>
-                        <Button variant="outline" size="sm">
-                          <FilePenLineIcon data-icon="inline-start" />
-                          编辑
-                        </Button>
-                      </NavigationLink>
-                      <NavigationLink
-                        href={`/events/${post.id}`}
-                        target="_blank"
-                      >
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`打开${post.title}的公开页面`}
-                          title="查看公开页面"
-                        >
-                          <ExternalLinkIcon />
-                        </Button>
-                      </NavigationLink>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
+                          <Badge
+                            variant={
+                              readiness.warning ? "secondary" : "outline"
+                            }
+                          >
+                            {readiness.label}
+                          </Badge>
+                          {selectedIds.has(Number(post.id)) ? (
+                            <Badge variant="outline">
+                              <StarIcon className="size-3" />
+                              首页精选
+                            </Badge>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {" "}
+                        <p className="text-muted-foreground">
+                          {publishedAt
+                            ? `发布于 ${formatDate(publishedAt)}`
+                            : `最近更新 ${formatDate(post.updated_at ?? post.created_at)}`}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <AdminRowActions>
+                          <NavigationLink href={`/admin/events/${post.id}`}>
+                            <Button variant="outline" size="sm">
+                              <FilePenLineIcon data-icon="inline-start" />
+                              编辑
+                            </Button>
+                          </NavigationLink>
+                          <NavigationLink
+                            href={`/events/${post.id}`}
+                            target="_blank"
+                          >
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label={`打开${post.title}的公开页面`}
+                              title="查看公开页面"
+                            >
+                              <ExternalLinkIcon />
+                            </Button>
+                          </NavigationLink>
+                        </AdminRowActions>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </AdminResultsTable>
           ) : (
             <AdminEmptyState
               icon={FileTextIcon}
@@ -496,7 +538,7 @@ export default function AdminEventsPage() {
               description="尝试清除搜索词或调整筛选条件。"
             />
           )}
-        </AdminPanel>
+        </AdminResultsPanel>
       ) : null}
 
       {!loading && !error && tab === "spotlight" ? (
@@ -601,11 +643,15 @@ export default function AdminEventsPage() {
               </Button>
             </div>
           </AdminPanel>
-          <AdminPanel
+          <AdminResultsPanel
+            className="admin-results:max-h-[min(28rem,60cqh)]"
             title="添加已发布文章"
             description="加入后可以设置分类和首页显示顺序。"
           >
-            <div className="space-y-2">
+            <AdminResultsScroll
+              aria-label="可添加文章列表"
+              className="space-y-2"
+            >
               {availablePosts.length ? (
                 availablePosts.map((post) => (
                   <Button
@@ -629,10 +675,10 @@ export default function AdminEventsPage() {
                   没有可加入的已发布文章。
                 </p>
               )}
-            </div>
-          </AdminPanel>
+            </AdminResultsScroll>
+          </AdminResultsPanel>
         </div>
       ) : null}
-    </div>
+    </AdminResultsLayout>
   )
 }

@@ -11,16 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select"
-import { NAMECARD_STATUS_FILTERS } from "./namecard-status-options"
+import {
+  NAMECARD_ORIGIN_OPTIONS,
+  NAMECARD_STATUS_FILTERS,
+} from "./namecard-status-options"
 
 /** 归属账号筛选项：`id` 进查询，`displayName` 只用于展示。 */
 export type NamecardOwnerSelection = UserSearchSelection
-
-const ORIGIN_OPTIONS = [
-  { value: "exchange", label: "用户投稿" },
-  { value: "guest", label: "游客投稿" },
-  { value: "legacy", label: "历史投稿" },
-] as const
 
 interface NamecardAdminFiltersProps {
   /** 制作人名称输入框的原始值；防抖与写入 URL 由页面负责。 */
@@ -90,7 +87,7 @@ export function NamecardAdminFilters({
         </label>
         <CheckboxFilterGroup
           label="投稿来源"
-          items={ORIGIN_OPTIONS}
+          items={NAMECARD_ORIGIN_OPTIONS}
           values={origins}
           onToggle={onOriginToggle}
         />

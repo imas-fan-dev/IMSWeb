@@ -8,7 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select"
+import {
+  AdminFilterToolbar,
+  AdminResultsScroll,
+} from "~/components/admin/admin-ui"
 import { NavigationLink } from "~/components/navigation/navigation-link"
+import { cn } from "~/lib/utils"
 import { getFudabaMessages, type FudabaMessage } from "~/lib/api"
 import { MessageComposer, MessageReader } from "./wall-message-dialog"
 
@@ -116,68 +121,79 @@ export function MessagesPanel({
       : mode === "office"
         ? "支部留言管理"
         : "后台留言管理"
+  const admin = mode === "admin"
+  const Filters = admin ? AdminFilterToolbar : "div"
+  const Results = admin ? AdminResultsScroll : "div"
+
   return (
     <section
-      className="mt-6 space-y-4 border-t pt-6"
+      className={cn(
+        "mt-6 border-t pt-6",
+        admin
+          ? "flex min-w-0 flex-col gap-4 admin-results:min-h-0"
+          : "space-y-4"
+      )}
       aria-label={title}
       aria-busy={busy}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <Button variant="outline" disabled={busy} onClick={() => refresh()}>
-          刷新留言
-        </Button>
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1 text-sm">
-          <span id={statusLabelId} className="block">
-            显示状态
-          </span>
-          <Select
-            items={STATUS_OPTIONS}
-            value={status}
-            disabled={busy}
-            onValueChange={(value) => {
-              if (value !== null) setStatus(value)
-            }}
-          >
-            <SelectTrigger
-              aria-labelledby={statusLabelId}
-              className="min-h-11 w-36"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {STATUS_OPTIONS.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <Filters className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <Button variant="outline" disabled={busy} onClick={() => refresh()}>
+            刷新留言
+          </Button>
         </div>
-        {mode === "admin" ? (
-          <form
-            className="flex items-end gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              setAppliedOffice(officeFilter.trim())
-            }}
-          >
-            <label className="space-y-1 text-sm">
-              <span className="block">支部编号</span>
-              <Input
-                value={officeFilter}
-                onChange={(event) => setOfficeFilter(event.target.value)}
-                placeholder="留空显示所有支部"
-              />
-            </label>
-            <Button variant="outline" disabled={busy}>
-              筛选
-            </Button>
-          </form>
-        ) : null}
-      </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="space-y-1 text-sm">
+            <span id={statusLabelId} className="block">
+              显示状态
+            </span>
+            <Select
+              items={STATUS_OPTIONS}
+              value={status}
+              disabled={busy}
+              onValueChange={(value) => {
+                if (value !== null) setStatus(value)
+              }}
+            >
+              <SelectTrigger
+                aria-labelledby={statusLabelId}
+                className="min-h-11 w-36"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="start" alignItemWithTrigger={false}>
+                {STATUS_OPTIONS.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {admin ? (
+            <form
+              className="flex min-w-0 flex-wrap items-end gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                setAppliedOffice(officeFilter.trim())
+              }}
+            >
+              <label className="space-y-1 text-sm">
+                <span className="block">支部编号</span>
+                <Input
+                  value={officeFilter}
+                  onChange={(event) => setOfficeFilter(event.target.value)}
+                  placeholder="留空显示所有支部"
+                />
+              </label>
+              <Button variant="outline" disabled={busy}>
+                筛选
+              </Button>
+            </form>
+          ) : null}
+        </div>
+      </Filters>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -192,50 +208,53 @@ export function MessagesPanel({
               : "暂无符合条件的留言。"}
         </p>
       ) : (
-        <ul className="divide-y border-y">
-          {messages.map((message) => (
-            <li key={message.id} className="space-y-2 py-4">
-              <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <span>
-                  {message.authorName} · {message.office.name}
-                </span>
-                <time dateTime={message.createdAt}>
-                  {new Date(message.createdAt).toLocaleString("zh-CN")}
-                </time>
-              </div>
-              <p className="line-clamp-3 wrap-break-word whitespace-pre-wrap">
-                {message.content}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                支部：{message.hiddenByOffice ? "已隐藏" : "未隐藏"} · 后台：
-                {message.hiddenByAdmin ? "已隐藏" : "未隐藏"}
-                {message.office.status !== "active"
-                  ? " · 支部已隐藏或归档"
-                  : ""}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => setReader(message)}>
-                  查看与操作
-                </Button>
-                {message.office.status === "active" &&
-                !message.hiddenByOffice &&
-                !message.hiddenByAdmin ? (
-                  <NavigationLink
-                    className="inline-flex min-h-11 items-center px-3 text-sm underline underline-offset-4"
-                    to={`/community/exchange/offices/${encodeURIComponent(message.office.slug)}?message=${encodeURIComponent(message.id)}`}
-                  >
-                    定位到墙上
-                  </NavigationLink>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Results aria-label={admin ? "留言列表" : undefined}>
+          <ul className="divide-y border-y">
+            {messages.map((message) => (
+              <li key={message.id} className="space-y-2 py-4">
+                <div className="flex flex-wrap justify-between gap-2 text-sm">
+                  <span>
+                    {message.authorName} · {message.office.name}
+                  </span>
+                  <time dateTime={message.createdAt}>
+                    {new Date(message.createdAt).toLocaleString("zh-CN")}
+                  </time>
+                </div>
+                <p className="line-clamp-3 wrap-break-word whitespace-pre-wrap">
+                  {message.content}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  支部：{message.hiddenByOffice ? "已隐藏" : "未隐藏"} · 后台：
+                  {message.hiddenByAdmin ? "已隐藏" : "未隐藏"}
+                  {message.office.status !== "active"
+                    ? " · 支部已隐藏或归档"
+                    : ""}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" onClick={() => setReader(message)}>
+                    查看与操作
+                  </Button>
+                  {message.office.status === "active" &&
+                  !message.hiddenByOffice &&
+                  !message.hiddenByAdmin ? (
+                    <NavigationLink
+                      className="inline-flex min-h-11 items-center px-3 text-sm underline underline-offset-4"
+                      to={`/community/exchange/offices/${encodeURIComponent(message.office.slug)}?message=${encodeURIComponent(message.id)}`}
+                    >
+                      定位到墙上
+                    </NavigationLink>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Results>
       )}
       {cursor ? (
         <Button
           variant="outline"
           disabled={busy}
+          className={admin ? "shrink-0 self-start" : undefined}
           onClick={() => refresh(cursor)}
         >
           加载更多留言

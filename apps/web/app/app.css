@@ -18,3 +18,51 @@
 @import "./styles/app-shell.css";
 @import "./styles/namecard-editor.css";
 @import "./styles/editor.css";
+
+@layer components {
+  @media (forced-colors: none) {
+    #admin-navigation {
+      --admin-scroll-thumb: color-mix(
+        in oklab,
+        var(--admin-ink-subtle) 68%,
+        var(--admin-ink)
+      );
+      scrollbar-width: thin;
+      scrollbar-color: var(--admin-scroll-thumb) transparent;
+    }
+
+    @media (hover: hover) {
+      #admin-navigation:hover {
+        --admin-scroll-thumb: var(--admin-ink-subtle);
+      }
+    }
+
+    @supports not (scrollbar-color: red transparent) {
+      #admin-navigation::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+        background: transparent;
+      }
+
+      #admin-navigation::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: var(--admin-scroll-thumb) padding-box;
+      }
+    }
+  }
+}
+
+/* The admin shell supplies a definite height. Short or narrow workspaces stack. */
+/* Only bound results when the usable admin pane has room for controls and rows. */
+@custom-variant admin-results {
+  @container admin (min-width: 56rem) and (min-height: 40rem) {
+    @slot;
+  }
+}
+
+@custom-variant admin-split {
+  @container admin (min-width: 56rem) and (min-height: 36rem) {
+    @slot;
+  }
+}

@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { RichTextEditor } from "~/components/editorial/rich-text-editor"
 import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
 import {
+  AdminEditorActions,
   AdminEmptyState,
   AdminField,
   AdminPageHeader,
@@ -542,13 +543,16 @@ export default function AdminChronicleEditorPage({
           </AdminField>
         </div>
       </AdminPanel>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {!title.trim() || !occurredOn ? (
-          <p className="mr-auto text-xs text-muted-foreground">
-            发布前请填写标题和发生日期。
-          </p>
-        ) : null}
+      <AdminEditorActions
+        placement="bottom"
+        status={
+          !title.trim() || !occurredOn
+            ? "发布前请填写标题和发生日期。"
+            : undefined
+        }
+      >
         <Button
+          type="button"
           variant="outline"
           disabled={saving || !dirty}
           onClick={() => void save()}
@@ -556,6 +560,7 @@ export default function AdminChronicleEditorPage({
           {dirty ? "保存草稿" : "已保存"}
         </Button>
         <Button
+          type="button"
           disabled={saving || !title.trim() || !occurredOn}
           onClick={() => void save("publish")}
         >
@@ -563,6 +568,7 @@ export default function AdminChronicleEditorPage({
         </Button>
         {article?.status === "published" ? (
           <Button
+            type="button"
             variant="outline"
             disabled={saving}
             onClick={() => void save("unpublish")}
@@ -570,7 +576,7 @@ export default function AdminChronicleEditorPage({
             撤回
           </Button>
         ) : null}
-      </div>
+      </AdminEditorActions>
       <ConfirmActionDialog
         open={blocker.state === "blocked"}
         onOpenChange={(open) => {

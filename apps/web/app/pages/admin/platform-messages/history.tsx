@@ -14,7 +14,9 @@ import { toast } from "sonner"
 import {
   AdminEmptyState,
   AdminPageHeader,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
   AdminStatus,
 } from "~/components/admin/admin-ui"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
@@ -31,7 +33,6 @@ import {
 } from "~/components/ui/dialog"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -210,7 +211,7 @@ export default function AdminPlatformMessagesHistoryPage() {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="PLATFORM MESSAGES"
         title="历史审计"
@@ -241,10 +242,7 @@ export default function AdminPlatformMessagesHistoryPage() {
         </Alert>
       ) : null}
 
-      <AdminPanel
-        title="发送批次"
-        description="点击标题查看正文全文。"
-        icon={HistoryIcon}
+      <AdminResultsPanel
         footer={
           pageInfo.totalPages > 1 ? (
             <div className="flex items-center justify-between gap-2">
@@ -294,102 +292,137 @@ export default function AdminPlatformMessagesHistoryPage() {
             description="在「发送通知」里发出第一批通知后，这里会列出每一批的送达情况。"
           />
         ) : (
-          <div className="min-w-0 overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>标题</TableHead>
-                  <TableHead>状态</TableHead>
-                  <TableHead>接收 / 送达</TableHead>
-                  <TableHead>邮件</TableHead>
-                  <TableHead>发送人</TableHead>
-                  <TableHead>时间</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {messages.map((message) => (
-                  <TableRow key={message.id}>
-                    <TableCell>
-                      <button
-                        type="button"
-                        className="block w-56 max-w-56 text-left"
-                        onClick={() => openDetail(message)}
-                      >
-                        <span className="block truncate font-medium">
-                          {message.title}
-                        </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {message.body}
-                        </span>
-                      </button>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          message.status === "failed"
-                            ? "destructive"
-                            : "secondary"
-                        }
-                      >
-                        {STATUS_LABELS[message.status]}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm">
+          <AdminResultsTable
+            label="发送批次"
+            className="table-fixed @min-[60rem]/admin:table-auto"
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">标题</TableHead>
+                <TableHead scope="col" className="w-18">
+                  状态
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="hidden @min-[60rem]/admin:table-cell"
+                >
+                  接收 / 送达
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="hidden @min-[60rem]/admin:table-cell"
+                >
+                  邮件
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="hidden @min-[60rem]/admin:table-cell"
+                >
+                  发送人
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="hidden @min-[60rem]/admin:table-cell"
+                >
+                  时间
+                </TableHead>
+                <TableHead scope="col" className="w-20 text-right">
+                  操作
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {messages.map((message) => (
+                <TableRow key={message.id}>
+                  <TableCell>
+                    <button
+                      type="button"
+                      className="block w-full text-left hover:underline @min-[60rem]/admin:w-48"
+                      onClick={() => openDetail(message)}
+                    >
+                      <span className="block truncate font-medium">
+                        {message.title}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {message.body}
+                      </span>
+                    </button>
+                    <p className="mt-1 text-xs whitespace-normal text-muted-foreground @min-[60rem]/admin:hidden">
                       {message.audience === "all" ? "群发 · " : "指定 · "}
                       {message.deliveredCount}/{message.recipientCount}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {message.forwardEmail
-                        ? `${message.emailSentCount} 成功 / ${message.emailFailedCount} 失败`
-                        : "未转发"}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {message.senderAdminName}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {message.scheduledAt !== null &&
-                      message.status === "scheduled"
-                        ? `排定 ${formatTime(message.scheduledAt)}`
-                        : formatTime(message.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {message.status === "scheduled" ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={canceling === message.id}
-                          onClick={() => void cancel(message)}
-                        >
-                          {canceling === message.id ? (
-                            <LoaderCircleIcon
-                              className="animate-spin"
-                              data-icon="inline-start"
-                            />
-                          ) : (
-                            <XCircleIcon data-icon="inline-start" />
-                          )}
-                          取消
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openDetail(message)}
-                        >
-                          详情
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                      <span className="block">
+                        {message.scheduledAt !== null &&
+                        message.status === "scheduled"
+                          ? `排定 ${formatTime(message.scheduledAt)}`
+                          : formatTime(message.createdAt)}
+                      </span>
+                    </p>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        message.status === "failed"
+                          ? "destructive"
+                          : "secondary"
+                      }
+                    >
+                      {STATUS_LABELS[message.status]}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="hidden text-sm @min-[60rem]/admin:table-cell">
+                    {message.audience === "all" ? "群发 · " : "指定 · "}
+                    {message.deliveredCount}/{message.recipientCount}
+                  </TableCell>
+                  <TableCell className="hidden text-sm @min-[60rem]/admin:table-cell">
+                    {message.forwardEmail
+                      ? `${message.emailSentCount} 成功 / ${message.emailFailedCount} 失败`
+                      : "未转发"}
+                  </TableCell>
+                  <TableCell className="hidden text-sm @min-[60rem]/admin:table-cell">
+                    {message.senderAdminName}
+                  </TableCell>
+                  <TableCell className="hidden text-sm text-muted-foreground @min-[60rem]/admin:table-cell">
+                    {message.scheduledAt !== null &&
+                    message.status === "scheduled"
+                      ? `排定 ${formatTime(message.scheduledAt)}`
+                      : formatTime(message.createdAt)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {message.status === "scheduled" ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={canceling === message.id}
+                        onClick={() => void cancel(message)}
+                      >
+                        {canceling === message.id ? (
+                          <LoaderCircleIcon
+                            className="animate-spin"
+                            data-icon="inline-start"
+                          />
+                        ) : (
+                          <XCircleIcon data-icon="inline-start" />
+                        )}
+                        取消
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openDetail(message)}
+                      >
+                        详情
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </AdminResultsTable>
         )}
-      </AdminPanel>
+      </AdminResultsPanel>
 
       <Dialog
         open={detail !== null}
@@ -510,6 +543,6 @@ export default function AdminPlatformMessagesHistoryPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminResultsLayout>
   )
 }

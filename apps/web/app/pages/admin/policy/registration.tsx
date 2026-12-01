@@ -4,6 +4,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import {
+  AdminEditorActions,
   AdminEmptyState,
   AdminPageHeader,
   AdminPanel,
@@ -153,14 +154,14 @@ export default function AdminPolicyRegistrationPage() {
         eyebrow="Site Policy"
         title="注册条款"
         description="勾选注册页需要展示并确认的条款，并可全局关闭确认框；勾选顺序按条款列表顺序排列。"
-        actions={
-          <Button type="button" onClick={() => void save()} disabled={saving}>
-            <SaveIcon data-icon="inline-start" aria-hidden="true" />
-            {saving ? "正在保存" : "保存注册条款"}
-          </Button>
-        }
       />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <AdminEditorActions>
+        <Button type="button" onClick={() => void save()} disabled={saving}>
+          <SaveIcon data-icon="inline-start" aria-hidden="true" />
+          {saving ? "正在保存" : "保存注册条款"}
+        </Button>
+      </AdminEditorActions>
+      <div className="grid gap-5 @min-[52rem]/admin:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <AdminPanel
           title="候选条款"
           description="勾选后会出现在下方的注册同意文案中。"

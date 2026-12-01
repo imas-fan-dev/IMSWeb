@@ -6,7 +6,9 @@ import { AdminPagination } from "~/components/admin/admin-pagination"
 import {
   AdminEmptyState,
   AdminFilterToolbar,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
   adminControlClass,
 } from "~/components/admin/admin-ui"
 import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
@@ -16,7 +18,6 @@ import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -182,7 +183,7 @@ export function PresetTagsTab({
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <AdminResultsLayout nested>
       <AdminFilterToolbar collapsible>
         <form
           className="flex flex-col gap-3 lg:flex-row lg:items-end"
@@ -216,14 +217,6 @@ export function PresetTagsTab({
               ) : null}
             </div>
           </label>
-        </form>
-      </AdminFilterToolbar>
-
-      <AdminPanel
-        title="预设标签"
-        description={`共 ${pageInfo.total} 条记录，第 ${pageInfo.page} 页；名称与别名都会进入候选。`}
-        icon={BookmarkIcon}
-        action={
           <Button
             type="button"
             size="sm"
@@ -233,6 +226,19 @@ export function PresetTagsTab({
             <PlusIcon data-icon="inline-start" />
             新增预设
           </Button>
+        </form>
+      </AdminFilterToolbar>
+
+      <AdminResultsPanel
+        footer={
+          <AdminPagination
+            total={pageInfo.total}
+            className="w-full"
+            page={pageInfo.page}
+            totalPages={pageInfo.totalPages}
+            disabled={loading}
+            onChange={changePage}
+          />
         }
       >
         {loading ? (
@@ -263,78 +269,69 @@ export function PresetTagsTab({
             description="新增一个预设，或在自由标签里把常用标签提升为预设。"
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>名称</TableHead>
-                  <TableHead>别名</TableHead>
-                  <TableHead>更新时间</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((preset) => (
-                  <TableRow key={preset.id}>
-                    <TableCell
-                      className="max-w-48 truncate font-medium"
-                      title={preset.name}
-                    >
-                      {preset.name}
-                    </TableCell>
-                    <TableCell>
-                      {preset.aliases.length === 0 ? (
-                        "—"
-                      ) : (
-                        <div className="flex max-w-64 flex-wrap gap-1">
-                          {preset.aliases.map((alias) => (
-                            <Badge key={alias} variant="secondary">
-                              {alias}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {formatTagTimestamp(preset.updatedAt)}
-                    </TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="flex flex-nowrap justify-end gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={saving || deleting}
-                          onClick={() => openEdit(preset)}
-                        >
-                          <PencilIcon data-icon="inline-start" />
-                          编辑
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="destructive"
-                          disabled={saving || deleting}
-                          onClick={() => setDeleteTarget(preset)}
-                        >
-                          删除
-                        </Button>
+          <AdminResultsTable label="预设标签记录">
+            <TableHeader>
+              <TableRow>
+                <TableHead>名称</TableHead>
+                <TableHead>别名</TableHead>
+                <TableHead>更新时间</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((preset) => (
+                <TableRow key={preset.id}>
+                  <TableCell
+                    className="max-w-48 truncate font-medium"
+                    title={preset.name}
+                  >
+                    {preset.name}
+                  </TableCell>
+                  <TableCell>
+                    {preset.aliases.length === 0 ? (
+                      "—"
+                    ) : (
+                      <div className="flex max-w-64 flex-wrap gap-1">
+                        {preset.aliases.map((alias) => (
+                          <Badge key={alias} variant="secondary">
+                            {alias}
+                          </Badge>
+                        ))}
                       </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                    {formatTagTimestamp(preset.updatedAt)}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="flex flex-nowrap justify-end gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={saving || deleting}
+                        onClick={() => openEdit(preset)}
+                      >
+                        <PencilIcon data-icon="inline-start" />
+                        编辑
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        disabled={saving || deleting}
+                        onClick={() => setDeleteTarget(preset)}
+                      >
+                        删除
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </AdminResultsTable>
         )}
-
-        <AdminPagination
-          page={pageInfo.page}
-          totalPages={pageInfo.totalPages}
-          disabled={loading}
-          onChange={changePage}
-        />
-      </AdminPanel>
+      </AdminResultsPanel>
 
       <PresetEditorDialog
         open={editorOpen}
@@ -360,6 +357,6 @@ export function PresetTagsTab({
         submitting={deleting}
         onConfirm={() => void confirmDelete()}
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

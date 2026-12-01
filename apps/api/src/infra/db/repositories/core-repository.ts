@@ -1023,6 +1023,9 @@ export class SqlCoreRepository implements NamecardRepository {
                 ...record,
                 origin: row.origin,
                 producer_name: payload?.producer_name ?? row.producer_name ?? null,
+                producer_reading: payload
+                    ? this.payloadText(payload, 'producer_reading', row.producer_reading)
+                    : record.producer_reading,
                 favorite_characters: favoriteCharacters,
                 seriesCode: seriesCodes[0] ?? record.series_code ?? null,
                 series_codes: seriesCodes,

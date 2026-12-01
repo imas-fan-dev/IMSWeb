@@ -12,6 +12,7 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import {
+  AdminEditorActions,
   AdminEmptyState,
   AdminPageHeader,
   AdminPanel,
@@ -279,7 +280,7 @@ export default function AdminPolicyPage() {
         title="网站政策"
         description="拖拽左侧条款调整顺序，右侧编辑内容；保存后立即公开。注册必读在「注册条款」页指定。"
       />
-      <div className="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid gap-5 @min-[52rem]/admin:grid-cols-[20rem_minmax(0,1fr)]">
         <AdminPanel
           title="条款列表"
           description={`共 ${rows.length} 条`}
@@ -410,7 +411,11 @@ export default function AdminPolicyPage() {
                   }}
                 />
               </div>
-              <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
+              <AdminEditorActions
+                placement="bottom"
+                status={dirty ? "有未保存修改" : undefined}
+                className="mt-4"
+              >
                 <Button
                   type="button"
                   variant="destructive"
@@ -428,7 +433,7 @@ export default function AdminPolicyPage() {
                   <SaveIcon data-icon="inline-start" aria-hidden="true" />
                   {saving ? "正在保存" : "保存条款"}
                 </Button>
-              </div>
+              </AdminEditorActions>
             </>
           ) : (
             <AdminEmptyState

@@ -40,6 +40,7 @@ import {
 } from "~/lib/api"
 import { SortableList } from "~/components/admin/sortable-list"
 import {
+  AdminEditorActions,
   AdminEmptyState,
   AdminField,
   AdminPageHeader,
@@ -169,7 +170,7 @@ function PageMetadataFields({
       icon={MapPinnedIcon}
       contentClassName="flex flex-col gap-5"
     >
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 @min-[36rem]/admin:grid-cols-2">
         <AdminField label="页面标题" htmlFor="producer-map-title">
           <input
             id="producer-map-title"
@@ -215,7 +216,7 @@ function PageMetadataFields({
           }
         />
       </AdminField>
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 @min-[48rem]/admin:grid-cols-3">
         <AdminField label="名录标题" htmlFor="producer-map-directory-title">
           <input
             id="producer-map-directory-title"
@@ -437,45 +438,48 @@ export function ProducerMapManager() {
           eyebrow="COMMUNITY DIRECTORY"
           title="制作人地图配置"
           description={`${formatUpdateTime(draft.updatedAt)}。保存后公开地图与社群名录会立即使用新配置。`}
-          actions={
-            <>
-              <Button
-                variant="outline"
-                render={
-                  <NavigationLink
-                    href="/producer-map"
-                    target="_blank"
-                    rel="noreferrer"
-                  />
-                }
-                nativeButton={false}
-              >
-                <ExternalLinkIcon data-icon="inline-start" />
-                查看公开页
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loading || geometryLoading || saving}
-                onClick={() => void refreshAll()}
-              >
-                <RefreshCwIcon data-icon="inline-start" />
-                重新读取
-              </Button>
-              <Button type="submit" disabled={!dirty || saving}>
-                {saving ? (
-                  <LoaderCircleIcon
-                    className="animate-spin"
-                    data-icon="inline-start"
-                  />
-                ) : (
-                  <SaveIcon data-icon="inline-start" />
-                )}
-                保存更改
-              </Button>
-            </>
-          }
         />
+
+        <AdminEditorActions
+          status={
+            saving ? "正在保存" : dirty ? "有未保存修改" : "已与服务器同步"
+          }
+        >
+          <Button
+            variant="outline"
+            render={
+              <NavigationLink
+                href="/producer-map"
+                target="_blank"
+                rel="noreferrer"
+              />
+            }
+            nativeButton={false}
+          >
+            <ExternalLinkIcon data-icon="inline-start" />
+            查看公开页
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading || geometryLoading || saving}
+            onClick={() => void refreshAll()}
+          >
+            <RefreshCwIcon data-icon="inline-start" />
+            重新读取
+          </Button>
+          <Button type="submit" disabled={!dirty || saving}>
+            {saving ? (
+              <LoaderCircleIcon
+                className="animate-spin"
+                data-icon="inline-start"
+              />
+            ) : (
+              <SaveIcon data-icon="inline-start" />
+            )}
+            保存更改
+          </Button>
+        </AdminEditorActions>
 
         <PageMetadataFields draft={draft} change={change} />
 

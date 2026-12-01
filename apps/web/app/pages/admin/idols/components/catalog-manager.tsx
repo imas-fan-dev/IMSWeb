@@ -15,7 +15,9 @@ import {
   AdminEmptyState,
   AdminPageHeader,
   AdminFilterToolbar,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
 } from "~/components/admin/admin-ui"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { WikiTransformedImage } from "~/components/shared/wiki-transformed-image"
@@ -33,7 +35,6 @@ import {
 } from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -173,7 +174,7 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
   ]
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="IDOL MANAGEMENT"
         title={title}
@@ -213,7 +214,7 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
         </Alert>
       ) : null}
       <AdminFilterToolbar>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 @min-[48rem]/admin:grid-cols-3">
           <Field>
             <FieldLabel htmlFor="catalog-query">搜索{noun}</FieldLabel>
             <Input
@@ -283,132 +284,10 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
           </div>
         ) : null}
       </AdminFilterToolbar>
-      <AdminPanel
-        title={`${noun}列表`}
-        description={
-          section === "groups" && !agency
-            ? "新增栏目前，请先选择所属企划。"
-            : `共 ${rows.length} 项`
-        }
-        contentClassName="flex min-w-0 flex-col gap-4"
-      >
-        {loading ? (
-          <div
-            role="status"
-            aria-label="正在加载目录"
-            className="flex flex-col gap-3"
-          >
-            {[0, 1, 2].map((key) => (
-              <Skeleton key={key} className="h-14 w-full" />
-            ))}
-          </div>
-        ) : visibleRows.length ? (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>名称</TableHead>
-                  {section !== "agencies" ? <TableHead>企划</TableHead> : null}
-                  <TableHead>
-                    {section === "entries" ? "类型 / 栏目" : "内容"}
-                  </TableHead>
-                  <TableHead>公开状态</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {visibleRows.map((row) => {
-                  const imageUrl =
-                    row.kind === "idol"
-                      ? row.entity.imageUrl
-                      : row.entity.iconUrl
-                  return (
-                    <TableRow key={`${row.kind}-${row.entity.id}`}>
-                      <TableCell>
-                        <div className="flex min-w-48 items-center gap-3">
-                          <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted">
-                            {imageUrl ? (
-                              <WikiTransformedImage
-                                src={imageUrl}
-                                alt=""
-                                transform={row.entity.imageTransform}
-                              />
-                            ) : (
-                              <UsersRoundIcon
-                                className="size-4 text-muted-foreground"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="font-medium">{row.entity.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              ID {row.entity.id} · {rowIdentifier(row)}
-                            </p>
-                          </div>
-                        </div>
-                      </TableCell>
-                      {section !== "agencies" ? (
-                        <TableCell>{row.agency.name}</TableCell>
-                      ) : null}
-                      <TableCell>
-                        <div className="flex max-w-64 flex-col items-start gap-1">
-                          {row.kind === "idol" ? (
-                            <WikiEntryKindBadge
-                              kind={row.entity.entryKind}
-                              subtype={row.entity.entrySubtype}
-                            />
-                          ) : null}
-                          <span className="text-xs whitespace-normal text-muted-foreground">
-                            {rowDetails(row)}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {row.kind === "group" ? (
-                          <span className="text-muted-foreground">—</span>
-                        ) : (
-                          <Badge
-                            variant={
-                              row.entity.wikiEnabled ? "secondary" : "outline"
-                            }
-                          >
-                            {row.entity.wikiEnabled ? "公开显示" : "暂不公开"}
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={Boolean(error)}
-                            aria-label={`编辑${noun} ${row.entity.name}`}
-                            onClick={() => setTarget(row)}
-                          >
-                            <PencilIcon data-icon="inline-start" />
-                            编辑
-                          </Button>
-                          {row.kind === "idol" ? (
-                            <NavigationLink
-                              to={`/admin/stories?agencyId=${row.agency.id}&idolId=${row.entity.id}`}
-                              className={buttonVariants({
-                                variant: "ghost",
-                                size: "sm",
-                              })}
-                              aria-label={`管理剧情 ${row.entity.name}`}
-                            >
-                              剧情
-                            </NavigationLink>
-                          ) : null}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+      <AdminResultsPanel
+        footer={
+          !loading && visibleRows.length ? (
+            <div className="flex w-full flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
               <span>
                 共 {rows.length} 项 · 第 {page} / {totalPages} 页
               </span>
@@ -433,7 +312,132 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
                 </Button>
               </div>
             </div>
-          </>
+          ) : null
+        }
+      >
+        {loading ? (
+          <div
+            role="status"
+            aria-label="正在加载目录"
+            className="flex flex-col gap-3"
+          >
+            {[0, 1, 2].map((key) => (
+              <Skeleton key={key} className="h-14 w-full" />
+            ))}
+          </div>
+        ) : visibleRows.length ? (
+          <AdminResultsTable
+            key={JSON.stringify([
+              section,
+              page,
+              agencyId,
+              entryKind,
+              query,
+              idolId,
+            ])}
+            label={`${noun}记录`}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>名称</TableHead>
+                {section !== "agencies" ? <TableHead>企划</TableHead> : null}
+                <TableHead>
+                  {section === "entries" ? "类型 / 栏目" : "内容"}
+                </TableHead>
+                <TableHead>公开状态</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibleRows.map((row) => {
+                const imageUrl =
+                  row.kind === "idol" ? row.entity.imageUrl : row.entity.iconUrl
+                return (
+                  <TableRow key={`${row.kind}-${row.entity.id}`}>
+                    <TableCell>
+                      <div className="flex min-w-48 items-center gap-3">
+                        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted">
+                          {imageUrl ? (
+                            <WikiTransformedImage
+                              src={imageUrl}
+                              alt=""
+                              transform={row.entity.imageTransform}
+                            />
+                          ) : (
+                            <UsersRoundIcon
+                              className="size-4 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-medium">{row.entity.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            ID {row.entity.id} · {rowIdentifier(row)}
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    {section !== "agencies" ? (
+                      <TableCell>{row.agency.name}</TableCell>
+                    ) : null}
+                    <TableCell>
+                      <div className="flex max-w-64 flex-col items-start gap-1">
+                        {row.kind === "idol" ? (
+                          <WikiEntryKindBadge
+                            kind={row.entity.entryKind}
+                            subtype={row.entity.entrySubtype}
+                          />
+                        ) : null}
+                        <span className="text-xs whitespace-normal text-muted-foreground">
+                          {rowDetails(row)}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {row.kind === "group" ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : (
+                        <Badge
+                          variant={
+                            row.entity.wikiEnabled ? "secondary" : "outline"
+                          }
+                        >
+                          {row.entity.wikiEnabled ? "公开显示" : "暂不公开"}
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={Boolean(error)}
+                          aria-label={`编辑${noun} ${row.entity.name}`}
+                          onClick={() => setTarget(row)}
+                        >
+                          <PencilIcon data-icon="inline-start" />
+                          编辑
+                        </Button>
+                        {row.kind === "idol" ? (
+                          <NavigationLink
+                            to={`/admin/stories?agencyId=${row.agency.id}&idolId=${row.entity.id}`}
+                            className={buttonVariants({
+                              variant: "ghost",
+                              size: "sm",
+                            })}
+                            aria-label={`管理剧情 ${row.entity.name}`}
+                          >
+                            剧情
+                          </NavigationLink>
+                        ) : null}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </AdminResultsTable>
         ) : !error ? (
           <AdminEmptyState
             icon={UsersRoundIcon}
@@ -452,7 +456,7 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
             前往企划管理
           </NavigationLink>
         ) : null}
-      </AdminPanel>
+      </AdminResultsPanel>
       <WikiEntityEditorDialog
         target={target}
         open={Boolean(target)}
@@ -477,6 +481,6 @@ export function CatalogManager({ section }: { section: CatalogSection }) {
           returnFocus={createButton}
         />
       ) : null}
-    </div>
+    </AdminResultsLayout>
   )
 }

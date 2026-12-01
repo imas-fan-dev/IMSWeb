@@ -48,7 +48,6 @@ import {
 import { Input } from "~/components/ui/input"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -58,7 +57,9 @@ import {
 import {
   AdminEmptyState,
   AdminPageHeader,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
 } from "~/components/admin/admin-ui"
 import {
   createAdminAccount,
@@ -141,7 +142,7 @@ function AdminAccountsManager({ session }: { session: AdminSession }) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="ACCESS CONTROL"
         title="管理员账号"
@@ -168,12 +169,7 @@ function AdminAccountsManager({ session }: { session: AdminSession }) {
         }
       />
 
-      <AdminPanel
-        title="账号列表"
-        description={`${data.accounts.length} 个运营管理员账号`}
-        icon={UsersRoundIcon}
-        contentClassName="pt-1"
-      >
+      <AdminResultsPanel contentClassName="pt-1">
         {error ? (
           <Alert variant="destructive">
             <AlertCircleIcon aria-hidden="true" />
@@ -197,7 +193,7 @@ function AdminAccountsManager({ session }: { session: AdminSession }) {
             ))}
           </div>
         ) : data.accounts.length ? (
-          <Table>
+          <AdminResultsTable label="管理员账号">
             <TableHeader>
               <TableRow>
                 <TableHead>制作人名称</TableHead>
@@ -262,7 +258,7 @@ function AdminAccountsManager({ session }: { session: AdminSession }) {
                 )
               })}
             </TableBody>
-          </Table>
+          </AdminResultsTable>
         ) : (
           <AdminEmptyState
             icon={UsersRoundIcon}
@@ -270,7 +266,7 @@ function AdminAccountsManager({ session }: { session: AdminSession }) {
             description="当前未找到可管理的运营账号。"
           />
         )}
-      </AdminPanel>
+      </AdminResultsPanel>
 
       <Dialog open={createOpen} onOpenChange={changeCreateOpen}>
         <DialogContent className="sm:max-w-md">
@@ -386,7 +382,7 @@ function AdminAccountsManager({ session }: { session: AdminSession }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminResultsLayout>
   )
 }
 

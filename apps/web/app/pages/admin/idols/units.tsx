@@ -23,7 +23,9 @@ import {
   AdminEmptyState,
   AdminFilterToolbar,
   AdminPageHeader,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
   adminControlClass,
 } from "~/components/admin/admin-ui"
 import { ConfirmActionDialog } from "~/components/shared/confirm-action-dialog"
@@ -42,7 +44,6 @@ import {
 } from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -487,7 +488,7 @@ export default function AdminCatalogUnitsPage() {
   ]
 
   return (
-    <div className="flex min-w-0 flex-col gap-7">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="CATALOG GROUPS"
         title="组合列表"
@@ -513,7 +514,7 @@ export default function AdminCatalogUnitsPage() {
 
       <AdminFilterToolbar collapsible>
         <form
-          className="flex flex-col gap-3 lg:flex-row lg:items-end"
+          className="flex flex-col gap-3 @min-[48rem]/admin:flex-row @min-[48rem]/admin:items-end"
           onSubmit={submitSearch}
         >
           <label className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -556,7 +557,7 @@ export default function AdminCatalogUnitsPage() {
               onChange={setMemberFilter}
             />
           </label>
-          <label className="flex flex-col gap-1.5 lg:w-56">
+          <label className="flex flex-col gap-1.5 @min-[48rem]/admin:w-56">
             <span className="text-sm font-medium">企划</span>
             <Select
               items={agencyItems}
@@ -591,10 +592,17 @@ export default function AdminCatalogUnitsPage() {
         </form>
       </AdminFilterToolbar>
 
-      <AdminPanel
-        title="组合目录"
-        description={`共 ${pageInfo.total} 条记录，第 ${pageInfo.page} 页`}
-        icon={LayersIcon}
+      <AdminResultsPanel
+        footer={
+          <AdminPagination
+            total={pageInfo.total}
+            page={pageInfo.page}
+            totalPages={pageInfo.totalPages}
+            disabled={loading}
+            onChange={changePage}
+            className="w-full"
+          />
+        }
       >
         {loading ? (
           <div className="flex flex-col gap-3" aria-busy="true">
@@ -624,145 +632,142 @@ export default function AdminCatalogUnitsPage() {
             description="调整筛选条件，或新增一个组合条目。"
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>中文名</TableHead>
-                  <TableHead>日文名</TableHead>
-                  <TableHead>英文名</TableHead>
-                  <TableHead>所属企划</TableHead>
-                  <TableHead>成员</TableHead>
-                  <TableHead>排序值</TableHead>
-                  <TableHead className="text-right">操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {units.map((unit) => {
-                  return (
-                    <TableRow key={unit.id}>
-                      <TableCell
-                        className="max-w-44 truncate font-medium"
-                        title={unit.nameCn}
-                      >
-                        {unit.nameCn}
-                      </TableCell>
-                      <TableCell
-                        className="max-w-44 truncate"
-                        title={unit.nameJa ?? undefined}
-                      >
-                        {unit.nameJa ?? "—"}
-                      </TableCell>
-                      <TableCell
-                        className="max-w-44 truncate"
-                        title={unit.nameEn ?? undefined}
-                      >
-                        {unit.nameEn ?? "—"}
-                      </TableCell>
-                      <TableCell className="max-w-36 whitespace-nowrap">
-                        {unit.agencies.length === 0 ? (
-                          "—"
-                        ) : unit.agencies.length > 2 ? (
-                          // Three or more agencies will not fit as named badges,
-                          // so the cell keeps one badge that carries the colours
-                          // only; the names move to the dot titles.
-                          <Badge
-                            variant="secondary"
-                            className="gap-1.5"
-                            aria-label={unit.agencies
-                              .map((agency) => agency.name)
-                              .join("、")}
-                          >
-                            {unit.agencies.map((agency) => (
-                              <span
-                                key={agency.id}
-                                className="size-2.5 shrink-0 rounded-full"
-                                style={{ backgroundColor: agency.color }}
-                                title={agency.name}
-                              />
-                            ))}
-                          </Badge>
-                        ) : (
-                          <span className="flex flex-nowrap gap-1">
-                            {unit.agencies.map((agency) => (
-                              <Badge
-                                key={agency.id}
-                                variant="secondary"
-                                className="gap-1.5"
-                              >
-                                <span
-                                  className="size-2.5 rounded-sm border"
-                                  style={{ backgroundColor: agency.color }}
-                                  aria-hidden="true"
-                                />
-                                {agency.name}
-                              </Badge>
-                            ))}
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {unit.members.length === 0 ? (
-                          "—"
-                        ) : (
-                          <div className="max-w-40">
-                            <UnitMemberSummary
-                              className="text-sm"
-                              names={unit.members.map(
-                                (member) => member.nameCn
-                              )}
+          <AdminResultsTable
+            key={JSON.stringify([
+              page,
+              appliedQuery,
+              agencyIdParam,
+              memberIdsParam,
+            ])}
+            label="组合记录"
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>中文名</TableHead>
+                <TableHead>日文名</TableHead>
+                <TableHead>英文名</TableHead>
+                <TableHead>所属企划</TableHead>
+                <TableHead>成员</TableHead>
+                <TableHead>排序值</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {units.map((unit) => {
+                return (
+                  <TableRow key={unit.id}>
+                    <TableCell
+                      className="max-w-44 truncate font-medium"
+                      title={unit.nameCn}
+                    >
+                      {unit.nameCn}
+                    </TableCell>
+                    <TableCell
+                      className="max-w-44 truncate"
+                      title={unit.nameJa ?? undefined}
+                    >
+                      {unit.nameJa ?? "—"}
+                    </TableCell>
+                    <TableCell
+                      className="max-w-44 truncate"
+                      title={unit.nameEn ?? undefined}
+                    >
+                      {unit.nameEn ?? "—"}
+                    </TableCell>
+                    <TableCell className="max-w-36 whitespace-nowrap">
+                      {unit.agencies.length === 0 ? (
+                        "—"
+                      ) : unit.agencies.length > 2 ? (
+                        // Three or more agencies will not fit as named badges,
+                        // so the cell keeps one badge that carries the colours
+                        // only; the names move to the dot titles.
+                        <Badge
+                          variant="secondary"
+                          className="gap-1.5"
+                          aria-label={unit.agencies
+                            .map((agency) => agency.name)
+                            .join("、")}
+                        >
+                          {unit.agencies.map((agency) => (
+                            <span
+                              key={agency.id}
+                              className="size-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: agency.color }}
+                              title={agency.name}
                             />
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {unit.displayOrder}
-                      </TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
-                        <div className="flex flex-nowrap justify-end gap-2">
-                          <CatalogProfilesDialog
-                            kind="group"
-                            ownerId={unit.id}
-                            name={unit.nameCn}
-                            onClosed={() => void refresh()}
-                            disabled={saving || deleting}
+                          ))}
+                        </Badge>
+                      ) : (
+                        <span className="flex flex-nowrap gap-1">
+                          {unit.agencies.map((agency) => (
+                            <Badge
+                              key={agency.id}
+                              variant="secondary"
+                              className="gap-1.5"
+                            >
+                              <span
+                                className="size-2.5 rounded-sm border"
+                                style={{ backgroundColor: agency.color }}
+                                aria-hidden="true"
+                              />
+                              {agency.name}
+                            </Badge>
+                          ))}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {unit.members.length === 0 ? (
+                        "—"
+                      ) : (
+                        <div className="max-w-40">
+                          <UnitMemberSummary
+                            className="text-sm"
+                            names={unit.members.map((member) => member.nameCn)}
                           />
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={saving || deleting}
-                            onClick={() => openEdit(unit)}
-                          >
-                            <PencilIcon data-icon="inline-start" />
-                            编辑
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="destructive"
-                            disabled={saving || deleting}
-                            onClick={() => setDeleteTarget(unit)}
-                          >
-                            删除
-                          </Button>
                         </div>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {unit.displayOrder}
+                    </TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <div className="flex flex-nowrap justify-end gap-2">
+                        <CatalogProfilesDialog
+                          kind="group"
+                          ownerId={unit.id}
+                          name={unit.nameCn}
+                          onClosed={() => void refresh()}
+                          disabled={saving || deleting}
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={saving || deleting}
+                          onClick={() => openEdit(unit)}
+                        >
+                          <PencilIcon data-icon="inline-start" />
+                          编辑
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          disabled={saving || deleting}
+                          onClick={() => setDeleteTarget(unit)}
+                        >
+                          删除
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </AdminResultsTable>
         )}
-
-        <AdminPagination
-          page={pageInfo.page}
-          totalPages={pageInfo.totalPages}
-          disabled={loading}
-          onChange={changePage}
-        />
-      </AdminPanel>
+      </AdminResultsPanel>
 
       <UnitEditorDialog
         open={editorOpen}
@@ -793,6 +798,6 @@ export default function AdminCatalogUnitsPage() {
         submitting={deleting}
         onConfirm={() => void confirmDelete()}
       />
-    </div>
+    </AdminResultsLayout>
   )
 }

@@ -247,6 +247,8 @@ export const adminNamecardSchema = exactJsonResponse({
   origin: z.string().min(1),
   /** 绑定注册账号的 ID；游客投稿为 null。 */
   ownerAccountId: z.string().min(1).nullable(),
+  /** 名片最初创建的时间，不随版本更新。 */
+  createdAt: z.string().min(1).nullable().optional(),
   /** 锁定理由；只有 `locked` 状态的名片会带值。 */
   lockReason: z.string().min(1).nullable(),
   /**

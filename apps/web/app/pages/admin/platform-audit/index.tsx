@@ -14,7 +14,9 @@ import {
   AdminEmptyState,
   AdminPageHeader,
   AdminFilterToolbar,
-  AdminPanel,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
 } from "~/components/admin/admin-ui"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Button } from "~/components/ui/button"
@@ -29,7 +31,6 @@ import {
 } from "~/components/ui/select"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -253,7 +254,7 @@ export default function AdminNamecardAuditPage() {
   const rows = tab === "locks" ? lockRows : feedbackRows
 
   return (
-    <div className="space-y-6">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="NAMECARD AUDIT"
         title="名片审计"
@@ -397,12 +398,21 @@ export default function AdminNamecardAuditPage() {
         </Alert>
       ) : null}
 
-      <AdminPanel
-        title={tab === "locks" ? "锁定记录" : "反馈记录"}
-        description={
-          tab === "locks"
-            ? "锁定、解锁与违规标记都会留下一条记录，按时间倒序排列。"
-            : "已经处理过的反馈；待处理的反馈留在反馈队列里。"
+      <AdminResultsPanel
+        footer={
+          <AdminPagination
+            total={pageInfo.total}
+            className="w-full"
+            page={page}
+            totalPages={pageInfo.totalPages}
+            disabled={loading}
+            onChange={(nextPage) => {
+              const next = new URLSearchParams(searchParams)
+              if (nextPage <= 1) next.delete("page")
+              else next.set("page", String(nextPage))
+              setSearchParams(next)
+            }}
+          />
         }
       >
         {loading ? (
@@ -424,7 +434,7 @@ export default function AdminNamecardAuditPage() {
             }
           />
         ) : (
-          <Table>
+          <AdminResultsTable label="名片审计记录">
             <TableHeader>
               <TableRow>
                 <TableHead>名片</TableHead>
@@ -506,22 +516,10 @@ export default function AdminNamecardAuditPage() {
                     </TableRow>
                   ))}
             </TableBody>
-          </Table>
+          </AdminResultsTable>
         )}
-
-        <AdminPagination
-          page={page}
-          totalPages={pageInfo.totalPages}
-          disabled={loading}
-          onChange={(nextPage) => {
-            const next = new URLSearchParams(searchParams)
-            if (nextPage <= 1) next.delete("page")
-            else next.set("page", String(nextPage))
-            setSearchParams(next)
-          }}
-        />
-      </AdminPanel>
-    </div>
+      </AdminResultsPanel>
+    </AdminResultsLayout>
   )
 }
 

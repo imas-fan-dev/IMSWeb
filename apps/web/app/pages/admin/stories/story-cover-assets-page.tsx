@@ -27,13 +27,12 @@ import {
 import { Badge } from "~/components/ui/badge"
 import { Button, buttonVariants } from "~/components/ui/button"
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card"
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table"
 import { Field, FieldLabel } from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
 import {
@@ -50,6 +49,11 @@ import {
   AdminFilterToolbar,
   AdminEmptyState,
   AdminPageHeader,
+  AdminResultsLayout,
+  AdminResultsPanel,
+  AdminResultsTable,
+  AdminResultCount,
+  AdminRowActions,
 } from "~/components/admin/admin-ui"
 import { StoryCoverAssetDialog } from "~/pages/admin/stories/components/story-cover-asset-dialog"
 import {
@@ -175,7 +179,7 @@ export function StoryCoverAssetsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <AdminResultsLayout>
       <AdminPageHeader
         eyebrow="Story assets"
         title="企划剧情封面素材库"
@@ -266,81 +270,108 @@ export function StoryCoverAssetsPage() {
         </div>
       </AdminFilterToolbar>
 
-      {error ? (
-        <Alert>
-          <AlertTitle>素材加载失败</AlertTitle>
-          <AlertDescription>{errorMessage(error)}</AlertDescription>
-        </Alert>
-      ) : loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} className="aspect-4/3 w-full" />
-          ))}
-        </div>
-      ) : visibleAssets.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {visibleAssets.map((asset) => (
-            <Card key={asset.id} size="sm">
-              <div className="aspect-video overflow-hidden border-b bg-muted/30">
-                <img
-                  src={asset.imageUrl}
-                  alt=""
-                  className="size-full object-contain"
-                />
-              </div>
-              <CardHeader>
-                <CardTitle>{asset.name}</CardTitle>
-                <CardDescription>
-                  {asset.usageCount} 张卡片正在使用
-                </CardDescription>
-                <CardAction>
-                  <div className="flex flex-wrap justify-end gap-1.5">
-                    {asset.presentationPolicy === "contain" ? (
-                      <Badge variant="outline">完整显示</Badge>
-                    ) : null}
+      <AdminResultsPanel
+        footer={
+          !loading && !error ? (
+            <AdminResultCount total={visibleAssets.length} />
+          ) : null
+        }
+      >
+        {error ? (
+          <Alert>
+            <AlertTitle>素材加载失败</AlertTitle>
+            <AlertDescription>{errorMessage(error)}</AlertDescription>
+          </Alert>
+        ) : loading ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }, (_, index) => (
+              <Skeleton key={index} className="aspect-4/3 w-full" />
+            ))}
+          </div>
+        ) : visibleAssets.length ? (
+          <AdminResultsTable label="封面素材">
+            <TableHeader>
+              <TableRow>
+                <TableHead>封面</TableHead>
+                <TableHead>使用数</TableHead>
+                <TableHead>显示方式</TableHead>
+                <TableHead>状态</TableHead>
+                <TableHead className="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibleAssets.map((asset) => (
+                <TableRow key={asset.id}>
+                  <TableCell>
+                    <div className="flex min-w-48 items-center gap-3">
+                      <img
+                        src={asset.imageUrl}
+                        alt=""
+                        loading="lazy"
+                        className="aspect-video w-20 shrink-0 rounded-md border bg-muted object-contain"
+                      />
+                      <span
+                        className="max-w-60 truncate font-medium"
+                        title={asset.name}
+                      >
+                        {asset.name}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {asset.usageCount} 张卡片
+                  </TableCell>
+                  <TableCell>
+                    {asset.presentationPolicy === "contain" ? "完整显示" : "—"}
+                  </TableCell>
+                  <TableCell>
                     <Badge variant={asset.isActive ? "secondary" : "outline"}>
                       {asset.isActive ? "启用" : "停用"}
                     </Badge>
-                  </div>
-                </CardAction>
-              </CardHeader>
-              <CardContent className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setEditingAsset(asset)
-                    setDialogOpen(true)
-                  }}
-                >
-                  <PencilIcon data-icon="inline-start" />
-                  编辑
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="destructive"
-                  disabled={asset.usageCount > 0}
-                  title={asset.usageCount ? "仍有卡片使用该素材" : "删除素材"}
-                  onClick={() => setDeleteTarget(asset)}
-                >
-                  <Trash2Icon data-icon="inline-start" />
-                  删除
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <AdminEmptyState
-          icon={ImageIcon}
-          title={query ? "没有匹配的素材" : "还没有共享封面"}
-          description={
-            query ? "调整搜索词后重试。" : "上传第一张企划共享封面。"
-          }
-        />
-      )}
+                  </TableCell>
+                  <TableCell>
+                    <AdminRowActions>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setEditingAsset(asset)
+                          setDialogOpen(true)
+                        }}
+                      >
+                        <PencilIcon data-icon="inline-start" />
+                        编辑
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        disabled={asset.usageCount > 0}
+                        title={
+                          asset.usageCount ? "仍有卡片使用该素材" : "删除素材"
+                        }
+                        onClick={() => setDeleteTarget(asset)}
+                      >
+                        <Trash2Icon data-icon="inline-start" />
+                        删除
+                      </Button>
+                    </AdminRowActions>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </AdminResultsTable>
+        ) : (
+          <AdminEmptyState
+            icon={ImageIcon}
+            title={query ? "没有匹配的素材" : "还没有共享封面"}
+            description={
+              query ? "调整搜索词后重试。" : "上传第一张企划共享封面。"
+            }
+          />
+        )}
+      </AdminResultsPanel>
 
       {selectedAgency ? (
         <StoryCoverAssetDialog
@@ -390,7 +421,7 @@ export function StoryCoverAssetsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminResultsLayout>
   )
 }
 

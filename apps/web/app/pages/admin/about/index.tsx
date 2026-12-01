@@ -60,6 +60,7 @@ import { cn } from "~/lib/utils"
 import { AdminImageUploadField } from "~/components/admin/admin-image-upload-field"
 import {
   AdminField,
+  AdminEditorActions,
   AdminEmptyState,
   AdminPageHeader,
   AdminPanel,
@@ -1176,37 +1177,6 @@ export function AboutManager() {
         eyebrow="SITE PROFILE"
         title="关于页配置"
         description={`${formatUpdateTime(draft.updatedAt)}。修改将在保存后立即用于公开关于页。`}
-        actions={
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={
-                loading || saving || uploadingHero || uploadingMemberAvatar
-              }
-              onClick={() => refresh()}
-            >
-              <RefreshCwIcon data-icon="inline-start" />
-              重新读取
-            </Button>
-            <Button
-              type="submit"
-              disabled={
-                !dirty || saving || uploadingHero || uploadingMemberAvatar
-              }
-            >
-              {saving ? (
-                <LoaderCircleIcon
-                  className="animate-spin"
-                  data-icon="inline-start"
-                />
-              ) : (
-                <SaveIcon data-icon="inline-start" />
-              )}
-              保存更改
-            </Button>
-          </>
-        }
       />
 
       <AdminPanel
@@ -1623,6 +1593,35 @@ export function AboutManager() {
           )}
         </section>
       </AdminPanel>
+
+      <AdminEditorActions
+        placement="bottom"
+        status={saving ? "正在保存" : dirty ? "有未保存修改" : "已与服务器同步"}
+      >
+        <Button
+          type="button"
+          variant="outline"
+          disabled={loading || saving || uploadingHero || uploadingMemberAvatar}
+          onClick={() => refresh()}
+        >
+          <RefreshCwIcon data-icon="inline-start" />
+          重新读取
+        </Button>
+        <Button
+          type="submit"
+          disabled={!dirty || saving || uploadingHero || uploadingMemberAvatar}
+        >
+          {saving ? (
+            <LoaderCircleIcon
+              className="animate-spin"
+              data-icon="inline-start"
+            />
+          ) : (
+            <SaveIcon data-icon="inline-start" />
+          )}
+          保存更改
+        </Button>
+      </AdminEditorActions>
 
       <GroupEditorDialog
         editor={groupEditor}

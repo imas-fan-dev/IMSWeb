@@ -10,19 +10,21 @@
 
 「Wiki 内容」维护独立业务实例：栏目与内容页可以独立创建、维护，也可关联共享企划档案。
 这部分使用 [CatalogManager](components/catalog-manager.tsx)，保留自己的导航、可见性和剧情。
+组合、企划、栏目和内容页复用 [后台列表布局](../../../components/admin/admin-ui.tsx)：空间充足时
+只滚动表格区域并保留表头、筛选与分页；窄屏或矮窗仍由管理内容区统一纵向滚动。
 
 ## 能力与职责地图
 
-| 参与者与能力 | 关键实现路径 | 职责 |
-| --- | --- | --- |
-| 维护者管理完整企划档案 | [资料库工作区](index.tsx)、[共享档案编辑器](../../../components/admin/catalog-profiles-dialog.tsx) | 按企划显示完整人物／组合资料并维护独立版本 |
-| 运营者维护人物生命周期 | [统一工作区](index.tsx)、[人物状态开关](components/catalog-character-status-toggle.tsx) | 完整首档案创建与身份停用／恢复；停用后仍保留在列表，已有担当和认领继续保留 |
-| 运营者管理组合成员 | [units](units.tsx)、[组合表单与模型](identity/) | 组合企划关系和完整成员 |
-| 维护者管理企划 | [agencies](agencies.tsx)、[实体编辑器](components/wiki-entity-editor-dialog.tsx) | 企划资料、公开状态与图标 |
-| 维护者管理栏目 | [groups](groups.tsx)、[实体编辑器](components/wiki-entity-editor-dialog.tsx) | 按企划维护栏目资料、图标及内容页组织 |
-| 维护者检索与维护内容页 | [entries](entries.tsx)、[CatalogManager](components/catalog-manager.tsx) | 按企划、类型与搜索条件定位条目，编辑并进入关联内容 |
-| 维护者新建内容页 | [创建对话框](components/wiki-entry-create-dialog.tsx)、[条目字段](components/wiki-entry-fields.tsx) | 新建流程、资料输入与反馈 |
-| 目录视图与草稿维护 | [catalog-model](catalog-model.ts)、[wiki-entry-draft-model](wiki-entry-draft-model.ts) | 列表投影、实体标识、返回目标与编辑草稿规则 |
+| 参与者与能力           | 关键实现路径                                                                                        | 职责                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 维护者管理完整企划档案 | [资料库工作区](index.tsx)、[共享档案编辑器](../../../components/admin/catalog-profiles-dialog.tsx)  | 按企划显示完整人物／组合资料并维护独立版本                                 |
+| 运营者维护人物生命周期 | [统一工作区](index.tsx)、[人物状态开关](components/catalog-character-status-toggle.tsx)             | 完整首档案创建与身份停用／恢复；停用后仍保留在列表，已有担当和认领继续保留 |
+| 运营者管理组合成员     | [units](units.tsx)、[组合表单与模型](identity/)                                                     | 组合企划关系和完整成员                                                     |
+| 维护者管理企划         | [agencies](agencies.tsx)、[实体编辑器](components/wiki-entity-editor-dialog.tsx)                    | 企划资料、公开状态与图标                                                   |
+| 维护者管理栏目         | [groups](groups.tsx)、[实体编辑器](components/wiki-entity-editor-dialog.tsx)                        | 按企划维护栏目资料、图标及内容页组织                                       |
+| 维护者检索与维护内容页 | [entries](entries.tsx)、[CatalogManager](components/catalog-manager.tsx)                            | 按企划、类型与搜索条件定位条目，编辑并进入关联内容                         |
+| 维护者新建内容页       | [创建对话框](components/wiki-entry-create-dialog.tsx)、[条目字段](components/wiki-entry-fields.tsx) | 新建流程、资料输入与反馈                                                   |
+| 目录视图与草稿维护     | [catalog-model](catalog-model.ts)、[wiki-entry-draft-model](wiki-entry-draft-model.ts)              | 列表投影、实体标识、返回目标与编辑草稿规则                                 |
 
 ## 协作边界
 
