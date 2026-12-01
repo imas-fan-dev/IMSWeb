@@ -38,8 +38,10 @@ test.describe("namecard preview", () => {
   test("switches both namecard sides without rebuilding the preview", async ({
     page,
   }) => {
-    await page.goto("/community/cards")
-    await expect(page).toHaveURL(/\/community\/cards\?page=1&size=12$/)
+    await page.goto("/community/cards?sort=created")
+    await expect(page).toHaveURL(
+      /\/community\/cards\?(?=.*sort=created)(?=.*page=1)(?=.*size=12)/
+    )
 
     // 墙上轮播按公开卡号命名（这张是 #1）；详情窗/预览的可访问名仍用记录 id 42。
     const frontTrigger = page.getByRole("button", {
