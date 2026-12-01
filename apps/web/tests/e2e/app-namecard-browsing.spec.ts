@@ -40,7 +40,7 @@ test.describe("app namecard browsing", () => {
       reactionReads: 12,
       reactionWrites: 0,
     })
-    await page.goto("/community/cards?page=2&size=12")
+    await page.goto("/community/cards?page=2&size=12&sort=created")
     await applyNamecardSafeArea(page)
     await expect(
       page.getByRole("combobox", { name: "排序方式" })

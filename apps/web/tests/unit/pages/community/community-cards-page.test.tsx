@@ -213,6 +213,7 @@ function desktopReaction(summary: HTMLElement, emoji: string, count: number) {
 
 describe("CommunityCardsPage", () => {
   beforeEach(() => {
+    window.localStorage.clear()
     vi.resetAllMocks()
     resetNamecardCharacterCatalogCache()
     apiMocks.sendCharacterCatalog.mockResolvedValue(
@@ -446,7 +447,7 @@ describe("CommunityCardsPage", () => {
     const card = { ...pageResult([42]).list[0], pageCount: 3 }
     apiMocks.sendPage.mockResolvedValue({ ...pageResult([42]), list: [card] })
 
-    renderPage()
+    renderPage("/community/cards")
 
     const carousel = await waitFor(() => {
       const element = document.querySelector('[data-namecard-carousel="multi"]')
@@ -1682,25 +1683,63 @@ describe("CommunityCardsPage", () => {
   )
 
   it.each(["/community/cards", "/community/cards?sort=unknown"])(
-    "defaults to newest first with numbered pagination at %s",
+    "defaults to random discovery at %s",
     async (entry) => {
       apiMocks.sendPage.mockResolvedValue(pageResult())
       renderPage(entry)
 
-      expect(
-        await screen.findByRole("navigation", { name: "名片分页" })
-      ).toBeVisible()
+      await screen.findByRole("button", {
+        name: "查看制作人名片 42 正面",
+      })
       expect(
         screen.getByRole("combobox", { name: "排序方式" })
-      ).toHaveTextContent("最新发布")
+      ).toHaveTextContent("随机发现")
+      const seed = new URLSearchParams(
+        screen.getByLabelText("列表地址").textContent ?? ""
+      ).get("seed")
+      expect(seed).toMatch(/^[A-Za-z0-9_-]+$/)
       expect(apiMocks.getNamecardPage).toHaveBeenCalledExactlyOnceWith(
         1,
         12,
-        baseWallFilters
+        expect.objectContaining({ sort: "random", seed })
       )
-      expect(screen.getByLabelText("列表地址")).not.toHaveTextContent("seed=")
     }
   )
+
+  it("applies the locally stored sort preference when the URL omits sort", async () => {
+    window.localStorage.setItem("imsweb.namecard-wall.sort", "created")
+    apiMocks.sendPage.mockResolvedValue(pageResult())
+    renderPage("/community/cards")
+
+    await waitFor(() =>
+      expect(apiMocks.getNamecardPage).toHaveBeenCalledWith(
+        1,
+        12,
+        expect.objectContaining({ sort: "created", dir: "desc" })
+      )
+    )
+    expect(
+      screen.getByRole("combobox", { name: "排序方式" })
+    ).toHaveTextContent("最新发布")
+  })
+
+  it("remembers the sort the visitor picks", async () => {
+    const user = userEvent.setup()
+    apiMocks.sendPage.mockResolvedValue({
+      ...pageResult(),
+      total: 0,
+      totalPage: 0,
+    })
+    renderPage("/community/cards?sort=created")
+    await waitFor(() => expect(apiMocks.sendPage).toHaveBeenCalled())
+
+    await user.click(screen.getByRole("combobox", { name: "排序方式" }))
+    await user.click(await screen.findByRole("option", { name: "制作人名" }))
+
+    expect(window.localStorage.getItem("imsweb.namecard-wall.sort")).toBe(
+      "name"
+    )
+  })
 
   it.each([
     ["name", "desc"],
@@ -1719,7 +1758,7 @@ describe("CommunityCardsPage", () => {
 
   it("keeps every filter collapsed behind the 筛选 toggle", async () => {
     const user = userEvent.setup()
-    renderPage()
+    renderPage("/community/cards")
 
     const toggle = screen.getByRole("button", { name: /^筛选/ })
     expect(toggle).toHaveAttribute("aria-expanded", "false")
@@ -1728,7 +1767,7 @@ describe("CommunityCardsPage", () => {
     expect(panel).toHaveClass("hidden")
     expect(
       screen.getByRole("combobox", { name: "排序方式" })
-    ).toHaveTextContent("最新发布")
+    ).toHaveTextContent("随机发现")
     // 排序在折叠区外，搜索与标签等筛选都在区内。
     const sort = screen.getByRole("combobox", { name: "排序方式" })
     expect(panel.contains(sort)).toBe(false)

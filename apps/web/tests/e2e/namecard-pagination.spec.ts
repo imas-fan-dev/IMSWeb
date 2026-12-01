@@ -155,7 +155,7 @@ test.describe("namecard pagination", () => {
       2
     )
 
-    await page.goto("/community/cards")
+    await page.goto("/community/cards?sort=created")
 
     await expect(
       page.getByRole("combobox", { name: "排序方式" })

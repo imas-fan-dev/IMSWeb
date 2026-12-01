@@ -4,7 +4,13 @@ import {
   CalendarDaysIcon,
   ImagesIcon,
 } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import type { SubmitEvent } from "react"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -94,6 +100,65 @@ import { cn } from "~/lib/utils"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 
 const NAMECARD_PAGE_SIZES = [12, 24, 48] as const
+const WALL_SORT_STORAGE_KEY = "imsweb.namecard-wall.sort"
+
+type WallSortPreference = {
+  sort: NamecardWallSort | null
+  ready: boolean
+}
+
+const SERVER_SORT_PREFERENCE: WallSortPreference = {
+  sort: null,
+  ready: false,
+}
+const EMPTY_SORT_PREFERENCE: WallSortPreference = { sort: null, ready: true }
+const sortPreferenceListeners = new Set<() => void>()
+let cachedSortRaw: string | null | undefined
+let cachedSortPreference: WallSortPreference = SERVER_SORT_PREFERENCE
+
+function readWallSortPreference(): WallSortPreference {
+  if (typeof window === "undefined") return SERVER_SORT_PREFERENCE
+  let raw: string | null
+  try {
+    raw = window.localStorage.getItem(WALL_SORT_STORAGE_KEY)
+  } catch {
+    return EMPTY_SORT_PREFERENCE
+  }
+  if (raw !== cachedSortRaw) {
+    cachedSortRaw = raw
+    cachedSortPreference = {
+      sort: namecardWallSortSchema.safeParse(raw).data ?? null,
+      ready: true,
+    }
+  }
+  return cachedSortPreference
+}
+
+function subscribeWallSortPreference(listener: () => void) {
+  sortPreferenceListeners.add(listener)
+  if (typeof window !== "undefined") {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === WALL_SORT_STORAGE_KEY) listener()
+    }
+    window.addEventListener("storage", onStorage)
+    return () => {
+      sortPreferenceListeners.delete(listener)
+      window.removeEventListener("storage", onStorage)
+    }
+  }
+  return () => sortPreferenceListeners.delete(listener)
+}
+
+function rememberWallSort(sort: NamecardWallSort) {
+  try {
+    window.localStorage.setItem(WALL_SORT_STORAGE_KEY, sort)
+    cachedSortRaw = sort
+    cachedSortPreference = { sort, ready: true }
+    for (const listener of sortPreferenceListeners) listener()
+  } catch {
+    // Private browsing or a full storage quota must not break the page.
+  }
+}
 /** 名片墙的排序键：比名片册多「随机发现 / 最新发布」。 */
 const WALL_SORT_OPTIONS = [
   { value: "random", label: "随机发现" },
@@ -272,8 +337,15 @@ export default function CommunityCardsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const page = pageFromSearchParam(searchParams.get("page"))
   const pageSize = pageSizeFromSearchParam(searchParams.get("size"))
-  const sort =
-    namecardWallSortSchema.safeParse(searchParams.get("sort")).data ?? "created"
+  const parsedSort = namecardWallSortSchema.safeParse(
+    searchParams.get("sort")
+  ).data
+  const sortPreference = useSyncExternalStore(
+    subscribeWallSortPreference,
+    readWallSortPreference,
+    () => SERVER_SORT_PREFERENCE
+  )
+  const sort = parsedSort ?? sortPreference.sort ?? "random"
   const seed = namecardWallSeedSchema.safeParse(searchParams.get("seed")).data
   const rawDir = searchParams.get("dir")
   const dir: NamecardCollectionDirection =
@@ -400,6 +472,7 @@ export default function CommunityCardsPage() {
   })
 
   useEffect(() => {
+    if (!sortPreference.ready) return
     const next = new URLSearchParams(searchParams)
     let changed = false
     if (searchParams.get("page") !== String(page)) {
@@ -418,7 +491,15 @@ export default function CommunityCardsPage() {
       changed = true
     }
     if (changed) setSearchParams(next, { replace: true })
-  }, [page, pageSize, searchParams, seed, setSearchParams, sort])
+  }, [
+    page,
+    pageSize,
+    searchParams,
+    seed,
+    setSearchParams,
+    sort,
+    sortPreference.ready,
+  ])
 
   useEffect(() => {
     const timer = setTimeout(
@@ -614,6 +695,7 @@ export default function CommunityCardsPage() {
     nextDir?: NamecardCollectionDirection,
     reshuffle = false
   ) {
+    rememberWallSort(nextSort)
     const next = new URLSearchParams(searchParams)
     next.set("sort", nextSort)
     next.set("page", "1")
