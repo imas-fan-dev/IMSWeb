@@ -157,14 +157,26 @@ export function NamecardWallFields({
 
       <CharacterMultiSelect
         id="wall-card-characters"
+        paged
         catalog={catalog}
         loading={loading}
+        selectedCharacters={draft.favoriteCharacterIds.flatMap((id) => {
+          const character = catalog?.characters.find((entry) => entry.id === id)
+          return character
+            ? [
+                {
+                  id: character.id,
+                  name: character.nameCn,
+                  seriesCode: character.agencyCode,
+                },
+              ]
+            : []
+        })}
         selectedIds={draft.favoriteCharacterIds}
         disabled={disabled || loading}
-        onChange={(favoriteCharacterIds) => {
-          const agencyCodes = (catalog?.characters ?? [])
-            .filter((entry) => favoriteCharacterIds.includes(entry.id))
-            .map((entry) => entry.agencyCode)
+        onChange={(favoriteCharacterIds, added) => {
+          const agencyCodes = added
+            .map((character) => character.seriesCode)
             .filter((code): code is string => Boolean(code))
           patch({
             favoriteCharacterIds,

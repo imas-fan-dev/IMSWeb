@@ -4,19 +4,24 @@ import { useMemo, useState } from "react"
 import {
   NAMECARD_CHARACTER_MAX_QUERY_LENGTH,
   NAMECARD_FAVORITE_CHARACTER_LIMIT,
-  type NamecardCharacterCandidate,
   type NamecardCharacterCatalog,
   type NamecardCharacterCatalogEntry,
-  type NamecardCharacterCatalogUnit,
 } from "@imsweb/contracts/fudaba/characters"
 
 import { CharacterCandidateWindow } from "~/components/community/character-candidate-window"
+import {
+  CharacterCandidateGroups,
+  CharacterCandidateRow,
+  CharacterUnitRow,
+  candidateCharacter,
+  type CandidateCharacter,
+  type CandidateUnit,
+} from "~/components/community/character-candidate-list"
 import { useNamecardCharacterCandidates } from "~/lib/use-namecard-character-candidates"
 import { Badge } from "~/components/ui/badge"
 import { Button } from "~/components/ui/button"
 import { Checkbox } from "~/components/ui/checkbox"
 import { Field, FieldDescription, FieldLabel } from "~/components/ui/field"
-import { Separator } from "~/components/ui/separator"
 import { Input } from "~/components/ui/input"
 import {
   Select,
@@ -26,7 +31,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select"
-import { UnitMemberSummary } from "~/components/shared/unit-member-summary"
 import {
   CHARACTER_FILTER_ALL as ALL_VALUE,
   matchCharacterCandidates,
@@ -42,11 +46,6 @@ type SelectedUnit = {
 
 /** Carries selection across filters and pages, including members selected through units. */
 export type SelectedCharacter = { id: number; name: string; seriesCode: string }
-
-type CharacterChoice = Pick<
-  NamecardCharacterCatalogEntry,
-  "id" | "nameCn" | "agencyName" | "agencyCode"
->
 
 export function CharacterMultiSelect({
   id,
@@ -155,7 +154,7 @@ export function CharacterMultiSelect({
     matchedUnits.length === 0 &&
     fallbackCharacters.length === 0
 
-  function chooseCharacter(entry: CharacterChoice, checked: boolean) {
+  function chooseCharacter(entry: CandidateCharacter, checked: boolean) {
     if (!checked) {
       removeCharacter(entry.id)
       return
@@ -182,16 +181,20 @@ export function CharacterMultiSelect({
     )
   }
 
-  function toSelection(
-    entry: Pick<CharacterChoice, "id" | "nameCn" | "agencyCode">
-  ): SelectedCharacter {
-    return { id: entry.id, name: entry.nameCn, seriesCode: entry.agencyCode }
+  function toSelection(entry: CandidateCharacter): SelectedCharacter {
+    return {
+      id: entry.id,
+      name: entry.nameCn,
+      seriesCode: entry.seriesCode ?? "",
+    }
   }
 
-  function addUnit(
-    unit: Pick<NamecardCharacterCatalogUnit, "id" | "nameCn" | "nameJa">,
-    members: SelectedCharacter[]
-  ) {
+  function addUnit(unit: CandidateUnit) {
+    const members = unit.members.map((member) => ({
+      id: member.id,
+      name: member.name,
+      seriesCode: member.seriesCode ?? "",
+    }))
     const next = new Set(selectedIds)
     const added: SelectedCharacter[] = []
     const memberIds: number[] = []
@@ -211,7 +214,7 @@ export function CharacterMultiSelect({
             ...previous,
             {
               id: unit.id,
-              name: unitLabel(unit),
+              name: unit.name,
               memberIds,
             },
           ]
@@ -232,62 +235,71 @@ export function CharacterMultiSelect({
     )
   }
 
-  function unitRow(
-    unit: Pick<NamecardCharacterCatalogUnit, "id" | "nameCn" | "nameJa">,
-    members: SelectedCharacter[]
-  ) {
+  function renderUnit(unit: CandidateUnit) {
     const checked = selectedUnits.some((selected) => selected.id === unit.id)
     return (
-      <label
+      <CharacterUnitRow
         key={`unit-${unit.id}`}
-        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/60 has-disabled:cursor-not-allowed has-disabled:opacity-60"
-      >
-        <Checkbox
-          checked={checked}
-          disabled={
-            controlDisabled || !members.length || (!checked && reachedLimit)
-          }
-          onCheckedChange={(value) =>
-            value === true ? addUnit(unit, members) : removeUnit(unit.id)
-          }
-        />
-        <span className="min-w-0 flex-1 truncate text-sm">
-          {unitLabel(unit)}
-        </span>
-        <UnitMemberSummary
-          className="max-w-[45%] text-xs text-muted-foreground"
-          names={members.map((member) => member.name)}
-        />
-      </label>
+        unit={unit}
+        checked={checked}
+        disabled={
+          controlDisabled || !unit.members.length || (!checked && reachedLimit)
+        }
+        onCheckedChange={(next) =>
+          next ? addUnit(unit) : removeUnit(unit.id)
+        }
+      />
     )
   }
 
-  function characterRow(entry: CharacterChoice, isFallback = false) {
+  function renderCharacter(entry: CandidateCharacter) {
     const checked = selectedIds.includes(entry.id)
     return (
-      <label
-        key={entry.id}
-        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/60 has-disabled:cursor-not-allowed has-disabled:opacity-60"
-      >
-        <Checkbox
-          checked={checked}
-          disabled={controlDisabled || (!checked && reachedLimit)}
-          onCheckedChange={(value) => chooseCharacter(entry, value === true)}
-        />
-        <span className="min-w-0 flex-1 truncate text-sm">{entry.nameCn}</span>
-        <span className="text-xs text-muted-foreground">
-          {isFallback ? "兜底 · " : ""}
-          {entry.agencyName}
-        </span>
-      </label>
+      <CharacterCandidateRow
+        key={`character-${entry.id}`}
+        entry={entry}
+        checked={checked}
+        disabled={controlDisabled || (!checked && reachedLimit)}
+        onCheckedChange={(next) => chooseCharacter(entry, next)}
+      />
     )
   }
 
-  function renderCandidate(candidate: NamecardCharacterCandidate) {
-    return candidate.kind === "unit"
-      ? unitRow(candidate.unit, candidate.unit.members.map(toSelection))
-      : characterRow(candidate.character, candidate.character.isFallback)
-  }
+  const localUnits: CandidateUnit[] = matchedUnits.map((unit) => ({
+    id: unit.id,
+    name: unitLabel(unit),
+    members: unit.memberIds.flatMap((memberId) => {
+      const member = characterById.get(memberId)
+      return member
+        ? [
+            {
+              id: member.id,
+              name: member.nameCn,
+              seriesCode: member.agencyCode,
+            },
+          ]
+        : []
+    }),
+  }))
+  const localCharacters = matchedCharacters.map((entry) =>
+    candidateCharacter({
+      id: entry.id,
+      nameCn: entry.nameCn,
+      agencyName: entry.agencyName,
+      seriesCode: entry.agencyCode,
+    })
+  )
+  const localFallbacks = fallbackCharacters.map((entry) =>
+    candidateCharacter(
+      {
+        id: entry.id,
+        nameCn: entry.nameCn,
+        agencyName: entry.agencyName,
+        seriesCode: entry.agencyCode,
+      },
+      true
+    )
+  )
 
   return (
     <Field id={id} data-disabled={controlDisabled || undefined}>
@@ -391,9 +403,17 @@ export function CharacterMultiSelect({
             loadingMore={remote.loadingMore}
             failed={remote.failed}
             hasMore={remote.hasMore}
+            fallbackHint={
+              Boolean(normalizedQuery) &&
+              !(remote.data?.items ?? []).some(
+                (item) =>
+                  item.kind === "character" && !item.character.isFallback
+              )
+            }
             loadMore={remote.loadMore}
             retry={remote.retry}
-            renderCandidate={renderCandidate}
+            renderUnit={renderUnit}
+            renderCharacter={renderCharacter}
           />
         ) : (
           <div
@@ -411,42 +431,14 @@ export function CharacterMultiSelect({
               </p>
             ) : (
               <>
-                {nothingMatched && normalizedQuery ? (
-                  <p className="px-2 pb-1 text-xs text-muted-foreground">
-                    没有匹配的角色，可选择以下兜底条目。
-                  </p>
-                ) : null}
-
-                {matchedUnits.length ? (
-                  <div className="mb-1" role="group" aria-label="组合">
-                    <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                      组合
-                    </p>
-                    {matchedUnits.map((unit) =>
-                      unitRow(
-                        unit,
-                        unit.memberIds.flatMap((id) => {
-                          const member = characterById.get(id)
-                          return member ? [toSelection(member)] : []
-                        })
-                      )
-                    )}
-                  </div>
-                ) : null}
-
-                {matchedUnits.length ? <Separator className="my-1" /> : null}
-
-                {matchedCharacters.map((entry) => characterRow(entry))}
-
-                {fallbackCharacters.length ? (
-                  <div
-                    className="mt-1 border-t pt-1"
-                    role="group"
-                    aria-label="兜底条目"
-                  >
-                    {fallbackCharacters.map((entry) => characterRow(entry))}
-                  </div>
-                ) : null}
+                <CharacterCandidateGroups
+                  units={localUnits}
+                  characters={localCharacters}
+                  fallbacks={localFallbacks}
+                  fallbackHint={nothingMatched && Boolean(normalizedQuery)}
+                  renderUnit={renderUnit}
+                  renderCharacter={renderCharacter}
+                />
               </>
             )}
           </div>

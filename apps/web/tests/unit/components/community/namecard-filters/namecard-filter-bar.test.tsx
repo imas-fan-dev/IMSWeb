@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type {
   NamecardCollectionDirection,
@@ -14,7 +14,20 @@ import {
   type NamecardFilterValue,
 } from "~/components/community/namecard-filters/namecard-filter-bar"
 import type { SeriesOption } from "~/components/community/series-multi-select"
-import { makeNamecardCharacterCatalog } from "@/mocks/data/characters"
+import {
+  makeNamecardCharacterCandidates,
+  makeNamecardCharacterCatalog,
+} from "@/mocks/data/characters"
+
+const candidateApi = vi.hoisted(() => ({ get: vi.fn() }))
+
+vi.mock("~/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("~/lib/api")>()
+  return {
+    ...actual,
+    getNamecardCharacterCandidates: candidateApi.get,
+  }
+})
 
 const series: SeriesOption[] = [
   { code: "765", displayName: "本家", color: "#f34f6d" },
@@ -97,6 +110,15 @@ async function chooseSort(label: string) {
 }
 
 describe("NamecardFilterBar", () => {
+  beforeEach(() => {
+    candidateApi.get.mockImplementation((params) => ({
+      send: () =>
+        Promise.resolve(
+          makeNamecardCharacterCandidates(params ?? {})
+        ),
+    }))
+  })
+
   it("shows only the sort control until the filter panel is opened", () => {
     renderBar()
 
@@ -376,7 +398,9 @@ describe("NamecardFilterBar", () => {
 
     const search = screen.getByRole("textbox", { name: "搜索担当角色" })
     await user.type(search, "天海")
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(
+      await screen.findByRole("checkbox", { name: /天海春香/ })
+    )
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ characterIds: [1] })
     )
@@ -387,10 +411,7 @@ describe("NamecardFilterBar", () => {
     await user.clear(search)
     await user.type(search, "allstars")
     await user.click(
-      within(screen.getByRole("group", { name: "组合" })).getByRole(
-        "checkbox",
-        { name: /765プロオールスターズ/ }
-      )
+      await screen.findByRole("checkbox", { name: /765プロオールスターズ/ })
     )
 
     // 组合展开成完整成员 badge，而不是一个组合 chip。
@@ -419,7 +440,9 @@ describe("NamecardFilterBar", () => {
     )
 
     await user.click(screen.getByRole("textbox", { name: "搜索担当角色" }))
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(
+      await screen.findByRole("checkbox", { name: /天海春香/ })
+    )
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ characterIds: [1] })
     )
@@ -564,7 +587,9 @@ describe("NamecardFilterBar", () => {
     expect(
       screen.getAllByRole("button", { name: /^清空担当角色/ })
     ).toHaveLength(1)
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(
+      await screen.findByRole("checkbox", { name: /天海春香/ })
+    )
     expect(search).toHaveValue("")
     await user.click(screen.getByRole("button", { name: "清空担当角色" }))
     expect(onChange).toHaveBeenLastCalledWith(
@@ -624,10 +649,7 @@ describe("NamecardFilterBar", () => {
     const search = screen.getByRole("textbox", { name: "搜索担当角色" })
     await user.type(search, "allstars")
     await user.click(
-      within(screen.getByRole("group", { name: "组合" })).getByRole(
-        "checkbox",
-        { name: /765プロオールスターズ/ }
-      )
+      await screen.findByRole("checkbox", { name: /765プロオールスターズ/ })
     )
 
     expect(
@@ -643,7 +665,9 @@ describe("NamecardFilterBar", () => {
     const search = screen.getByRole("textbox", { name: "搜索担当角色" })
     await user.click(search)
     await user.type(search, "天海")
-    await user.click(screen.getByRole("checkbox", { name: /天海春香/ }))
+    await user.click(
+      await screen.findByRole("checkbox", { name: /天海春香/ })
+    )
 
     await user.click(screen.getByRole("button", { name: "清空担当角色" }))
 

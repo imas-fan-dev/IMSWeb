@@ -5,13 +5,17 @@ import {
   NAMECARD_FAVORITE_CHARACTER_LIMIT,
   type NamecardCharacterCatalog,
   type NamecardCharacterCatalogEntry,
-  type NamecardCharacterCatalogUnit,
 } from "@imsweb/contracts/fudaba/characters"
 
-import { UnitMemberSummary } from "~/components/shared/unit-member-summary"
+import { CharacterCandidateWindow } from "~/components/community/character-candidate-window"
+import {
+  CharacterCandidateRow,
+  CharacterUnitRow,
+  type CandidateCharacter,
+  type CandidateUnit,
+} from "~/components/community/character-candidate-list"
 import { Badge } from "~/components/ui/badge"
 import { Button } from "~/components/ui/button"
-import { Checkbox } from "~/components/ui/checkbox"
 import { Field, FieldLabel } from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
 import {
@@ -22,13 +26,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select"
-import { Separator } from "~/components/ui/separator"
+import { useNamecardCharacterCandidates } from "~/lib/use-namecard-character-candidates"
 import { NAMECARD_CHARACTER_CATEGORY_LABELS } from "~/lib/namecard-character-categories"
-import {
-  CHARACTER_FILTER_ALL as ALL_VALUE,
-  matchCharacterCandidates,
-  unitLabel,
-} from "~/lib/namecard-character-match"
+import { CHARACTER_FILTER_ALL as ALL_VALUE } from "~/lib/namecard-character-match"
 
 import { useFilterPopover } from "./use-filter-popover"
 
@@ -37,8 +37,7 @@ import { useFilterPopover } from "./use-filter-popover"
  *
  * 输入框里直接排已选 badge，候选列表收在输入框下面，默认不占版面；组合是
  * 快捷方式，勾选后展开成它列出的全部成员 badge（取消组合也只退掉这些成员）。
- * 候选列表的筛选与行样式与后台组合编辑器的成员筛选一致；编辑器用的
- * `CharacterMultiSelect` 保持原样。
+ * 候选列表与编辑窗共用分页接口、行样式和分组边界，只是外壳收成浮层。
  */
 export function CharacterFilterSelect({
   id,
@@ -61,54 +60,53 @@ export function CharacterFilterSelect({
   const { open, setOpen, rootRef, rootProps } = useFilterPopover()
 
   const controlDisabled = disabled || loading
-  const normalizedQuery = query.trim().toLocaleLowerCase("zh-CN")
   const reachedLimit = selectedIds.length >= NAMECARD_FAVORITE_CHARACTER_LIMIT
-
-  const {
-    characters: characterById,
-    filteredCharacters,
-    matchedCharacters,
-    matchedUnits,
-    fallbackCharacters,
-    nothingMatched,
-  } = useMemo(
-    () =>
-      matchCharacterCandidates({
-        catalog,
-        agencyCode,
-        category,
-        query: normalizedQuery,
-      }),
-    [catalog, agencyCode, category, normalizedQuery]
+  const remote = useNamecardCharacterCandidates(
+    open,
+    {
+      agencyCode: agencyCode === ALL_VALUE ? undefined : agencyCode,
+      category:
+        category === ALL_VALUE
+          ? undefined
+          : (category as NamecardCharacterCatalogEntry["category"]),
+    },
+    query.trim()
   )
 
+  const characterById = useMemo(
+    () =>
+      new Map(
+        (catalog?.characters ?? []).map((entry) => [entry.id, entry])
+      ),
+    [catalog]
+  )
   const selectedEntries = selectedIds
     .map((characterId) => characterById.get(characterId))
     .filter(
       (entry): entry is NamecardCharacterCatalogEntry => entry !== undefined
     )
-  const empty =
-    !loading &&
-    filteredCharacters.length === 0 &&
-    matchedUnits.length === 0 &&
-    fallbackCharacters.length === 0
 
   const agencyItems = [
     { value: ALL_VALUE, label: "全部企划" },
-    ...(catalog?.agencies ?? []).map((agency) => ({
+    ...(remote.metadata?.agencies ?? []).map((agency) => ({
       value: agency.code,
       label: agency.name,
     })),
   ]
   const categoryItems = [
     { value: ALL_VALUE, label: "全部分类" },
-    ...(catalog?.categories ?? []).map((item) => ({
+    ...(remote.metadata?.categories ?? []).map((item) => ({
       value: item,
       label: NAMECARD_CHARACTER_CATEGORY_LABELS[item],
     })),
   ]
 
-  function changeCharacter(characterId: number, checked: boolean) {
+  function removeCharacter(characterId: number) {
+    onChange(selectedIds.filter((current) => current !== characterId))
+  }
+
+  function changeCharacter(entry: CandidateCharacter, checked: boolean) {
+    const characterId = entry.id
     if (checked) {
       if (selectedIds.includes(characterId) || reachedLimit) return
       const next = [...selectedIds, characterId]
@@ -119,19 +117,19 @@ export function CharacterFilterSelect({
       if (next.length >= NAMECARD_FAVORITE_CHARACTER_LIMIT) setOpen(false)
       return
     }
-    onChange(selectedIds.filter((current) => current !== characterId))
+    removeCharacter(characterId)
   }
 
-  function changeUnit(unit: NamecardCharacterCatalogUnit, checked: boolean) {
+  function changeUnit(unit: CandidateUnit, checked: boolean) {
     if (!checked) {
-      const members = new Set(unit.memberIds)
+      const members = new Set(unit.members.map((member) => member.id))
       onChange(selectedIds.filter((id) => !members.has(id)))
       return
     }
     const next = new Set(selectedIds)
-    for (const memberId of unit.memberIds) {
+    for (const member of unit.members) {
       if (next.size >= NAMECARD_FAVORITE_CHARACTER_LIMIT) break
-      next.add(memberId)
+      next.add(member.id)
     }
     onChange([...next])
     // 组合是一次加满的批量选择，选完清空关键词并收起。
@@ -139,23 +137,31 @@ export function CharacterFilterSelect({
     setOpen(false)
   }
 
-  function characterRow(entry: NamecardCharacterCatalogEntry) {
+  function renderCharacter(entry: CandidateCharacter) {
     const checked = selectedIds.includes(entry.id)
     return (
-      <label
-        key={entry.id}
-        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/60 has-disabled:cursor-not-allowed has-disabled:opacity-60"
-      >
-        <Checkbox
-          checked={checked}
-          disabled={controlDisabled || (!checked && reachedLimit)}
-          onCheckedChange={(value) => changeCharacter(entry.id, value === true)}
-        />
-        <span className="min-w-0 flex-1 truncate text-sm">{entry.nameCn}</span>
-        <span className="truncate text-xs text-muted-foreground">
-          {entry.nameJa ?? entry.nameEn ?? ""}
-        </span>
-      </label>
+      <CharacterCandidateRow
+        key={`character-${entry.id}`}
+        entry={entry}
+        checked={checked}
+        disabled={controlDisabled || (!checked && reachedLimit)}
+        onCheckedChange={(next) => changeCharacter(entry, next)}
+      />
+    )
+  }
+
+  function renderUnit(unit: CandidateUnit) {
+    const checked = unit.members.every((member) =>
+      selectedIds.includes(member.id)
+    )
+    return (
+      <CharacterUnitRow
+        key={`unit-${unit.id}`}
+        unit={unit}
+        checked={checked}
+        disabled={controlDisabled || (!checked && reachedLimit)}
+        onCheckedChange={(next) => changeUnit(unit, next)}
+      />
     )
   }
 
@@ -187,7 +193,7 @@ export function CharacterFilterSelect({
                 disabled={disabled}
                 aria-label={`移除担当 ${entry.nameCn}`}
                 title="移除"
-                onClick={() => changeCharacter(entry.id, false)}
+                onClick={() => removeCharacter(entry.id)}
               >
                 <XIcon aria-hidden="true" />
               </Button>
@@ -293,86 +299,24 @@ export function CharacterFilterSelect({
               </Select>
             </div>
 
-            <div
-              className="h-44 overflow-y-auto overscroll-contain p-2 sm:h-56"
-              role="group"
-              aria-label="担当角色候选"
-            >
-              {loading && !catalog ? (
-                <p className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
-                  正在载入角色目录。
-                </p>
-              ) : empty ? (
-                <p className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
-                  当前企划没有匹配的角色。
-                </p>
-              ) : (
-                <>
-                  {nothingMatched && normalizedQuery ? (
-                    <p className="px-2 pb-1 text-xs text-muted-foreground">
-                      没有匹配的角色，可选择以下兜底条目。
-                    </p>
-                  ) : null}
-
-                  {matchedUnits.length ? (
-                    <div className="mb-1" role="group" aria-label="组合">
-                      <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                        组合
-                      </p>
-                      {matchedUnits.map((unit) => {
-                        const checked = unit.memberIds.every((memberId) =>
-                          selectedIds.includes(memberId)
-                        )
-                        return (
-                          <label
-                            key={`unit-${unit.id}`}
-                            className="@container flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/60 has-disabled:cursor-not-allowed has-disabled:opacity-60"
-                          >
-                            <Checkbox
-                              checked={checked}
-                              disabled={
-                                controlDisabled || (!checked && reachedLimit)
-                              }
-                              onCheckedChange={(value) =>
-                                changeUnit(unit, value === true)
-                              }
-                            />
-                            <span className="min-w-0 flex-1 truncate text-sm">
-                              {unitLabel(unit)}
-                            </span>
-                            <UnitMemberSummary
-                              className="max-w-[45%] text-xs text-muted-foreground"
-                              names={unit.memberIds
-                                .map(
-                                  (memberId) =>
-                                    characterById.get(memberId)?.nameCn
-                                )
-                                .filter(
-                                  (name): name is string => name !== undefined
-                                )}
-                            />
-                          </label>
-                        )
-                      })}
-                    </div>
-                  ) : null}
-
-                  {matchedUnits.length ? <Separator className="my-1" /> : null}
-
-                  {matchedCharacters.map(characterRow)}
-
-                  {fallbackCharacters.length ? (
-                    <div
-                      className="mt-1 border-t pt-1"
-                      role="group"
-                      aria-label="兜底条目"
-                    >
-                      {fallbackCharacters.map(characterRow)}
-                    </div>
-                  ) : null}
-                </>
-              )}
-            </div>
+            <CharacterCandidateWindow
+              items={remote.data?.items ?? []}
+              loading={remote.loading}
+              loadingMore={remote.loadingMore}
+              failed={remote.failed}
+              hasMore={remote.hasMore}
+              fallbackHint={
+                Boolean(query.trim()) &&
+                !(remote.data?.items ?? []).some(
+                  (item) =>
+                    item.kind === "character" && !item.character.isFallback
+                )
+              }
+              loadMore={remote.loadMore}
+              retry={remote.retry}
+              renderUnit={renderUnit}
+              renderCharacter={renderCharacter}
+            />
           </div>
         ) : null}
       </div>

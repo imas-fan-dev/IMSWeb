@@ -16,11 +16,15 @@ import {
 import type { SeriesOption } from "~/components/community/series-multi-select"
 import type { Namecard } from "~/lib/api"
 import { resetNamecardCharacterCatalogCache } from "~/lib/use-namecard-character-catalog"
-import { makeNamecardCharacterCatalog } from "@/mocks/data/characters"
+import {
+  makeNamecardCharacterCandidates,
+  makeNamecardCharacterCatalog,
+} from "@/mocks/data/characters"
 
 const apiMocks = vi.hoisted(() => ({
   sendCharacterCatalog: vi.fn(),
   getNamecardCharacterCatalog: vi.fn(),
+  getNamecardCharacterCandidates: vi.fn(),
   sendOwnerSeries: vi.fn(),
   getFudabaOwnerSeries: vi.fn(),
   sendOwnerCards: vi.fn(),
@@ -41,6 +45,7 @@ vi.mock("~/lib/api", async (importOriginal) => {
   return {
     ...actual,
     getNamecardCharacterCatalog: apiMocks.getNamecardCharacterCatalog,
+    getNamecardCharacterCandidates: apiMocks.getNamecardCharacterCandidates,
     getFudabaOwnerSeries: apiMocks.getFudabaOwnerSeries,
     getFudabaOwnerCards: apiMocks.getFudabaOwnerCards,
   }
@@ -181,6 +186,10 @@ beforeEach(() => {
   apiMocks.getNamecardCharacterCatalog.mockReturnValue({
     send: apiMocks.sendCharacterCatalog,
   })
+  apiMocks.getNamecardCharacterCandidates.mockImplementation((params) => ({
+    send: () =>
+      Promise.resolve(makeNamecardCharacterCandidates(params ?? {})),
+  }))
   apiMocks.sendOwnerSeries.mockResolvedValue({
     items: [
       { code: "765", displayName: "765PRO ALLSTARS", color: "#f34e6c" },
