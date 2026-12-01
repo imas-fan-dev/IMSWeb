@@ -151,7 +151,9 @@ test.describe("anonymous namecard submission", () => {
       await dialog
         .getByRole("textbox", { name: "制作人名称", exact: true })
         .fill("访客制作人")
-      await dialog.getByRole("checkbox", { name: "765PRO" }).click()
+      await dialog
+        .getByRole("checkbox", { name: "765PRO 765PRO", exact: true })
+        .click()
       await dialog.locator("input[aria-label='选择名片图片']").setInputFiles({
         name: "front.gif",
         mimeType: "image/gif",
