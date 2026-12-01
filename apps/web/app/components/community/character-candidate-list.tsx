@@ -154,25 +154,18 @@ export function CharacterCandidateGroups({
     <>
       {units.length ? (
         <div className="mb-1" role="group" aria-label="组合">
-          <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-            组合
-          </p>
           {units.map(renderUnit)}
         </div>
       ) : null}
-      {units.length && characters.length ? (
+      {units.length && (characters.length || fallbacks.length) ? (
         <Separator className="my-1" />
       ) : null}
       {characters.map(renderCharacter)}
+      {characters.length && fallbacks.length ? (
+        <Separator className="my-1" />
+      ) : null}
       {fallbacks.length ? (
-        <div
-          className="mt-1 border-t pt-1"
-          role="group"
-          aria-label="兜底条目"
-        >
-          <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-            兜底条目
-          </p>
+        <div role="group" aria-label="兜底条目">
           {fallbackHint ? (
             <p className="px-2 pb-1 text-xs text-muted-foreground">
               没有匹配的角色，可选择以下兜底条目。

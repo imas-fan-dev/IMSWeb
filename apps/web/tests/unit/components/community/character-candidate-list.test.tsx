@@ -68,6 +68,26 @@ describe("CharacterCandidateGroups", () => {
     expect(container.querySelector('[data-slot="separator"]')).not.toBeNull()
   })
 
+  it("separates characters from fallbacks", () => {
+    const { container } = render(
+      groups({ characters: [character], fallbacks: [fallback] })
+    )
+
+    expect(container.querySelectorAll('[data-slot="separator"]')).toHaveLength(
+      1
+    )
+  })
+
+  it("separates units from fallbacks when the character group is empty", () => {
+    const { container } = render(
+      groups({ units: [unit], fallbacks: [fallback] })
+    )
+
+    expect(container.querySelectorAll('[data-slot="separator"]')).toHaveLength(
+      1
+    )
+  })
+
   it("shows the fallback group and hint without repeating agency text", () => {
     render(groups({ fallbacks: [fallback], fallbackHint: true }))
     render(
@@ -79,7 +99,10 @@ describe("CharacterCandidateGroups", () => {
       />
     )
 
-    expect(screen.getByText("兜底条目")).toBeVisible()
+    expect(
+      screen.getByRole("group", { name: "兜底条目" })
+    ).toBeInTheDocument()
+    expect(screen.queryByText("兜底条目")).not.toBeInTheDocument()
     expect(
       screen.getByText("没有匹配的角色，可选择以下兜底条目。")
     ).toBeVisible()

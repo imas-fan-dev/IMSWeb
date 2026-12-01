@@ -12,13 +12,11 @@ import {
 } from "./character-candidate-list"
 
 const ROW_HEIGHT = 44
-const HEADING_HEIGHT = 32
 const SEPARATOR_HEIGHT = 17
 const HINT_HEIGHT = 24
 const OVERSCAN = 4
 
 type DisplayRow =
-  | { kind: "heading"; key: string; label: string }
   | { kind: "separator"; key: string }
   | { kind: "hint"; key: string }
   | { kind: "unit"; key: string; unit: CandidateUnit }
@@ -31,7 +29,6 @@ function displayRows(
   const { units, characters, fallbacks } = candidateSections(items)
   const rows: DisplayRow[] = []
   if (units.length) {
-    rows.push({ kind: "heading", key: "heading-units", label: "组合" })
     rows.push(
       ...units.map((unit) => ({
         kind: "unit" as const,
@@ -39,7 +36,7 @@ function displayRows(
         unit,
       }))
     )
-    if (characters.length) {
+    if (characters.length || fallbacks.length) {
       rows.push({ kind: "separator", key: "separator-units" })
     }
   }
@@ -50,12 +47,10 @@ function displayRows(
       character,
     }))
   )
+  if (characters.length && fallbacks.length) {
+    rows.push({ kind: "separator", key: "separator-characters" })
+  }
   if (fallbacks.length) {
-    rows.push({
-      kind: "heading",
-      key: "heading-fallbacks",
-      label: "兜底条目",
-    })
     if (fallbackHint) rows.push({ kind: "hint", key: "hint-fallbacks" })
     rows.push(
       ...fallbacks.map((character) => ({
@@ -101,7 +96,6 @@ export function CharacterCandidateWindow({
     estimateSize: (index) => {
       const row = rows[index]
       if (!row) return ROW_HEIGHT
-      if (row.kind === "heading") return HEADING_HEIGHT
       if (row.kind === "separator") return SEPARATOR_HEIGHT
       if (row.kind === "hint") return HINT_HEIGHT
       return ROW_HEIGHT
@@ -112,7 +106,6 @@ export function CharacterCandidateWindow({
   const measuredRows = virtualizer.getVirtualItems()
   const rowSize = (row: DisplayRow | undefined) => {
     if (!row) return ROW_HEIGHT
-    if (row.kind === "heading") return HEADING_HEIGHT
     if (row.kind === "separator") return SEPARATOR_HEIGHT
     if (row.kind === "hint") return HINT_HEIGHT
     return ROW_HEIGHT
@@ -162,11 +155,7 @@ export function CharacterCandidateWindow({
                   transform: `translateY(${row.start}px)`,
                 }}
               >
-                {item.kind === "heading" ? (
-                  <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                    {item.label}
-                  </p>
-                ) : item.kind === "separator" ? (
+                {item.kind === "separator" ? (
                   <Separator className="my-1" />
                 ) : item.kind === "hint" ? (
                   <p className="px-2 pb-1 text-xs text-muted-foreground">
