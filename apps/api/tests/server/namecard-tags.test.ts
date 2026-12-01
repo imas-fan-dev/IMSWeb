@@ -147,6 +147,37 @@ describe('namecard tags', () => {
         assert.equal(stored.get(card)?.[0]?.name, 'Vocaloid');
     });
 
+    postgresTest('adding a preset alias adopts an existing free tag', async () => {
+        const { tags, publish, replace } = await tagsFixture();
+        const card = await publish('tags-alias-adopts-free');
+        const preset = await tags.createPreset({
+            name: 'Vocaloid',
+            aliases: [],
+            now: NOW
+        });
+        await replace(card, ['ボーカロイド']);
+
+        await tags.updatePreset({
+            id: preset.id,
+            aliases: ['ボーカロイド'],
+            now: NOW
+        });
+
+        const stored = await tags.listForCards([card]);
+        assert.deepEqual(stored.get(card), [
+            { name: 'Vocaloid', presetId: preset.id }
+        ]);
+        // 别名已属于这个预设，所以再走手动并入会被明确拒绝。
+        await assert.rejects(
+            tags.mergeFreeTag({
+                id: preset.id,
+                name: 'ボーカロイド',
+                now: NOW
+            }),
+            /该别名已经属于这个预设/
+        );
+    });
+
     postgresTest('deleting a preset returns its tags to free tags', async () => {
         const { tags, publish, replace } = await tagsFixture();
         const card = await publish('tags-preset-delete');

@@ -395,6 +395,7 @@ export class SqlNamecardTagRepository implements NamecardTagRepository {
                 if (!row) throw new Error("Preset insert returned no row");
                 const id = numberId(row.id);
                 await this.writeAliases(database, id, aliases);
+                await this.linkTagsForAliases(database, id, aliases);
                 return await this.readPreset(database, id);
             });
         } catch (error) {
@@ -433,6 +434,7 @@ export class SqlNamecardTagRepository implements NamecardTagRepository {
                         [input.id]
                     );
                     await this.writeAliases(database, input.id, aliases);
+                    await this.linkTagsForAliases(database, input.id, aliases);
                 }
                 return await this.readPreset(database, input.id);
             });
@@ -523,6 +525,7 @@ export class SqlNamecardTagRepository implements NamecardTagRepository {
                 if (!row) throw new Error("Preset insert returned no row");
                 const id = numberId(row.id);
                 await this.writeAliases(database, id, aliases);
+                await this.linkTagsForAliases(database, id, aliases);
                 await executeSql(
                     database,
                     `UPDATE namecard_tags SET preset_id=? WHERE normalized=?`,
@@ -694,6 +697,26 @@ export class SqlNamecardTagRepository implements NamecardTagRepository {
             removed += result.meta.changes;
         }
         return removed;
+    }
+
+    /**
+     * Adding an alias must also adopt cards already carrying that text as a
+     * free tag; otherwise the alias exists but the tag stays free, and a later
+     * manual merge is rejected because the alias row already exists.
+     */
+    private async linkTagsForAliases(
+        database: SqlDatabase,
+        presetId: number,
+        aliases: readonly { normalized: string }[]
+    ): Promise<void> {
+        if (aliases.length === 0) return;
+        const placeholders = aliases.map(() => "?").join(", ");
+        await executeSql(
+            database,
+            `UPDATE namecard_tags SET preset_id=?
+              WHERE preset_id IS NULL AND normalized IN (${placeholders})`,
+            [presetId, ...aliases.map((alias) => alias.normalized)]
+        );
     }
 
     private normalizeAliases(
