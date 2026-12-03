@@ -18,9 +18,9 @@ import {
   deleteRecommendation,
   getRecommendations,
   isApiError,
-  parseBilibiliStoryUrl,
 } from "~/lib/api"
 import type { AdminRecommendation } from "~/lib/api"
+import { parseBilibiliLink } from "~/lib/bilibili-link"
 import { AdminImageUploadField } from "~/components/admin/admin-image-upload-field"
 import {
   AdminEmptyState,
@@ -89,7 +89,7 @@ export function RecommendationManager() {
     if (!url.trim()) return
     setParsing(true)
     try {
-      const result = await parseBilibiliStoryUrl(url).send()
+      const result = await parseBilibiliLink(url)
       setTitle(result.title)
       setUrl(result.std_url)
       setCoverUrl(result.cover_url)

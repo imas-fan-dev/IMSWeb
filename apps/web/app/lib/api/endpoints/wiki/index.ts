@@ -18,7 +18,6 @@ import {
 } from "../../media-urls"
 import { withBackofficeAuth, withBackofficeCsrf } from "../../types"
 import {
-  bilibiliResultSchema,
   wikiAdminCatalogSchema,
   wikiAdminStoriesSchema,
   wikiAgencyIconResultSchema,
@@ -70,7 +69,6 @@ export {
   wikiImageTransformSchema,
   wikiStoryCoverPresentationPolicySchema,
   wikiStoryEntrySubtypeSchema,
-  type BilibiliParseResult,
   type WikiAdminAgency,
   type WikiAdminCatalog,
   type WikiAdminGroup,
@@ -748,17 +746,6 @@ export function deleteWikiCategory(group: Omit<WikiStoryGroup, "cardName">) {
     form,
     parsed(wikiMutationResultSchema, {
       ...wikiMutationConfig(),
-    })
-  )
-}
-
-export function parseBilibiliStoryUrl(url: string) {
-  return adminApiClient.Post(
-    wikiPath("/parse_bilibili"),
-    { url },
-    parsed(bilibiliResultSchema, {
-      ...wikiResponseConfig(),
-      meta: withBackofficeCsrf(),
     })
   )
 }
