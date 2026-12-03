@@ -205,7 +205,7 @@ OSS、R2 或本地 RustFS 的公开直链，并复用同一组 `imageTransform`�
 | `PATCH /api/admin/wiki/cards/:cardId`          | 编辑卡片分类、名称、字幕、图片和构图       |
 | `POST /api/wiki/delete_story`                  | 删除指定分类下的整张卡片及其来源           |
 | `POST /api/wiki/delete_category`               | 删除该内容页的分类关联及其剧情             |
-| `POST /api/wiki/parse_bilibili`                | 解析 Bilibili 标题、UP 和规范 URL          |
+| `POST /api/wiki/parse_bilibili`                | 兼容接口；后台表单已改为浏览器直连 B站      |
 
 内容与来源目录使用以下管理接口；新增和编辑结果会由工作台重新读取，目录编辑使用 `revision` 防止
 静默覆盖：
@@ -222,6 +222,12 @@ OSS、R2 或本地 RustFS 的公开直链，并复用同一组 `imageTransform`�
 剧情写接口保留在现有 `/api/wiki/*` 路径以兼容客户端，但和 `/api/admin/wiki/*` 一样受管理写权限
 与 CSRF 保护。旧的企划图标和内容页媒体兼容接口仍存在于路由层；偶像管理使用上表三个按实体 ID
 寻址、带构图和版本控制的 `PUT` 接口。
+
+B站链接解析在浏览器内完成（`apps/web/app/lib/bilibili-link.ts`）：`api.bilibili.com` 不返回
+CORS 头、并对携带外站 `Origin` 的请求返回 403，服务端出网 IP 同样会被同一道 WAF 挡成错误页，
+所以改用该接口的 JSONP 模式（`<script>` 不受 CORS 约束，出网用访客自己的 IP）取回标题、UP 主
+和封面。收藏夹（`ml`）接口只在 `Referer` 为 `bilibili.com` 时放行 JSONP，浏览器无法伪造该请
+求头，后台对收藏夹链接只提示手动填写。`POST /api/wiki/parse_bilibili` 保留给兼容客户端。
 
 ## 管理工作台
 

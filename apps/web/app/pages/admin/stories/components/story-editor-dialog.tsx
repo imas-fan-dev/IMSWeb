@@ -44,10 +44,10 @@ import {
   createWikiStorySources,
   defaultWikiImageTransform,
   isApiError,
-  parseBilibiliStoryUrl,
   updateWikiStory,
   updateWikiStoryCard,
 } from "~/lib/api"
+import { parseBilibiliLink } from "~/lib/bilibili-link"
 import type {
   WikiAdminStories,
   WikiAdminStory,
@@ -258,7 +258,7 @@ export function StoryEditorDialog({
     if (!source?.url.trim()) return
     setParsingSourceKey(sourceKey)
     try {
-      const result = await parseBilibiliStoryUrl(source.url).send()
+      const result = await parseBilibiliLink(source.url)
       const bilibiliPlatform = sourcePlatforms.find(
         (option) =>
           option.isActive && option.name.toLocaleLowerCase() === "bilibili"

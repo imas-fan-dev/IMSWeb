@@ -41,7 +41,6 @@ export {
   wikiEntityImageResultSchema,
   wikiStoryLinkDeleteResultSchema,
   wikiLayoutResultSchema,
-  bilibiliResultSchema,
   wikiPublicAgencySchema,
   wikiPublicIdolSchema,
   wikiPublicSearchEntrySchema,

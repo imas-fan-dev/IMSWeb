@@ -1,12 +1,25 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { installFetchMock, jsonResponse } from "@/tests/unit/support/api-client"
 import {
   clearCsrfCookie,
   setCsrfCookie,
 } from "@/tests/unit/support/auth-cookies"
+
+const bilibili = vi.hoisted(() => ({
+  parseBilibiliLink: vi.fn(async () => ({
+    status: "success" as const,
+    title: "B站解析标题",
+    up: "测试UP",
+    std_url: "https://www.bilibili.com/video/BV1xx411c7mD",
+    cover_url: "https://i0.hdslb.com/bfs/archive/cover.jpg",
+  })),
+}))
+
+vi.mock("~/lib/bilibili-link", () => bilibili)
+
 import { RecommendationManager } from "~/pages/admin/recommendations/index"
 
 describe("RecommendationManager", () => {
@@ -23,18 +36,6 @@ describe("RecommendationManager", () => {
           ? input
           : new Request(new URL(String(input), window.location.origin), init)
       const pathname = new URL(request.url).pathname
-      if (pathname === "/api/wiki/parse_bilibili") {
-        expect(await request.clone().json()).toEqual({
-          url: "https://www.bilibili.com/video/BV1xx411c7mD",
-        })
-        return jsonResponse({
-          status: "success",
-          title: "B站解析标题",
-          up: "测试UP",
-          std_url: "https://www.bilibili.com/video/BV1xx411c7mD",
-          cover_url: "https://i0.hdslb.com/bfs/archive/cover.jpg",
-        })
-      }
       if (pathname === "/api/admin/news" && request.method === "POST") {
         submittedForm = await request.clone().formData()
         return jsonResponse({ success: true })
@@ -51,6 +52,9 @@ describe("RecommendationManager", () => {
     )
     await user.click(screen.getByRole("button", { name: "解析 B站" }))
 
+    expect(bilibili.parseBilibiliLink).toHaveBeenCalledWith(
+      "https://www.bilibili.com/video/BV1xx411c7mD"
+    )
     expect(await screen.findByDisplayValue("B站解析标题")).toBeVisible()
     expect(screen.getByAltText("B站封面预览")).toHaveAttribute(
       "src",
