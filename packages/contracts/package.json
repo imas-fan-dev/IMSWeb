@@ -327,6 +327,16 @@
         "default": "./dist/cjs/homepage-links.js"
       }
     },
+    "./app-releases": {
+      "import": {
+        "types": "./dist/esm/app-releases.d.ts",
+        "default": "./dist/esm/app-releases.js"
+      },
+      "require": {
+        "types": "./dist/cjs/app-releases.d.ts",
+        "default": "./dist/cjs/app-releases.js"
+      }
+    },
     "./site-packages": {
       "import": {
         "types": "./dist/esm/site-packages.d.ts",

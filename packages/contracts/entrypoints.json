@@ -203,6 +203,12 @@
       "runtime": "schema"
     },
     {
+      "subpath": "./app-releases",
+      "source": "src/app-releases.ts",
+      "namespace": "appReleases",
+      "runtime": "schema"
+    },
+    {
       "subpath": "./site-packages",
       "source": "src/site-packages.ts",
       "namespace": "sitePackages",

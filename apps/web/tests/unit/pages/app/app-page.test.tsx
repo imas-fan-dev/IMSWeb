@@ -1,53 +1,86 @@
-import { screen, within } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { getLatestAppRelease } from "~/lib/api"
 import AppDownloadPage, { meta } from "~/pages/app"
+
 import { renderPage as renderAtRoute } from "../../support/harness"
-import {
-  appDownloads,
-  appReleaseUrl,
-  downloadUrl,
-} from "~/pages/app/app-release"
+
+vi.mock("~/lib/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/lib/api")>()),
+  getLatestAppRelease: vi.fn(),
+}))
+
+const releases = "https://github.com/imas-fan-dev/IMSWeb/releases"
 
 function renderPage() {
   return renderAtRoute(<AppDownloadPage />, { route: "/app" })
 }
 
 describe("App download page", () => {
-  it("keeps both platform artifacts in the same release", () => {
-    renderPage()
-    const downloadSection = screen.getByRole("region", {
-      name: "选择你的设备",
+  beforeEach(() => {
+    vi.mocked(getLatestAppRelease).mockReset().mockResolvedValue(null)
+  })
+
+  it("shows the returned release date and both platform downloads", async () => {
+    vi.mocked(getLatestAppRelease).mockResolvedValue({
+      version: "2.3.4",
+      releasedOn: "2027-02-01",
+      url: `${releases}/tag/app-v2.3.4`,
+      downloads: {
+        ios: {
+          fileName: "imsweb-ios-2.3.4.ipa",
+          url: `${releases}/download/app-v2.3.4/imsweb-ios-2.3.4.ipa`,
+        },
+        android: {
+          fileName: "imsweb-android-2.3.4.apk",
+          url: `${releases}/download/app-v2.3.4/imsweb-android-2.3.4.apk`,
+        },
+      },
     })
+    renderPage()
 
-    for (const download of appDownloads) {
-      const card = within(downloadSection)
-        .getByRole("heading", { name: download.name })
-        .closest("[data-slot='card']")
-      expect(card).not.toBeNull()
-      expect(
-        within(card as HTMLElement).getByText(download.fileName)
-      ).toBeTruthy()
-      expect(
-        within(card as HTMLElement)
-          .getByRole("link", {
-            name: `下载 ${download.name} 版`,
-          })
-          .getAttribute("href")
-      ).toBe(downloadUrl(download.fileName))
-    }
-
+    expect(screen.getByRole("status")).toHaveTextContent("正在查询最新版本")
+    expect(screen.queryByRole("link", { name: "下载 iOS 版" })).toBeNull()
+    expect(await screen.findByText("v2.3.4 · 正式版")).toBeInTheDocument()
+    expect(screen.getByText("2027-02-01 发布")).toHaveAttribute(
+      "datetime",
+      "2027-02-01"
+    )
+    expect(screen.getByRole("link", { name: "下载 iOS 版" })).toHaveAttribute(
+      "href",
+      `${releases}/download/app-v2.3.4/imsweb-ios-2.3.4.ipa`
+    )
     expect(
-      screen.getByRole("link", { name: "查看发布记录" }).getAttribute("href")
-    ).toBe(appReleaseUrl)
-    expect(appReleaseUrl).toBe(
-      "https://github.com/imas-fan-dev/IMSWeb/releases/tag/app-v0.1.1"
+      screen.getByRole("link", { name: "下载 Android 版" })
+    ).toHaveAttribute(
+      "href",
+      `${releases}/download/app-v2.3.4/imsweb-android-2.3.4.apk`
+    )
+    expect(screen.getByRole("link", { name: "查看发布记录" })).toHaveAttribute(
+      "href",
+      `${releases}/tag/app-v2.3.4`
     )
   })
 
-  it("documents installation and the unsigned iOS limitation", () => {
+  it("links to the release list if GitHub cannot be reached", async () => {
+    vi.mocked(getLatestAppRelease).mockRejectedValue(new Error("offline"))
     renderPage()
 
+    expect(await screen.findByText(/暂时无法获取版本/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "查看发布记录" })).toHaveAttribute(
+      "href",
+      releases
+    )
+    expect(
+      screen.queryByRole("link", { name: /下载 (iOS|Android) 版/ })
+    ).toBeNull()
+  })
+
+  it("documents installation and the unsigned iOS limitation when there is no release", async () => {
+    renderPage()
+
+    expect(await screen.findByText(/暂无同时提供/)).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "安装步骤" })).toBeTruthy()
     expect(screen.getAllByText(/iLoader/).length).toBeGreaterThan(0)
     expect(
