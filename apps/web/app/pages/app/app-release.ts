@@ -1,7 +1,7 @@
 export const appRelease = {
-  version: "0.1.0",
-  tag: "app-v0.1.0",
-  releasedOn: "2026-11-29",
+  version: "0.1.1",
+  tag: "app-v0.1.1",
+  releasedOn: "2026-12-05",
   repositoryUrl: "https://github.com/imas-fan-dev/IMSWeb",
 } as const
 
@@ -39,8 +39,5 @@ export function downloadUrl(fileName: string) {
 }
 
 export const appReleaseNotes = [
-  "首个正式版本，与 Web 端同期内容（v5.0.6）。",
-  "手机端底部导航，iOS 26 设备使用原生玻璃底栏。",
-  "支持 OAuth 深链登录回流、扫码与系统浏览器打开外链。",
-  "适配设备安全区、手势缩放，并统一跨域媒体加载。",
+  "修复 App 中活动及资讯的正文图片无法加载的问题。",
 ] as const

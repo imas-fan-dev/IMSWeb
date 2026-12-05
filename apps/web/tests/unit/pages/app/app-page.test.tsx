@@ -41,7 +41,7 @@ describe("App download page", () => {
       screen.getByRole("link", { name: "查看发布记录" }).getAttribute("href")
     ).toBe(appReleaseUrl)
     expect(appReleaseUrl).toBe(
-      "https://github.com/imas-fan-dev/IMSWeb/releases/tag/app-v0.1.0"
+      "https://github.com/imas-fan-dev/IMSWeb/releases/tag/app-v0.1.1"
     )
   })
 
