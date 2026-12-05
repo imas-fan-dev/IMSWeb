@@ -1,6 +1,7 @@
 export * from "./admin"
 export * from "./catalog"
 export * from "./about"
+export * from "./app-releases"
 export * from "./policy"
 export * from "./chronicle"
 export * from "./community"

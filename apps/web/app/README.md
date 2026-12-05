@@ -26,6 +26,7 @@
 | 作品资料              | [works](pages/works/)                                                                                       | 静态本地内容                                                                                                                                                | [works 单元测试](../tests/unit/pages/works/)                                                   |
 | Tier List 制作        | [tier-list](pages/tier-list/)                                                                               | 本地模型、存储、导入与 PNG 导出，无远端 API                                                                                                                 | [tier-list 单元测试](../tests/unit/pages/tier-list/)                                           |
 | 站点包与 App 资料聚合 | [sites](pages/sites/)、[apps](pages/apps/)                                                                  | 站点包为 [site-packages](lib/api/endpoints/site-packages.ts)；App 资料组合本地核心入口与 [homepage-links](lib/api/endpoints/homepage-links.ts) 动态导航配置 | [sites](../tests/unit/pages/sites/)、[apps](../tests/unit/pages/apps/)                         |
+| 官方 App 下载         | [app](pages/app/)                                                                                           | [app-releases](lib/api/endpoints/app-releases.ts) 查询 GitHub 正式发布                                                                                      | [app](../tests/unit/pages/app/)                                                                |
 
 当前纪年页面使用 `editorial` 请求实现；不能根据同名旧请求模块推断页面依赖。
 制作人分布与下方社区交换地图是不同业务。

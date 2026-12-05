@@ -6,6 +6,7 @@ import {
   ShieldCheckIcon,
   SmartphoneIcon,
 } from "lucide-react"
+import { useEffect, useState } from "react"
 
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { PageShell } from "~/components/shared/page-shell"
@@ -14,16 +15,13 @@ import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Badge } from "~/components/ui/badge"
 import { buttonVariants } from "~/components/ui/button"
 import { Card, CardContent } from "~/components/ui/card"
+import { appReleasesUrl, getLatestAppRelease, type AppRelease } from "~/lib/api"
 import { cn } from "~/lib/utils"
 import { siteSeoOrigin } from "~/lib/site-seo"
 
-import {
-  appDownloads,
-  appRelease,
-  appReleaseNotes,
-  appReleaseUrl,
-  downloadUrl,
-} from "./app-release"
+import { appDownloads } from "./app-release"
+
+type ReleaseState = AppRelease | "loading" | "unavailable" | null
 
 const installSteps = {
   ios: [
@@ -45,13 +43,30 @@ export function meta() {
     { title: "移动 App | IMSWeb" },
     {
       name: "description",
-      content: `下载 IMSWeb 官方移动端 v${appRelease.version}，支持 iOS 与 Android。`,
+      content: "下载 IMSWeb 官方移动端最新正式版，支持 iOS 与 Android。",
     },
     { tagName: "link", rel: "canonical", href: new URL("/app", origin).href },
   ]
 }
 
 export default function AppDownloadPage() {
+  const [state, setState] = useState<ReleaseState>("loading")
+  useEffect(() => {
+    let active = true
+    void getLatestAppRelease().then(
+      (release) => {
+        if (active) setState(release)
+      },
+      () => {
+        if (active) setState("unavailable")
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+  const release = typeof state === "object" ? state : null
+
   return (
     <PageShell width="default">
       <header className="grid gap-7 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
@@ -74,14 +89,29 @@ export default function AppDownloadPage() {
             在手机上继续你的制作人工作。
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Badge variant="secondary">
-              v{appRelease.version} · 首个正式版
-            </Badge>
-            <span className="text-xs text-muted-foreground">
-              {appRelease.releasedOn} 发布
-            </span>
+            <div role="status" className="flex flex-wrap items-center gap-3">
+              {release ? (
+                <>
+                  <Badge variant="secondary">v{release.version} · 正式版</Badge>
+                  <time
+                    dateTime={release.releasedOn}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {release.releasedOn} 发布
+                  </time>
+                </>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  {state === "loading"
+                    ? "正在查询最新版本…"
+                    : state === "unavailable"
+                      ? "暂时无法获取版本，可前往 GitHub 查看发布记录。"
+                      : "暂无同时提供 iOS 与 Android 安装包的正式版。"}
+                </span>
+              )}
+            </div>
             <NavigationLink
-              href={appReleaseUrl}
+              href={release?.url ?? appReleasesUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
@@ -109,6 +139,7 @@ export default function AppDownloadPage() {
           {appDownloads.map((download) => {
             const Icon =
               download.platform === "ios" ? AppleIcon : SmartphoneIcon
+            const asset = release?.downloads[download.platform]
             return (
               <Card key={download.platform} className="h-full">
                 <CardContent className="flex h-full flex-col p-5">
@@ -136,8 +167,12 @@ export default function AppDownloadPage() {
                   <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t pt-4 text-xs">
                     <dt className="text-muted-foreground">系统要求</dt>
                     <dd>{download.requirement}</dd>
-                    <dt className="text-muted-foreground">文件名</dt>
-                    <dd className="truncate font-mono">{download.fileName}</dd>
+                    {asset && (
+                      <>
+                        <dt className="text-muted-foreground">文件名</dt>
+                        <dd className="truncate font-mono">{asset.fileName}</dd>
+                      </>
+                    )}
                   </dl>
 
                   <p className="mt-3 flex items-start gap-1.5 text-xs/5 text-muted-foreground">
@@ -148,17 +183,19 @@ export default function AppDownloadPage() {
                     {download.note}
                   </p>
 
-                  <NavigationLink
-                    href={downloadUrl(download.fileName)}
-                    download={download.fileName}
-                    className={cn(
-                      buttonVariants({ size: "lg" }),
-                      "mt-5 w-full"
-                    )}
-                  >
-                    <DownloadIcon aria-hidden="true" />
-                    下载 {download.name} 版
-                  </NavigationLink>
+                  {asset && (
+                    <NavigationLink
+                      href={asset.url}
+                      download={asset.fileName}
+                      className={cn(
+                        buttonVariants({ size: "lg" }),
+                        "mt-5 w-full"
+                      )}
+                    >
+                      <DownloadIcon aria-hidden="true" />
+                      下载 {download.name} 版
+                    </NavigationLink>
+                  )}
                 </CardContent>
               </Card>
             )
@@ -244,10 +281,10 @@ export default function AppDownloadPage() {
       <section aria-labelledby="notes-heading" className="mt-12 border-t pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="notes-heading" className="text-xl font-semibold">
-            v{appRelease.version} 更新内容
+            {release ? `v${release.version} 更新内容` : "更新内容"}
           </h2>
           <NavigationLink
-            href={appReleaseUrl}
+            href={release?.url ?? appReleasesUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
@@ -256,17 +293,6 @@ export default function AppDownloadPage() {
             <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
           </NavigationLink>
         </div>
-        <ul className="mt-4 space-y-2 text-sm/6 text-muted-foreground">
-          {appReleaseNotes.map((note) => (
-            <li key={note} className="flex gap-2">
-              <span
-                className="mt-2.5 size-1 shrink-0 rounded-full bg-primary"
-                aria-hidden="true"
-              />
-              {note}
-            </li>
-          ))}
-        </ul>
         <p className="mt-6 text-xs text-muted-foreground">
           本版本为 GitHub 直接分发的正式构建，尚未上架 App Store 或 Google
           Play。安装前请确认下载地址来自本页或项目 GitHub Release。

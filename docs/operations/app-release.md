@@ -84,14 +84,9 @@ base64 -w0 "$HOME/.config/imsweb/app-release.keystore" \
 
 ## 4. Web 下载页
 
-Web 端 `/app` 页面由 `apps/web/app/pages/app/app-release.ts` 提供版本号、tag、文件名和
-下载地址。发布新版本时同步修改该文件的 `appRelease.version`、`tag`、`releasedOn` 和
-`appDownloads` 文件名，否则页面会指向不存在的 Assets。
-
-`app-v*` tag 不触发生产 Web 发布。要让新页面或新版本号上线，需要再走一次 Web 发布：
-在 `main` 上推送 `v*.*.*` tag（例如 `v5.0.7`），或在 Actions 手动运行
-`Deploy production`。顺序上先发布 App、确认 Assets 可下载，再发布 Web，避免页面先上线
-而下载链接 404。
+Web 端 `/app` 在浏览器中读取公开的 GitHub Release 列表，显示同时包含 IPA、APK 和
+`SHA256SUMS` 的最高正式 App 版本。查询失败时，页面提供 GitHub 发布列表入口。
+页面部署后，后续 App 版本发布会自动反映在下载页上。
 
 ## 5. 失败处理
 

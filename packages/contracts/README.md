@@ -142,6 +142,7 @@ the committed map).
 | `@imsweb/contracts/policy` | `policy` | schema |
 | `@imsweb/contracts/producer-map` | `producerMap` | schema |
 | `@imsweb/contracts/homepage-links` | `homepageLinks` | schema |
+| `@imsweb/contracts/app-releases` | `appReleases` | schema |
 | `@imsweb/contracts/site-packages` | `sitePackages` | schema |
 | `@imsweb/contracts/media` | `media` | schema |
 | `@imsweb/contracts/system` | `system` | schema |
