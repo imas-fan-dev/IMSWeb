@@ -310,7 +310,7 @@ WHERE card.owner_account_id = ? AND card.deleted_at IS NULL
   - `name`：空名称固定垫底；其余按 `sort_name_bucket`（0 英文 / 1 假名罗马音 / 2 拼音 /
     3 数字/特殊符号/空值）标记层级，再按 `sort_name_key`、`obtained_at` 比较。桶 3 的键前缀
     为 `0` 数字、`1` 特殊符号、`2` 空值；只有名称以特殊符号开头才垫底，中间符号不改变分层。
-    倒序翻转比较键但空名称仍最后；
+    英文末尾的 P 后缀不参与比较（Rin / RinP / Rin P 同键）；倒序翻转比较键但空名称仍最后；
   - `series`：单一企划整组在前、多企划整组在后（层级固定）→ 单企划组内按企划目录顺序
     （`agencies.display_order`，同序按 `code`）→ 首担当角色的分类业务顺序
     （idol → staff → rival → mascot → chara → other）→ `display_order` → `obtained_at`。

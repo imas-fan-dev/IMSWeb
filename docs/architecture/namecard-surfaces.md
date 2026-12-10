@@ -28,7 +28,8 @@
 - **排序元数据**：`sort_name_key` / `sort_name_bucket` 由 `src/utils/sorting/namecard-sort-key.ts`
   按名称首字符生成（0=英文、1=假名罗马音、2=中文拼音、3=数字/特殊符号/空值）。桶 3 内的
   键前缀固定为 `0` 数字、`1` 特殊符号、`2` 空值，空名称永远最后；名称中间的符号不会改变
-  分桶。团体名片回填制作人名时用团体名称兜底。所有改动 `producer_name` / `group_name`
+  分桶。英文名称末尾的 P 后缀不参与比较（Rin / RinP / Rin P 同键）；团体名片回填
+  制作人名时用团体名称兜底。所有改动 `producer_name` / `group_name`
   的写入路径都要重算；既有行由 `migration:namecard-sort-keys` 回填，交换快照携带同一对键。
 - 公开读取只看 `publication_status='published'` 且 `deleted_at IS NULL`。
 - **页面行是媒体唯一来源**：`fudaba_card_pages(card_id, queue, page_id, display_order,

@@ -28,6 +28,14 @@ function compact(text: string): string {
 }
 
 /**
+ * 制作人常用的尾缀 P（Rin / RinP / Rin P）不参与排序比较；但单一字母
+ * 名称不能因此变成空键。
+ */
+function withoutProducerSuffix(key: string): string {
+    return key.length > 1 && key.endsWith('p') ? key.slice(0, -1) : key;
+}
+
+/**
  * 假名先转罗马音、汉字再转拼音：两个库都只处理自己那类字符，
  * 所以混排字符串直接串联调用即可（「春香アマミ」→「chunxiangamami」）。
  */
@@ -76,7 +84,7 @@ export function namecardSortKey(
 
     const readingText = normalizeText(reading);
     if (readingText && LATIN_TEXT.test(readingText)) {
-        return { key: compact(readingText), bucket: 0 };
+        return { key: withoutProducerSuffix(compact(readingText)), bucket: 0 };
     }
     if (readingText) {
         // 读音正常只允许假名 / 英文；万一混进汉字，按拼音归到中文桶。
@@ -88,9 +96,11 @@ export function namecardSortKey(
     if (/^[a-z]$/.test(first)) {
         // 英文开头但夹杂假名/汉字时仍罗马化比较键；中间符号不改变英文桶。
         return {
-            key: KANA.test(nameText) || HAN.test(nameText)
-                ? romanize(nameText)
-                : compact(nameText),
+            key: withoutProducerSuffix(
+                KANA.test(nameText) || HAN.test(nameText)
+                    ? romanize(nameText)
+                    : compact(nameText)
+            ),
             bucket: 0
         };
     }

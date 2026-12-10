@@ -57,6 +57,17 @@ test.describe('namecard sort key', () => {
         });
     });
 
+    test('keeps Rin, RinP and Rin P in the same sort key', () => {
+        const keys = ['Rin', 'RinP', 'Rin P'].map((name) =>
+            namecardSortKey(name, null)
+        );
+        assert.deepEqual(keys, [
+            { key: 'rin', bucket: 0 },
+            { key: 'rin', bucket: 0 },
+            { key: 'rin', bucket: 0 }
+        ]);
+    });
+
     test('falls back to pinyin for a Chinese name', () => {
         assert.deepEqual(namecardSortKey('天海春香', null), {
             key: 'tianhaichunxiang',
