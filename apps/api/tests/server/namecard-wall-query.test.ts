@@ -240,6 +240,29 @@ describe('namecard wall queries', () => {
         assert.deepEqual(await numbers({ sort: 'series', dir: 'desc' }), expected);
     });
 
+    postgresTest('orders multi-series peers by the first selected character too', async () => {
+        const { publish, numbers } = await wallFixture();
+        const staffSelectedFirst = await publish('wall-multi-order-staff', {
+            seriesCodes: ['765', 'cg'],
+            favoriteCharacterIds: [CHARACTER_IDS.staff, 900_001],
+            createdAt: '2026-01-01T00:00:00.000Z'
+        });
+        const idolSelectedFirst = await publish('wall-multi-order-idol', {
+            seriesCodes: ['ml', 'cg'],
+            favoriteCharacterIds: [900_001, CHARACTER_IDS.staff],
+            createdAt: '2026-02-01T00:00:00.000Z'
+        });
+
+        assert.deepEqual(await numbers({ sort: 'series' }), [
+            idolSelectedFirst,
+            staffSelectedFirst
+        ]);
+        assert.deepEqual(await numbers({ sort: 'series', dir: 'desc' }), [
+            staffSelectedFirst,
+            idolSelectedFirst
+        ]);
+    });
+
     postgresTest('orders series peers by the first character business category', async () => {
         const { publish, numbers } = await wallFixture();
         const idolFirst = await publish('wall-series-character-idol', {
@@ -272,6 +295,30 @@ describe('namecard wall queries', () => {
             staff,
             idolLate,
             idolFirst
+        ]);
+    });
+
+    postgresTest('orders single-series peers by the first selected character', async () => {
+        const { publish, numbers } = await wallFixture();
+        // 两张卡的“最佳”担当都是 idol；只有按填写顺序才会区分出第一张。
+        const staffSelectedFirst = await publish('wall-series-order-staff', {
+            seriesCodes: ['765'],
+            favoriteCharacterIds: [CHARACTER_IDS.staff, 900_001],
+            createdAt: '2026-01-01T00:00:00.000Z'
+        });
+        const idolSelectedFirst = await publish('wall-series-order-idol', {
+            seriesCodes: ['765'],
+            favoriteCharacterIds: [900_001, CHARACTER_IDS.staff],
+            createdAt: '2026-02-01T00:00:00.000Z'
+        });
+
+        assert.deepEqual(await numbers({ sort: 'series' }), [
+            idolSelectedFirst,
+            staffSelectedFirst
+        ]);
+        assert.deepEqual(await numbers({ sort: 'series', dir: 'desc' }), [
+            staffSelectedFirst,
+            idolSelectedFirst
         ]);
     });
 

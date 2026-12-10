@@ -312,9 +312,9 @@ WHERE card.owner_account_id = ? AND card.deleted_at IS NULL
     为 `0` 数字、`1` 特殊符号、`2` 空值；只有名称以特殊符号开头才垫底，中间符号不改变分层。
     名称末尾的 P 后缀不参与比较，不限文字类型（Rin / RinP / Rin P、林 / 林P / 林 P 同键）；倒序翻转比较键但空名称仍最后；
   - `series`：单一企划整组在前、多企划整组在后（层级固定）→ 单企划组内按企划目录顺序
-    （`agencies.display_order`，同序按 `code`）→ 首担当角色的分类业务顺序
-    （idol → staff → rival → mascot → chara → other）→ `display_order` → `obtained_at`。
-    多企划组内不比较企划；`dir` 只翻转企划目录顺序与角色比较，层级与
+    （`agencies.display_order`，同序按 `code`）→ 用户填写顺序的第一个担当角色的分类业务顺序
+    （idol → staff → rival → mascot → chara → other）→ 该角色目录 `display_order` → `obtained_at`。
+    多企划组内不比较企划，但同样按第一个担当角色比较；`dir` 只翻转企划目录顺序与角色比较，层级与
     `obtained_at`（更早交换在前，再按名片编号）兜底保持升序；
   - `date`：`madeOn` 精度（有月日 → 只有年份 → 没有，固定顺序）→ 日期值（没有 `madeOn` 时用创建时间）→ `obtained_at`。
 - 筛选：`q` 对制作人名称做不区分大小写的包含匹配（名称为空时改用团体名称）；`series` 命中任意一个即保留；

@@ -379,24 +379,11 @@ function characterCategoryRank(category: string): number {
     return COLLECTION_CHARACTER_CATEGORY_RANK[category] ?? 6;
 }
 
-/** 「按企划」的第一个担当角色：业务分类最小、同分类里目录排序值最小。 */
-function firstCharacterKey(
+/** 单企划按用户填写顺序的第一个担当角色；查询已按 display_order 排序。 */
+function selectedFirstCharacterKey(
     view: NamecardSortView
 ): { category: string; order: number } | null {
-    let best: { category: string; order: number } | null = null;
-    for (const candidate of view.characterKeys) {
-        if (
-            !best ||
-            characterCategoryRank(candidate.category) <
-                characterCategoryRank(best.category) ||
-            (characterCategoryRank(candidate.category) ===
-                characterCategoryRank(best.category) &&
-                candidate.order < best.order)
-        ) {
-            best = candidate;
-        }
-    }
-    return best;
+    return view.characterKeys[0] ?? null;
 }
 
 /** 首担当角色的比较；没有担当角色的卡片垫底（与 `dir` 一起翻转到最前）。 */
@@ -404,8 +391,8 @@ function compareFirstCharacters(
     a: NamecardSortView,
     b: NamecardSortView
 ): number {
-    const left = firstCharacterKey(a);
-    const right = firstCharacterKey(b);
+    const left = selectedFirstCharacterKey(a);
+    const right = selectedFirstCharacterKey(b);
     if (!left || !right) {
         if (left) return -1;
         if (right) return 1;
@@ -425,8 +412,8 @@ function compareFirstCharacters(
  *   英文名、假名罗马音与中文拼音直接混排；分桶值只用来标记符号。
  * - `date` 的「没有日期」层级固定垫底；只有比较键跟着 `dir` 翻转。
  * - `series` 的三层语义：单一企划卡片整组在前、多企划整组在后（层级固定）；
- *   单企划组内按企划目录顺序（`dir` 翻转），多企划组内不比较企划；两组都用
- *   首担当角色的业务分类 → 目录排序值（`dir` 翻转）比较，最后按时间兜底。
+ *   单企划组内按企划目录顺序（`dir` 翻转），多企划组内不比较企划。两组都
+ *   按用户填写的第一个担当角色比较；最后按时间兜底。
  * 兜底与 `created` 用 `obtainedAtMs`：名片册是交换时间，名片墙是名片创建时间。
  * 除 `series` 外所有排序都以时间、名片编号兜底，保证分页稳定。
  */
@@ -3641,10 +3628,11 @@ export class SqlCoreRepository implements NamecardRepository {
             character_order: number | string;
         }>(
             database,
-            `SELECT selected.card_id, selected.character_id, character.category,
-                    character.display_order AS character_order
+            `SELECT selected.card_id, selected.character_id,
+                    COALESCE(character.category, 'other') AS category,
+                    COALESCE(character.display_order, 2147483647) AS character_order
                FROM fudaba_card_favorite_characters selected
-               JOIN namecard_characters character
+               LEFT JOIN namecard_characters character
                  ON character.id=selected.character_id
               WHERE selected.card_id IN (${placeholders})
               ORDER BY selected.card_id, selected.display_order`,
