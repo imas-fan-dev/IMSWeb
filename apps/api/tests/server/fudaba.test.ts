@@ -2570,6 +2570,27 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                 .run();
             assert.equal(await fudaba.notifyLegacyCardMatchesForAccount(ownerB), 1);
 
+            // 空格 + 尾缀 P 也参与同一个匹配键。
+            await database
+                .prepare(
+                    `UPDATE platform_profiles SET display_name='Rin P'
+                      WHERE account_id=?`
+                )
+                .bind(ownerB)
+                .run();
+            await database
+                .prepare('UPDATE fudaba_cards SET producer_name=? WHERE id=?')
+                .bind('RinP', suffixCardId)
+                .run();
+            await database
+                .prepare(
+                    `DELETE FROM namecard_notifications
+                      WHERE kind='legacy-card-match' AND recipient_account_id=?`
+                )
+                .bind(ownerB)
+                .run();
+            assert.equal(await fudaba.notifyLegacyCardMatchesForAccount(ownerB), 1);
+
             const claimId = 'same-id-claim';
             const createdClaim = await fudaba.createCardClaimForOwner({
                 id: claimId,

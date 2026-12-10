@@ -35,6 +35,10 @@ function withoutProducerSuffix(key: string): string {
     return key.length > 1 && key.endsWith('p') ? key.slice(0, -1) : key;
 }
 
+function sortKey(key: string, bucket: NamecardSortBucket): NamecardSortKey {
+    return { key: withoutProducerSuffix(key), bucket };
+}
+
 /**
  * 假名先转罗马音、汉字再转拼音：两个库都只处理自己那类字符，
  * 所以混排字符串直接串联调用即可（「春香アマミ」→「chunxiangamami」）。
@@ -71,41 +75,39 @@ export function namecardSortKey(
     fallbackName?: string | null
 ): NamecardSortKey {
     const nameText = normalizeText(name) || normalizeText(fallbackName);
-    if (!nameText) return { key: '2', bucket: 3 };
+    if (!nameText) return sortKey('2', 3);
 
     const first = Array.from(nameText)[0]!;
     if (/^[0-9]$/.test(first)) {
-        return { key: `0${compact(nameText)}`, bucket: 3 };
+        return sortKey(`0${compact(nameText)}`, 3);
     }
     // 特殊符号开头永远垫底，即使提供了读音；中间符号不参与分桶。
     if (!/^[a-z]$/.test(first) && !KANA.test(first) && !HAN.test(first)) {
-        return { key: `1${compact(nameText)}`, bucket: 3 };
+        return sortKey(`1${compact(nameText)}`, 3);
     }
 
     const readingText = normalizeText(reading);
     if (readingText && LATIN_TEXT.test(readingText)) {
-        return { key: withoutProducerSuffix(compact(readingText)), bucket: 0 };
+        return sortKey(compact(readingText), 0);
     }
     if (readingText) {
         // 读音正常只允许假名 / 英文；万一混进汉字，按拼音归到中文桶。
         const bucket =
             HAN.test(readingText) && !KANA.test(readingText) ? 2 : 1;
-        return { key: romanize(readingText), bucket };
+        return sortKey(romanize(readingText), bucket);
     }
 
     if (/^[a-z]$/.test(first)) {
         // 英文开头但夹杂假名/汉字时仍罗马化比较键；中间符号不改变英文桶。
-        return {
-            key: withoutProducerSuffix(
-                KANA.test(nameText) || HAN.test(nameText)
-                    ? romanize(nameText)
-                    : compact(nameText)
-            ),
-            bucket: 0
-        };
+        return sortKey(
+            KANA.test(nameText) || HAN.test(nameText)
+                ? romanize(nameText)
+                : compact(nameText),
+            0
+        );
     }
     if (KANA.test(first)) {
-        return { key: romanize(nameText), bucket: 1 };
+        return sortKey(romanize(nameText), 1);
     }
-    return { key: romanize(nameText), bucket: 2 };
+    return sortKey(romanize(nameText), 2);
 }

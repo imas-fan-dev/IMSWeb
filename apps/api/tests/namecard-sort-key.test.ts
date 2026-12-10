@@ -68,6 +68,25 @@ test.describe('namecard sort key', () => {
         ]);
     });
 
+    test('ignores the producer P suffix for every script and prefix class', () => {
+        for (const [base, withP, withSpacedP] of [
+            ['林', '林P', '林 P'],
+            ['リン', 'リンP', 'リン P'],
+            ['765', '765P', '765 P'],
+            ['☆', '☆P', '☆ P']
+        ]) {
+            assert.deepEqual(
+                [
+                    namecardSortKey(base, null),
+                    namecardSortKey(withP, null),
+                    namecardSortKey(withSpacedP, null)
+                ],
+                Array(3).fill(namecardSortKey(base, null)),
+                base
+            );
+        }
+    });
+
     test('falls back to pinyin for a Chinese name', () => {
         assert.deepEqual(namecardSortKey('天海春香', null), {
             key: 'tianhaichunxiang',
