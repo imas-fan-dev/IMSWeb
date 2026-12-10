@@ -510,6 +510,7 @@ export interface FudabaCardSupplementRecord {
     card_number: number;
     card_producer_name: string | null;
     card_producer_reading: string | null;
+    card_group_name: string | null;
     card_page_count: number;
     /** Middle pages the card stores today. */
     card_middle_count: number;

@@ -126,6 +126,26 @@ test.describe('namecard sort metadata', () => {
         );
     });
 
+    test('group cards derive their sort key from the group name', {
+        skip: !postgresIntegrationEnabled()
+    }, async () => {
+        const fixture = await createFudabaRepositoryFixture();
+        await seedPlatformAccount(fixture, 'sort-group-owner');
+        await fixture.repository.createCard(
+            makeFudabaCardInput('sort-group-card', 'sort-group-owner', {
+                producerName: '',
+                groupName: '天海春香',
+                producerReading: null,
+                favoriteCharacterIds: []
+            })
+        );
+
+        assert.deepEqual(
+            await readSortColumns(fixture.database, 'sort-group-card'),
+            { sort_name_key: 'tianhaichunxiang', sort_name_bucket: 2 }
+        );
+    });
+
     test('the backfill repairs drift and is idempotent', {
         skip: !postgresIntegrationEnabled()
     }, async () => {

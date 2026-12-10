@@ -35,6 +35,7 @@ interface NamecardSortKeyRow {
     id: string;
     producer_name: string | null;
     producer_reading: string | null;
+    group_name: string | null;
     sort_name_key: string;
     sort_name_bucket: number | string;
 }
@@ -74,7 +75,11 @@ export function parseArguments(argv: string[]): NamecardSortKeyBackfillOptions {
 export function planNamecardSortKeyChange(
     row: NamecardSortKeyRow
 ): NamecardSortKeyChange | null {
-    const sort = namecardSortKey(row.producer_name, row.producer_reading);
+    const sort = namecardSortKey(
+        row.producer_name,
+        row.producer_reading,
+        row.group_name
+    );
     const previousSortNameBucket = Number(row.sort_name_bucket);
     if (
         row.sort_name_key === sort.key &&
@@ -100,7 +105,8 @@ async function readRows(
 ): Promise<NamecardSortKeyRow[]> {
     return queryAll<NamecardSortKeyRow>(
         database,
-        `SELECT id, producer_name, producer_reading, sort_name_key, sort_name_bucket
+        `SELECT id, producer_name, producer_reading, group_name,
+                sort_name_key, sort_name_bucket
            FROM public.fudaba_cards
           WHERE deleted_at IS NULL${afterId === null ? '' : ' AND id > ?'}
           ORDER BY id

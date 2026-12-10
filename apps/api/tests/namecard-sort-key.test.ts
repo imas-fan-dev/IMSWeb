@@ -53,7 +53,7 @@ test.describe('namecard sort key', () => {
         // 英文开头 + 假名尾巴也参与罗马化，不能落进特殊符号桶。
         assert.deepEqual(namecardSortKey('Zheiアマミ', null), {
             key: 'zheiamami',
-            bucket: 1
+            bucket: 0
         });
     });
 
@@ -76,9 +76,10 @@ test.describe('namecard sort key', () => {
     });
 
     test('chains kana romanization into pinyin for mixed scripts', () => {
+        // 分桶看首字符：汉字开头归中文桶，假名开头归假名桶。
         assert.deepEqual(namecardSortKey('春香アマミ', null), {
             key: 'chunxiangamami',
-            bucket: 1
+            bucket: 2
         });
         assert.deepEqual(namecardSortKey('あまみハルカ', null), {
             key: 'amamiharuka',
@@ -86,24 +87,48 @@ test.describe('namecard sort key', () => {
         });
     });
 
-    test('sinks symbols and other unmapped text to the last bucket', () => {
+    test('keeps numbers together and sinks leading symbols and empty names', () => {
         assert.deepEqual(namecardSortKey('☆★', null), {
-            key: '☆★',
+            key: '1☆★',
             bucket: 3
         });
         assert.deepEqual(namecardSortKey('765', null), {
-            key: '765',
+            key: '0765',
+            bucket: 3
+        });
+        assert.deepEqual(namecardSortKey('3月みかん', null), {
+            key: '03月みかん',
+            bucket: 3
+        });
+        // 符号在中间不影响分桶，只有开头是符号才垫底。
+        assert.deepEqual(namecardSortKey('A★B', null), {
+            key: 'a★b',
+            bucket: 0
+        });
+        assert.deepEqual(namecardSortKey('春香★', null), {
+            key: 'chunxiang★',
+            bucket: 2
+        });
+    });
+
+    test('falls back to the group name when the producer name is blank', () => {
+        assert.deepEqual(namecardSortKey('', null, '天海春香'), {
+            key: 'tianhaichunxiang',
+            bucket: 2
+        });
+        assert.deepEqual(namecardSortKey(null, null, '765プロ'), {
+            key: '0765プロ',
             bucket: 3
         });
     });
 
     test('returns an empty last-bucket key for a blank name', () => {
         assert.deepEqual(namecardSortKey(null, 'アマミ'), {
-            key: '',
+            key: '2',
             bucket: 3
         });
         assert.deepEqual(namecardSortKey('   ', 'アマミ'), {
-            key: '',
+            key: '2',
             bucket: 3
         });
         // An empty reading is treated as missing, not as a Latin source.

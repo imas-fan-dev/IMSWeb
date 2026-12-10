@@ -152,6 +152,44 @@ describe('namecard wall queries', () => {
         ]);
     });
 
+    postgresTest('keeps numeric names together and empty names last', async () => {
+        const { publish, numbers } = await wallFixture();
+        const english = await publish('wall-name-alpha', {
+            producerName: 'alpha'
+        });
+        const mixed = await publish('wall-name-mixed', {
+            producerName: 'A★B'
+        });
+        const pinyin = await publish('wall-name-pinyin-3', {
+            producerName: '天海春香'
+        });
+        const numeric = await publish('wall-name-numeric', {
+            producerName: '765'
+        });
+        const symbol = await publish('wall-name-symbol-2', {
+            producerName: '★'
+        });
+        const empty = await publish('wall-name-empty', { producerName: '' });
+
+        assert.deepEqual(await numbers({ sort: 'name' }), [
+            english,
+            mixed,
+            pinyin,
+            numeric,
+            symbol,
+            empty
+        ]);
+        // 空名称不随方向翻转，永远在数字/符号之后。
+        assert.deepEqual(await numbers({ sort: 'name', dir: 'desc' }), [
+            pinyin,
+            mixed,
+            english,
+            symbol,
+            numeric,
+            empty
+        ]);
+    });
+
     postgresTest('orders single-series cards by the agency catalog', async () => {
         const { publish, numbers } = await wallFixture();
         // 企划目录顺序：765(0) → 876(1) → cg(2) → ml(3)。

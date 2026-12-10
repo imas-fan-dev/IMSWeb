@@ -1,7 +1,7 @@
 import jaconv from 'jaconv';
 import { pinyin as hanziToPinyin } from 'pinyin-pro';
 
-/** 0=英文来源、1=假名罗马音、2=中文拼音、3=特殊符号（永远垫底）。 */
+/** 0=英文来源、1=假名罗马音、2=中文拼音、3=数字/特殊符号/空值（永远垫底）。 */
 export type NamecardSortBucket = 0 | 1 | 2 | 3;
 
 export interface NamecardSortKey {
@@ -10,10 +10,7 @@ export interface NamecardSortKey {
     bucket: NamecardSortBucket;
 }
 
-/**
- * 纯英文名：首字符是字母，其余只允许字母、数字与常见英文分隔符。
- * 以数字或符号开头、中英混排的名字都不算，交给后面的规则。
- */
+/** 纯拉丁读音：用于判断输入的是不是英文读音。 */
 const LATIN_TEXT = /^[a-z][a-z0-9 ._'-]*$/;
 
 /** 平假名与片假名。NFKC 已把半角片假名折成全角。 */
@@ -46,21 +43,35 @@ function romanize(text: string): string {
 }
 
 /**
- * PRD §3.1 的排序键阶梯（命中即返回）：
- * 1. 名称是英文 → 名称；2. 读音是英文 → 读音；
- * 3. 有读音 → 读音罗马音；4. 名称以假名开头 → 名称罗马音；
- * 5. 其余（汉字为主）→ 拼音；6. 什么都不是 → 特殊符号垫底。
+ * PRD §3.1 的排序键阶梯按名称的**第一个字符**分桶：
+ * 1. 英文/拉丁字母 → 名称（假名/汉字混排时罗马化）；
+ * 2. 假名 → 读音或名称罗马音；
+ * 3. 汉字 → 读音或名称拼音；
+ * 4. 数字开头 → 数字桶；
+ * 5. 特殊符号开头 → 特殊符号桶；
+ * 6. 空名称 → 空值桶，排在数字和特殊符号之后。
  *
- * 名称为空返回空键 + bucket 3，保证排在任何真实内容之后。
+ * 只有开头是特殊符号才垫底；名称中间出现符号不会改变分桶。数字开头的
+ * 名称即使后面混有汉字，也留在数字桶，不能因为汉字拼音而跑到中文桶。
+ *
+ * `fallbackName` 用于团体名片的制作人名回填：数据库触发器会用团体名称填
+ * 制作人名，但写入排序键时可能还没经过触发器，所以用团体名称兜底。
  */
 export function namecardSortKey(
     name: string | null | undefined,
-    reading: string | null | undefined
+    reading: string | null | undefined,
+    fallbackName?: string | null
 ): NamecardSortKey {
-    const nameText = normalizeText(name);
-    if (!nameText) return { key: '', bucket: 3 };
-    if (LATIN_TEXT.test(nameText)) {
-        return { key: compact(nameText), bucket: 0 };
+    const nameText = normalizeText(name) || normalizeText(fallbackName);
+    if (!nameText) return { key: '2', bucket: 3 };
+
+    const first = Array.from(nameText)[0]!;
+    if (/^[0-9]$/.test(first)) {
+        return { key: `0${compact(nameText)}`, bucket: 3 };
+    }
+    // 特殊符号开头永远垫底，即使提供了读音；中间符号不参与分桶。
+    if (!/^[a-z]$/.test(first) && !KANA.test(first) && !HAN.test(first)) {
+        return { key: `1${compact(nameText)}`, bucket: 3 };
     }
 
     const readingText = normalizeText(reading);
@@ -74,14 +85,17 @@ export function namecardSortKey(
         return { key: romanize(readingText), bucket };
     }
 
-    if (KANA.test(nameText)) {
-        // 假名出现在任何位置（含「英文开头 + 假名尾巴」）都先罗马化，
-        // 与英文/拼音键在同一个排序空间里比较。
+    if (/^[a-z]$/.test(first)) {
+        // 英文开头但夹杂假名/汉字时仍罗马化比较键；中间符号不改变英文桶。
+        return {
+            key: KANA.test(nameText) || HAN.test(nameText)
+                ? romanize(nameText)
+                : compact(nameText),
+            bucket: 0
+        };
+    }
+    if (KANA.test(first)) {
         return { key: romanize(nameText), bucket: 1 };
     }
-    if (HAN.test(nameText)) {
-        return { key: romanize(nameText), bucket: 2 };
-    }
-    // 没有英文、读音、假名与汉字：逗号、星号、纯数字等，统一垫底。
-    return { key: compact(nameText), bucket: 3 };
+    return { key: romanize(nameText), bucket: 2 };
 }

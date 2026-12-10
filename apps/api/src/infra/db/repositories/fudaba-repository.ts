@@ -205,7 +205,7 @@ const SUPPLEMENT_COLUMNS = `supplement.id, supplement.card_id,
     supplement.reviewed_at, supplement.revision, supplement.created_at,
     supplement.updated_at, profile.display_name AS submitter_display_name,
     card.card_number AS card_number, card.producer_name AS card_producer_name,
-    card.producer_reading AS card_producer_reading,
+    card.producer_reading AS card_producer_reading, card.group_name AS card_group_name,
     GREATEST((SELECT COUNT(*)::int FROM fudaba_card_pages page
      WHERE page.card_id=card.id AND page.queue='live') - 2, 0) AS card_middle_count,
     ((SELECT COUNT(*)::int FROM fudaba_card_pages page
@@ -415,6 +415,7 @@ type FudabaCardSupplementRow = Omit<
     card_number: number | string;
     card_producer_name: string | null;
     card_producer_reading: string | null;
+    card_group_name: string | null;
     card_page_count: number | string;
     card_middle_count: number | string;
     card_has_back: boolean;
@@ -3372,6 +3373,7 @@ export class SqlFudabaRepository implements FudabaRepository {
                 const sort = namecardSortKey(
                     input.producerName,
                     input.producerReading,
+                    input.groupName,
                 );
                 await executeSql(
                     database,
@@ -3634,6 +3636,7 @@ export class SqlFudabaRepository implements FudabaRepository {
                 const sort = namecardSortKey(
                     input.producerName,
                     input.producerReading,
+                    input.groupName,
                 );
                 // Read and lock the setting in the write transaction so disabling it
                 // also stops guest uploads that are still being processed.
@@ -3865,6 +3868,7 @@ export class SqlFudabaRepository implements FudabaRepository {
                     const sort = namecardSortKey(
                         payload.producer_name,
                         payload.producer_reading,
+                        payload.group_name,
                     );
                     const exempt = await database
                         .prepare(
@@ -3952,6 +3956,7 @@ export class SqlFudabaRepository implements FudabaRepository {
                     livePublished
                         ? current?.producer_reading ?? null
                         : payload.producer_reading,
+                    livePublished ? current?.group_name ?? null : payload.group_name,
                 );
                 const result = await database
                     .prepare(
@@ -5367,6 +5372,7 @@ export class SqlFudabaRepository implements FudabaRepository {
         const sort = namecardSortKey(
             payload.producer_name,
             payload.producer_reading,
+            payload.group_name,
         );
         await executeSql(
             database,
@@ -5671,9 +5677,10 @@ export class SqlFudabaRepository implements FudabaRepository {
                         const claimTarget = await queryOne<{
                             producer_name: string | null;
                             producer_reading: string | null;
+                            group_name: string | null;
                         }>(
                             database,
-                            `SELECT producer_name, producer_reading
+                            `SELECT producer_name, producer_reading, group_name
                                FROM fudaba_cards
                               WHERE card_number=(
                                     SELECT legacy_card_id
@@ -5690,6 +5697,9 @@ export class SqlFudabaRepository implements FudabaRepository {
                             "producerReading" in payload
                                 ? payload.producerReading ?? null
                                 : claimTarget?.producer_reading ?? null,
+                            "groupName" in payload
+                                ? payload.groupName ?? null
+                                : claimTarget?.group_name ?? null,
                         );
                         const updated = await database
                             .prepare(
@@ -6150,6 +6160,9 @@ export class SqlFudabaRepository implements FudabaRepository {
                             ? locked.payload.producerName ?? null
                             : locked.card_producer_name,
                         locked.card_producer_reading,
+                        "groupName" in locked.payload
+                            ? locked.payload.groupName ?? null
+                            : locked.card_group_name,
                     );
                     const updated = await queryOne<FudabaCardRow>(
                         database,

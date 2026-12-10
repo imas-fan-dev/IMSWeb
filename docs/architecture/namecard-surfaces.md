@@ -26,9 +26,10 @@
 - `revision` 是整卡的乐观锁；属主保存、审核通过、管理窗修改都带 `expectedRevision`。
 - 认领/补充各有自己的 `revision`，与名片 revision 无关。
 - **排序元数据**：`sort_name_key` / `sort_name_bucket` 由 `src/utils/sorting/namecard-sort-key.ts`
-  按 PRD §3.1 的阶梯生成（0=英文、1=假名罗马音、2=中文拼音、3=特殊符号），所有改动
-  `producer_name` / `producer_reading` 的写入路径都要重算；既有行由
-  `migration:namecard-sort-keys` 回填，交换快照携带同一对键。
+  按名称首字符生成（0=英文、1=假名罗马音、2=中文拼音、3=数字/特殊符号/空值）。桶 3 内的
+  键前缀固定为 `0` 数字、`1` 特殊符号、`2` 空值，空名称永远最后；名称中间的符号不会改变
+  分桶。团体名片回填制作人名时用团体名称兜底。所有改动 `producer_name` / `group_name`
+  的写入路径都要重算；既有行由 `migration:namecard-sort-keys` 回填，交换快照携带同一对键。
 - 公开读取只看 `publication_status='published'` 且 `deleted_at IS NULL`。
 - **页面行是媒体唯一来源**：`fudaba_card_pages(card_id, queue, page_id, display_order,
   object_version, object_queue, width, height)` 保存每张卡的 live/pending 页序，`page_id` 为稳定槽位

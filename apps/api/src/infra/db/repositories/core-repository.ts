@@ -441,9 +441,17 @@ function compareCollectionRows(
         compareNumber(a.obtainedAtMs, b.obtainedAtMs) * factor ||
         compareNumber(a.cardNumber, b.cardNumber) * factor;
     if (sort === 'name') {
+        // 空名称始终垫底，不随升降序翻转；3 桶内部再按数字 → 符号排列。
+        const aEmpty =
+            a.sortNameBucket === 3 &&
+            (a.sortNameKey === '' || a.sortNameKey === '2');
+        const bEmpty =
+            b.sortNameBucket === 3 &&
+            (b.sortNameKey === '' || b.sortNameKey === '2');
         const aSymbolic = a.sortNameBucket === 3 ? 1 : 0;
         const bSymbolic = b.sortNameBucket === 3 ? 1 : 0;
         return (
+            compareNumber(aEmpty ? 1 : 0, bEmpty ? 1 : 0) ||
             compareNumber(aSymbolic, bSymbolic) ||
             compareText(a.sortNameKey, b.sortNameKey) * factor ||
             tail
@@ -2028,7 +2036,14 @@ export class SqlCoreRepository implements NamecardRepository {
         const nextProducerReading = hasPayload
             ? payload?.producer_reading ?? null
             : row.producer_reading ?? null;
-        const sort = namecardSortKey(nextProducerName, nextProducerReading);
+        const nextGroupName = payload
+            ? payload.group_name ?? null
+            : row.group_name ?? null;
+        const sort = namecardSortKey(
+            nextProducerName,
+            nextProducerReading,
+            nextGroupName
+        );
         await executeSql(database,
             `UPDATE fudaba_cards
              SET producer_name=?,
@@ -2795,7 +2810,8 @@ export class SqlCoreRepository implements NamecardRepository {
 
             const sort = namecardSortKey(
                 input.content.producerName,
-                input.content.producerReading
+                input.content.producerReading,
+                input.content.groupName
             );
             const updatedRow = await queryOne<NamecardCardRow>(database,
                 `UPDATE fudaba_cards SET
@@ -3689,7 +3705,11 @@ export class SqlCoreRepository implements NamecardRepository {
         card: NamecardPublicRecord
     ): NamecardCollectionSnapshotRecord {
         // 原卡被删除后只剩这份投影，排序依据必须一起带走（PRD §3.4）。
-        const sort = namecardSortKey(card.producer_name, card.producer_reading);
+        const sort = namecardSortKey(
+            card.producer_name,
+            card.producer_reading,
+            card.group_name
+        );
         return {
             producerName: card.producer_name ?? null,
             producerReading: card.producer_reading ?? null,
