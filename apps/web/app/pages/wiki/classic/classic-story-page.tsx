@@ -1,39 +1,44 @@
 import { AlertCircleIcon, Layers3Icon } from "lucide-react"
-import { type CSSProperties, useEffect, useMemo, useState } from "react"
-import { useSearchParams } from "react-router"
-
-import { BackToTop } from "~/components/shared/back-to-top"
-import { getWikiStories, isApiError } from "~/lib/api"
-import type {
-  WikiPublicStories,
-  WikiPublicStoryCard,
-  WikiPublicStoryCategory,
-} from "~/lib/api"
 import {
-  contrastingWikiText,
-  readableWikiAccent,
-  safeWikiColor,
-} from "~/pages/wiki/wiki-model"
+  type CSSProperties,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
+import { useLocation, useSearchParams } from "react-router"
 
+import { NavigationLink } from "~/components/navigation/navigation-link"
+import { BackToTop } from "~/components/shared/back-to-top"
+import type { WikiPublicStoryCard, WikiPublicStoryCategory } from "~/lib/api"
 import {
   GAKUMAS_S_CARD_ALL_CAST,
   gakumasSCardMatchesCast,
   type GakumasSCardCastFilter,
   isGakumasSCardStories,
 } from "~/pages/wiki/gakumas-s-card-cast-model"
+import { wikiErrorMessage } from "~/pages/wiki/hooks/use-wiki-catalog"
+import {
+  useStoryCardHighlight,
+  useWikiStories,
+} from "~/pages/wiki/hooks/use-wiki-stories"
+import {
+  contrastingWikiText,
+  countStoryCards,
+  readableWikiAccent,
+  safeWikiColor,
+  storyCardMatches,
+  wikiCatalogPath,
+} from "~/pages/wiki/wiki-model"
+
 import { ClassicStoryContent } from "./components/story/classic-story-content"
 import { ClassicStoryDialog } from "./components/story/classic-story-dialog"
 import { ClassicStoryProfile } from "./components/story/classic-story-profile"
 import "./components/story/classic-story.css"
-import { NavigationLink } from "~/components/navigation/navigation-link"
 
 interface SelectedStoryCard {
   category: WikiPublicStoryCategory
   card: WikiPublicStoryCard
-}
-
-function classicStoryErrorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "剧情内容暂时无法加载"
 }
 
 export function meta() {
@@ -47,26 +52,43 @@ export function meta() {
 }
 
 export function ClassicStoryPage() {
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const agencyName = searchParams.get("agency")?.trim() ?? ""
   const idolName = searchParams.get("idol")?.trim() ?? ""
-  const [storyRequest, setStoryRequest] = useState<{
-    key: string
-    data: WikiPublicStories | null
-    error: unknown
-  }>({ key: "", data: null, error: null })
-  const [refreshVersion, setRefreshVersion] = useState(0)
-  const [selectedCategory, setSelectedCategory] = useState("all")
+  const {
+    hasTarget,
+    requestKey,
+    request,
+    stories,
+    error: storiesError,
+    loading,
+    retry,
+  } = useWikiStories(agencyName, idolName)
+  const [queryState, setQueryState] = useState({ key: "", value: "" })
+  const [categoryState, setCategoryState] = useState({ key: "", name: "all" })
   const [castFilterState, setCastFilterState] = useState<{
     key: string
     selectedCast: GakumasSCardCastFilter
     collapsed: boolean
   }>({ key: "", selectedCast: GAKUMAS_S_CARD_ALL_CAST, collapsed: false })
-  const [selectedCard, setSelectedCard] = useState<SelectedStoryCard | null>(
-    null
-  )
+  const [selectedCardState, setSelectedCardState] = useState<{
+    key: string
+    selected: SelectedStoryCard | null
+  }>({ key: "", selected: null })
   const storyTargetKey = `${agencyName}\u0000${idolName}`
-  const requestKey = `${agencyName}\u0000${idolName}\u0000${refreshVersion}`
+  const query = queryState.key === storyTargetKey ? queryState.value : ""
+  const setQuery = (value: string) =>
+    setQueryState({ key: storyTargetKey, value })
+  const deferredQuery = useDeferredValue(query)
+  const selectedCard =
+    selectedCardState.key === storyTargetKey ? selectedCardState.selected : null
+  // A category choice belongs to one page; another page (e.g. after the
+  // 本家/百万 switch) may not have that category, so it starts from "all".
+  const selectedCategory =
+    categoryState.key === storyTargetKey ? categoryState.name : "all"
+  const setSelectedCategory = (name: string) =>
+    setCategoryState({ key: storyTargetKey, name })
   const castFilterIsCurrent = castFilterState.key === storyTargetKey
   const selectedCast = castFilterIsCurrent
     ? castFilterState.selectedCast
@@ -74,30 +96,25 @@ export function ClassicStoryPage() {
   const castFilterCollapsed = castFilterIsCurrent
     ? castFilterState.collapsed
     : false
+  const highlightedCardId = useStoryCardHighlight(
+    location.hash,
+    requestKey,
+    request
+  )
 
-  useEffect(() => {
-    if (!agencyName || !idolName) return
-    let active = true
-    void getWikiStories(agencyName, idolName)
-      .send()
-      .then((data) => {
-        if (active) setStoryRequest({ key: requestKey, data, error: null })
-      })
-      .catch((error: unknown) => {
-        if (active) setStoryRequest({ key: requestKey, data: null, error })
-      })
-    return () => {
-      active = false
-    }
-  }, [agencyName, idolName, requestKey])
-
-  const hasTarget = Boolean(agencyName && idolName)
-  const requestIsCurrent = storyRequest.key === requestKey
-  const stories = requestIsCurrent ? storyRequest.data : null
-  const storiesError = requestIsCurrent ? storyRequest.error : null
-  const loading = hasTarget && !requestIsCurrent
   const accent = safeWikiColor(stories?.idol.color ?? stories?.agency.color)
   const showsCastFilter = Boolean(stories && isGakumasSCardStories(stories))
+  const hasActiveFilters = Boolean(
+    query.trim() ||
+      (showsCastFilter && selectedCast !== GAKUMAS_S_CARD_ALL_CAST)
+  )
+
+  useEffect(() => {
+    document.title = stories
+      ? `${stories.idol.name} · 经典剧情 | IMSWeb`
+      : "经典剧情详情 | IMSWeb"
+  }, [stories])
+
   const categories = useMemo(() => {
     if (!stories) return []
     const selectedCategories =
@@ -107,22 +124,20 @@ export function ClassicStoryPage() {
             (category) => category.name === selectedCategory
           )
 
-    if (!showsCastFilter || selectedCast === GAKUMAS_S_CARD_ALL_CAST) {
+    if (!deferredQuery.trim() && (!showsCastFilter || selectedCast === GAKUMAS_S_CARD_ALL_CAST)) {
       return selectedCategories
     }
 
-    return selectedCategories.map((category) => ({
-      ...category,
-      cards: category.cards.filter((card) =>
-        gakumasSCardMatchesCast(card, selectedCast)
-      ),
-    }))
-  }, [selectedCast, selectedCategory, showsCastFilter, stories])
-  const cardCount =
-    stories?.categories.reduce(
-      (sum, category) => sum + category.cards.length,
-      0
-    ) ?? 0
+    return selectedCategories.flatMap((category) => {
+      const cards = category.cards.filter(
+        (card) =>
+          storyCardMatches(category, card, deferredQuery) &&
+          (!showsCastFilter || gakumasSCardMatchesCast(card, selectedCast))
+      )
+      return cards.length ? [{ ...category, cards }] : []
+    })
+  }, [deferredQuery, selectedCast, selectedCategory, showsCastFilter, stories])
+  const cardCount = countStoryCards(stories)
   const style = {
     "--classic-story-color": accent,
     "--classic-story-ink": readableWikiAccent(accent),
@@ -144,7 +159,9 @@ export function ClassicStoryPage() {
           <Layers3Icon />
           <h1>请选择一个内容页</h1>
           <p>剧情地址缺少企划或内容页信息。</p>
-          <NavigationLink to="/wiki/classic">返回经典剧情导航</NavigationLink>
+          <NavigationLink to={wikiCatalogPath("classic")}>
+            返回经典剧情导航
+          </NavigationLink>
         </div>
       </main>
     )
@@ -156,17 +173,12 @@ export function ClassicStoryPage() {
         <div className="wiki-classic-story-status is-error">
           <AlertCircleIcon />
           <h1>剧情内容暂时无法加载</h1>
-          <p>{classicStoryErrorMessage(storiesError)}</p>
+          <p>{wikiErrorMessage(storiesError, "剧情内容暂时无法加载")}</p>
           <div>
-            <button
-              type="button"
-              onClick={() => setRefreshVersion((current) => current + 1)}
-            >
+            <button type="button" onClick={retry}>
               重新加载
             </button>
-            <NavigationLink
-              to={`/wiki/classic?agency=${encodeURIComponent(agencyName)}`}
-            >
+            <NavigationLink to={wikiCatalogPath("classic", agencyName)}>
               返回内容目录
             </NavigationLink>
           </div>
@@ -187,7 +199,10 @@ export function ClassicStoryPage() {
             stories={stories}
             categories={categories}
             selectedCategory={selectedCategory}
+            query={query}
+            hasActiveFilters={hasActiveFilters}
             cardCount={cardCount}
+            highlightedCardId={highlightedCardId}
             castFilter={
               showsCastFilter
                 ? {
@@ -208,9 +223,21 @@ export function ClassicStoryPage() {
                   }
                 : null
             }
+            onQueryChange={setQuery}
+            onClearFilters={() => {
+              setQuery("")
+              setCastFilterState({
+                key: storyTargetKey,
+                selectedCast: GAKUMAS_S_CARD_ALL_CAST,
+                collapsed: castFilterCollapsed,
+              })
+            }}
             onSelectCategory={setSelectedCategory}
             onSelectCard={(category, card) =>
-              setSelectedCard({ category, card })
+              setSelectedCardState({
+                key: storyTargetKey,
+                selected: { category, card },
+              })
             }
           />
         </div>
@@ -219,7 +246,9 @@ export function ClassicStoryPage() {
       <ClassicStoryDialog
         selected={selectedCard}
         style={style}
-        onClose={() => setSelectedCard(null)}
+        onClose={() =>
+          setSelectedCardState({ key: storyTargetKey, selected: null })
+        }
       />
       <BackToTop />
     </main>

@@ -512,6 +512,7 @@ export interface StoryRepository {
         id: number,
     ): Promise<WikiStoryCatalogDeleteResult>;
     findAgencyByName(name: string): Promise<AgencyRecord | null>;
+    findAgencyByNameOrCode(value: string): Promise<AgencyRecord | null>;
     findAgencyByCode(code: string): Promise<AgencyRecord | null>;
     findAgencyById(id: number): Promise<AgencyRecord | null>;
     findIdolByAgencyAndName(
@@ -519,6 +520,11 @@ export interface StoryRepository {
         idolName: string,
     ): Promise<IdolRecord | null>;
     findIdolById(id: number): Promise<IdolRecord | null>;
+    /**
+     * Visible content pages in other projects bound to the same catalog
+     * character, ordered by project then page display order.
+     */
+    listRelatedCharacterEntries(idolId: number): Promise<IdolWithAgencyRecord[]>;
     createWikiAgency(input: CreateWikiAgencyInput): Promise<AgencyRecord>;
     updateWikiAgency(input: UpdateWikiAgencyInput): Promise<AgencyRecord>;
     createWikiGroup(input: CreateWikiGroupInput): Promise<WikiGroupRecord>;

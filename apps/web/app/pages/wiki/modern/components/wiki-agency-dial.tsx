@@ -333,7 +333,9 @@ function InteractiveWikiAgencyDial({
     setDragging(false)
     setHasInteracted(false)
     dragRef.current = null
-    updateCarouselPosition(0)
+    if (nextOpen) {
+      updateCarouselPosition(0)
+    }
     setOpen(nextOpen)
   }
 
@@ -482,6 +484,12 @@ function InteractiveWikiAgencyDial({
     } else if (event.key === "End") {
       event.preventDefault()
       previewAgencyAt(agencies.length - 1)
+    } else if (
+      (event.key === "Enter" || event.key === " ") &&
+      !(event.target instanceof HTMLButtonElement)
+    ) {
+      event.preventDefault()
+      confirmSelection()
     }
   }
 

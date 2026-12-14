@@ -151,6 +151,7 @@ test.describe("story cover assets", () => {
               rotation: 0,
             },
           },
+          relatedEntries: [],
           categories: [
             {
               name: "enza主线",

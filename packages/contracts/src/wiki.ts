@@ -435,10 +435,21 @@ export const wikiPublicStoryCardSchema = exactJsonResponse({
   links: z.array(wikiPublicStoryLinkSchema),
 })
 
+/**
+ * Another visible content page bound to the same catalog character in a
+ * different project, such as an original 765PRO idol's MLTD page.
+ */
+export const wikiPublicRelatedEntrySchema = exactJsonResponse({
+  id: z.number().int().positive(),
+  name: z.string(),
+  agency: wikiAgencySummarySchema,
+})
+
 export const wikiPublicStoriesSchema = exactJsonResponse({
   status: z.literal("success"),
   agency: wikiAgencySummarySchema,
   idol: wikiPublicIdolSchema,
+  relatedEntries: z.array(wikiPublicRelatedEntrySchema),
   categories: z.array(
     exactJsonResponse({
       name: z.string(),
@@ -505,6 +516,7 @@ export type WikiPublicCatalog = z.infer<typeof wikiPublicCatalogSchema>
 export type WikiPublicStories = z.infer<typeof wikiPublicStoriesSchema>
 export type WikiPublicStoryCategory = WikiPublicStories["categories"][number]
 export type WikiPublicStoryCard = WikiPublicStoryCategory["cards"][number]
+export type WikiPublicRelatedEntry = z.infer<typeof wikiPublicRelatedEntrySchema>
 export type WikiRandomBackground = z.infer<typeof wikiRandomBackgroundSchema>
 export type WikiRandomIdol = z.infer<typeof wikiRandomIdolSchema>
 

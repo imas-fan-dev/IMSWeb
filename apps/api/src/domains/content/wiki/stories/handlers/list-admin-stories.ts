@@ -40,9 +40,7 @@ export function createHandleListAdminWikiStories<E extends Env>(
     if (!agencyName || !idolName) {
       return wikiJson(wikiErrorBody("缺少企划或内容页参数"), 400);
     }
-    const agencyRecord =
-      (await services.story!.findAgencyByName(agencyName)) ??
-      (await services.story!.findAgencyByCode(agencyName));
+    const agencyRecord = await services.story!.findAgencyByNameOrCode(agencyName);
     const agency = agencyRecord ? toWikiAgency(agencyRecord) : null;
     if (!agency) return wikiJson(wikiErrorBody("企划不存在"), 404);
     const idol = await services.story!.findIdolByAgencyAndName(

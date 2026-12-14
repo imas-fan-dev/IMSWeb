@@ -22,7 +22,12 @@ describe("cg-voiced-idols", () => {
     expect(shouldKeepCgIdol({ folderName: "" })).toBe(false)
   })
 
-  it("always keeps non-idol special folders like event_story", () => {
+  it("always keeps non-idol special folders like event_story, main_story, work_story", () => {
     expect(shouldKeepCgIdol({ folderName: "event_story" })).toBe(true)
+    expect(shouldKeepCgIdol({ folderName: "main_story" })).toBe(true)
+    expect(shouldKeepCgIdol({ folderName: "work_story" })).toBe(true)
+    expect(
+      shouldKeepCgIdol({ folderName: "custom_special", entryKind: "story" })
+    ).toBe(true)
   })
 })

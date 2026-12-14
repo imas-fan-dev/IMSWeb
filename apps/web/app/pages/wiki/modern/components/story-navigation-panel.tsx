@@ -1,12 +1,17 @@
-import { ArrowLeftIcon, HouseIcon, SearchIcon } from "lucide-react"
+import { ArrowLeftIcon, CircleXIcon, HouseIcon, SearchIcon } from "lucide-react"
 
 import { NavigationLink } from "~/components/navigation/navigation-link"
-import { buttonVariants } from "~/components/ui/button"
+import { Button, buttonVariants } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { WikiViewSwitchIcon } from "~/components/wiki/wiki-view-switch-icon"
 import type { WikiPublicStories, WikiPublicStoryCategory } from "~/lib/api"
 import { webOnly } from "~/lib/navigation/navigation-target"
 import { cn } from "~/lib/utils"
+import {
+  storyCategoryAnchorId,
+  wikiCatalogPath,
+  wikiStoryPath,
+} from "~/pages/wiki/wiki-model"
 
 export function StoryNavigationPanel({
   stories,
@@ -21,10 +26,12 @@ export function StoryNavigationPanel({
   onQueryChange: (value: string) => void
   onNavigate?: () => void
 }) {
-  const agencyHref = `/wiki?agency=${encodeURIComponent(stories.agency.name)}`
-  const classicHref =
-    `/story/classic?agency=${encodeURIComponent(stories.agency.name)}` +
-    `&idol=${encodeURIComponent(stories.idol.name)}`
+  const agencyHref = wikiCatalogPath("modern", stories.agency.name)
+  const classicHref = wikiStoryPath(
+    "classic",
+    stories.agency.name,
+    stories.idol.name
+  )
 
   return (
     <div className="space-y-4">
@@ -72,20 +79,32 @@ export function StoryNavigationPanel({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="快速搜索"
-          className="pl-9"
+          className="pr-8 pl-9"
         />
+        {query ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="清除快捷搜索词"
+            onClick={() => onQueryChange("")}
+            className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <CircleXIcon className="size-4" aria-hidden="true" />
+          </Button>
+        ) : null}
       </label>
 
       <nav aria-label="剧情分类" className="grid gap-1">
-        {categories.map((category, index) => (
+        {categories.map((category) => (
           <a
             key={category.name}
-            href={`#story-category-${index}`}
+            href={`#${storyCategoryAnchorId(stories.categories, category.name)}`}
             onClick={onNavigate}
-            className="flex min-w-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="flex min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <span className="min-w-0 truncate">{category.name}</span>
-            <span className="shrink-0 text-xs font-normal text-muted-foreground">
+            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
               {category.cards.length}
             </span>
           </a>

@@ -119,6 +119,10 @@ export class SqlStoryRepository implements StoryRepository {
         return this.entities.findAgencyByName(name);
     }
 
+    findAgencyByNameOrCode(value: string): Promise<AgencyRecord | null> {
+        return this.entities.findAgencyByNameOrCode(value);
+    }
+
     findAgencyByCode(code: string): Promise<AgencyRecord | null> {
         return this.entities.findAgencyByCode(code);
     }
@@ -133,6 +137,10 @@ export class SqlStoryRepository implements StoryRepository {
 
     findIdolById(id: number): Promise<IdolRecord | null> {
         return this.entities.findIdolById(id);
+    }
+
+    listRelatedCharacterEntries(idolId: number): Promise<IdolWithAgencyRecord[]> {
+        return this.entities.listRelatedCharacterEntries(idolId);
     }
 
     createWikiAgency(input: CreateWikiAgencyInput): Promise<AgencyRecord> {

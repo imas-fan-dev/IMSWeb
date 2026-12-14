@@ -1,9 +1,9 @@
 import { RefreshCwIcon, SearchIcon, XIcon } from "lucide-react"
 
-import { WikiGlobalSearchResults } from "~/components/wiki/wiki-global-search-results"
-import type { WikiRandomBackground } from "~/lib/api"
-import type { WikiPublicSearchEntry } from "~/lib/api"
 import { NavigationLink } from "~/components/navigation/navigation-link"
+import { WikiGlobalSearchResults } from "~/components/wiki/wiki-global-search-results"
+import type { WikiPublicSearchEntry, WikiRandomBackground } from "~/lib/api"
+import { wikiStoryPath } from "~/pages/wiki/wiki-model"
 
 interface ClassicWikiToolsProps {
   background: WikiRandomBackground | null
@@ -27,16 +27,33 @@ export function ClassicWikiTools({
   return (
     <>
       {background?.url ? (
-        <NavigationLink
-          to={`/story/classic?agency=${encodeURIComponent(background.agency_name ?? "")}&idol=${encodeURIComponent(background.idol_name ?? "")}`}
-          className="wiki-classic-background-source"
-        >
-          <SearchIcon />
-          <span>
-            {background.idol_name || "剧情视觉"}
-            {background.card_name ? ` · ${background.card_name}` : ""}
+        // Same rule as the modern hero: only link when the wallpaper names
+        // its page, otherwise the link would open an empty story address.
+        background.agency_name && background.idol_name ? (
+          <NavigationLink
+            to={wikiStoryPath(
+              "classic",
+              background.agency_name,
+              background.idol_name,
+              background.card_id
+            )}
+            className="wiki-classic-background-source"
+          >
+            <SearchIcon />
+            <span>
+              {background.idol_name}
+              {background.card_name ? ` · ${background.card_name}` : ""}
+            </span>
+          </NavigationLink>
+        ) : (
+          <span className="wiki-classic-background-source">
+            <SearchIcon />
+            <span>
+              剧情视觉
+              {background.card_name ? ` · ${background.card_name}` : ""}
+            </span>
           </span>
-        </NavigationLink>
+        )
       ) : null}
       <button
         type="button"
@@ -59,6 +76,7 @@ export function ClassicWikiTools({
         {searchOpen ? <XIcon /> : <SearchIcon />}
       </button>
       <div
+        aria-hidden={!searchOpen}
         className={
           searchOpen ? "wiki-classic-search is-open" : "wiki-classic-search"
         }
@@ -68,17 +86,26 @@ export function ClassicWikiTools({
           <span className="sr-only">全局搜索内容页</span>
           <input
             value={query}
+            tabIndex={searchOpen ? 0 : -1}
             onChange={(event) => onQueryChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && searchOpen) {
+                event.preventDefault()
+                onToggleSearch()
+              }
+            }}
             placeholder="搜索全站偶像或内容页"
           />
         </label>
-        <WikiGlobalSearchResults
-          entries={searchEntries}
-          query={query}
-          view="classic"
-          className="wiki-classic-global-search-results"
-          onNavigate={() => onQueryChange("")}
-        />
+        {searchOpen ? (
+          <WikiGlobalSearchResults
+            entries={searchEntries}
+            query={query}
+            view="classic"
+            className="wiki-classic-global-search-results"
+            onNavigate={() => onQueryChange("")}
+          />
+        ) : null}
       </div>
     </>
   )

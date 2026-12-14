@@ -366,9 +366,7 @@ export async function findWikiMutationTarget(
     errorStatus = 200,
 ) {
     const repository = services.story!;
-    const agencyRecord =
-        (await repository.findAgencyByName(agencyName)) ??
-        (await repository.findAgencyByCode(agencyName));
+    const agencyRecord = await repository.findAgencyByNameOrCode(agencyName);
     const agency = agencyRecord ? toWikiAgency(agencyRecord) : null;
     if (!agency) {
         return {
@@ -392,9 +390,7 @@ export async function findWikiAgencyTarget(
     agencyNameOrCode: string,
 ) {
     const repository = services.story!;
-    const agencyRecord =
-        (await repository.findAgencyByName(agencyNameOrCode)) ??
-        (await repository.findAgencyByCode(agencyNameOrCode));
+    const agencyRecord = await repository.findAgencyByNameOrCode(agencyNameOrCode);
     const agency = agencyRecord ? toWikiAgency(agencyRecord) : null;
     if (!agency) {
         return { error: wikiJson(wikiErrorBody("企划不存在"), 404) } as const;

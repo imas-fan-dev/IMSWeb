@@ -283,6 +283,7 @@ function storyResponse(
       color: agency.color,
     },
     idol,
+    relatedEntries: [],
     categories,
   }
 }

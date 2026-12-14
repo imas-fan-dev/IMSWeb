@@ -5,9 +5,13 @@ import {
   wikiEntryKindLabel,
   wikiEntryKindOptions,
 } from "~/components/wiki/wiki-entry-kind"
-import type { WikiPublicSearchEntry } from "~/lib/api"
-import { cn } from "~/lib/utils"
 import { NavigationLink } from "~/components/navigation/navigation-link"
+import type { WikiPublicSearchEntry } from "~/lib/api"
+import { IS_APP_TARGET } from "~/lib/app-target"
+import { cn } from "~/lib/utils"
+import { wikiStoryPath } from "~/pages/wiki/wiki-model"
+
+const MAX_VISIBLE_SEARCH_RESULTS = 40
 
 function normalizeSearchText(value: string) {
   return value.normalize("NFKC").trim().toLocaleLowerCase("zh-CN")
@@ -45,6 +49,9 @@ export function WikiGlobalSearchResults({
     )
   }, [entries, normalizedQuery])
 
+  const visibleMatches = matches.slice(0, MAX_VISIBLE_SEARCH_RESULTS)
+  const hiddenCount = matches.length - visibleMatches.length
+
   if (!normalizedQuery) return null
 
   return (
@@ -60,20 +67,22 @@ export function WikiGlobalSearchResults({
       </p>
       {matches.length ? (
         <ul className="max-h-80 overflow-y-auto p-1.5">
-          {matches.map((entry) => {
+          {visibleMatches.map((entry) => {
             const option =
               wikiEntryKindOptions.find(
                 (candidate) => candidate.value === entry.entryKind
               ) ?? wikiEntryKindOptions[3]
             const Icon = option.icon
-            const searchParams = new URLSearchParams({
-              agency: entry.agencyName,
-              idol: entry.name,
-            })
+            // The packaged app has no classic view, so it always opens modern.
+            const storyHref = wikiStoryPath(
+              IS_APP_TARGET ? "modern" : view,
+              entry.agencyName,
+              entry.name
+            )
             return (
               <li key={`${entry.agencyId}\u0000${entry.id}`}>
                 <NavigationLink
-                  to={`${import.meta.env.VITE_IMS_APP_TARGET === "app" || view === "modern" ? "/story" : "/story/classic"}?${searchParams}`}
+                  to={storyHref}
                   className="group/result grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-3 py-2 hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   aria-label={`跳转到 ${entry.name} · ${entry.agencyName}`}
                   onClick={onNavigate}
@@ -106,6 +115,11 @@ export function WikiGlobalSearchResults({
               </li>
             )
           })}
+          {hiddenCount > 0 ? (
+            <li className="px-3 py-2 text-center text-xs text-muted-foreground">
+              还有 {hiddenCount} 个结果未展开，请输入更精确关键词
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </nav>

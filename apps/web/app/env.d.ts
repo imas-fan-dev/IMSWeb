@@ -21,6 +21,14 @@ interface ImportMetaEnv {
    */
   readonly VITE_IMS_MAP_TRANSPORT_ORIGIN?: string
   /**
+   * Optional address of the standalone idol profile site. Story pages link to
+   * its `/profile?agency=<code>&idol=<name>` lookup, which redirects to the
+   * matching profile. Use an absolute URL, or a path such as `/idols` when it
+   * shares this site's host. Unset hides the link. See
+   * `app/pages/wiki/wiki-model.ts`.
+   */
+  readonly VITE_IMS_IDOL_PROFILE_ORIGIN?: string
+  /**
    * Build-time target switch. `"app"` produces the Tauri-packaged route
    * manifest with admin routes excluded; unset or any other value produces
    * the web manifest unchanged. See `app/routes.ts`.

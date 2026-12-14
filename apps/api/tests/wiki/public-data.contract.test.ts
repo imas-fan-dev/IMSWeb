@@ -258,6 +258,66 @@ describe("Wiki public dynamic data contract", () => {
     );
   });
 
+  test("story view lists the same character's pages in other projects", async () => {
+    const fixture = createWikiFixture();
+    const original = fixture.story.idols[0]!;
+    const ml = fixture.story.agencies.find((agency) => agency.code === "ml")!;
+    fixture.story.idols.push(
+      {
+        ...original,
+        id: 90,
+        agency_id: ml.id,
+        agency_code: ml.code,
+        agency_name: ml.name_cn,
+        agency_color: ml.color,
+        folder_name: "ml_haruka",
+      },
+      {
+        ...original,
+        id: 91,
+        agency_id: ml.id,
+        agency_code: ml.code,
+        agency_name: ml.name_cn,
+        agency_color: ml.color,
+        name_cn: "隐藏页",
+        folder_name: "ml_hidden",
+        wiki_enabled: false,
+      },
+    );
+    fixture.story.characterIds.set(original.id, 7);
+    fixture.story.characterIds.set(90, 7);
+    fixture.story.characterIds.set(91, 7);
+
+    const read = async (agency: string) => {
+      const response = await fixture.app.request(
+        `/api/wiki/stories?agency=${encodeURIComponent(agency)}` +
+          `&idol=${encodeURIComponent(original.name_cn)}`,
+      );
+      assert.equal(response.status, 200);
+      return (await response.json()) as any;
+    };
+
+    const fromOriginal = await read(original.agency_name);
+    assert.deepEqual(fromOriginal.relatedEntries, [
+      {
+        id: 90,
+        name: original.name_cn,
+        agency: { id: ml.id, code: "ml", name: ml.name_cn, color: ml.color },
+      },
+    ]);
+    const fromMl = await read(ml.name_cn);
+    assert.deepEqual(
+      fromMl.relatedEntries.map((entry: any) => entry.id),
+      [original.id],
+    );
+
+    const unbound = await fixture.app.request(
+      `/api/wiki/stories?agency=${encodeURIComponent("闪耀色彩")}` +
+        `&idol=${encodeURIComponent("樱木真乃")}`,
+    );
+    assert.deepEqual(((await unbound.json()) as any).relatedEntries, []);
+  });
+
   test("story reads validate the requested agency and idol", async () => {
     const fixture = createWikiFixture();
     assert.equal((await fixture.app.request("/api/wiki/stories")).status, 400);

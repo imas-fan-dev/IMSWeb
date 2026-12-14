@@ -1,27 +1,36 @@
-import { AlertCircleIcon, BookOpenIcon, SearchIcon } from "lucide-react"
-import { useDeferredValue, useEffect, useMemo, useState } from "react"
+import {
+  AlertCircleIcon,
+  BookOpenIcon,
+  CircleXIcon,
+  SearchIcon,
+} from "lucide-react"
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router"
 
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { WikiTransformedImage } from "~/components/shared/wiki-transformed-image"
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { Skeleton } from "~/components/ui/skeleton"
 import { WikiGlobalSearchResults } from "~/components/wiki/wiki-global-search-results"
 import { WikiMobileSearch } from "~/components/wiki/wiki-mobile-search"
-import { shouldKeepCgIdol } from "~/pages/wiki/cg-voiced-idols"
+import { getWikiRandomBackground, type WikiRandomBackground } from "~/lib/api"
+import { IS_APP_TARGET } from "~/lib/app-target"
+import { cn } from "~/lib/utils"
+import {
+  useWikiCatalog,
+  wikiErrorMessage,
+} from "~/pages/wiki/hooks/use-wiki-catalog"
 import { WikiAgencyDial } from "~/pages/wiki/modern/components/wiki-agency-dial"
 import { WikiGroupFilter } from "~/pages/wiki/modern/components/wiki-group-filter"
 import { WikiHero } from "~/pages/wiki/modern/components/wiki-hero"
 import { WikiIdolGrid } from "~/pages/wiki/modern/components/wiki-idol-grid"
 import { WikiVoicedFilter } from "~/pages/wiki/modern/components/wiki-voiced-filter"
-import { getWikiCatalog, getWikiRandomBackground, isApiError } from "~/lib/api"
-import type { WikiPublicCatalog, WikiRandomBackground } from "~/lib/api"
-import { IS_APP_TARGET } from "~/lib/app-target"
-
-function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "剧情档案暂时无法加载"
-}
+import {
+  filterWikiCatalogSelection,
+  safeWikiColor,
+  wikiCatalogPath,
+} from "~/pages/wiki/wiki-model"
 
 export function meta() {
   return [
@@ -36,42 +45,24 @@ export function meta() {
 export function WikiIndexPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedAgency = searchParams.get("agency")?.trim() ?? ""
-  const [catalogRequest, setCatalogRequest] = useState<{
-    key: string
-    data: WikiPublicCatalog | null
-    error: unknown
-  }>({ key: "", data: null, error: null })
-  const [refreshVersion, setRefreshVersion] = useState(0)
+  const {
+    catalog,
+    availableCatalog,
+    error: catalogError,
+    requestIsCurrent,
+    retry,
+  } = useWikiCatalog(requestedAgency, { keepPreviousOnError: true })
   const [query, setQuery] = useState("")
+  const [searchFocused, setSearchFocused] = useState(false)
+  const searchBoxRef = useRef<HTMLDivElement | null>(null)
   const deferredQuery = useDeferredValue(query)
+  const [hideUnvoiced, setHideUnvoiced] = useState(true)
   const [backgroundRequest, setBackgroundRequest] = useState<{
     key: string
     data: WikiRandomBackground | null
   }>({ key: "", data: null })
   const [backgroundVersion, setBackgroundVersion] = useState(0)
-  const requestKey = `${requestedAgency}\u0000${refreshVersion}`
   const backgroundKey = String(backgroundVersion)
-
-  useEffect(() => {
-    let active = true
-    void getWikiCatalog(requestedAgency || undefined)
-      .send()
-      .then((data) => {
-        if (active) setCatalogRequest({ key: requestKey, data, error: null })
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setCatalogRequest((current) => ({
-            key: requestKey,
-            data: current.data,
-            error,
-          }))
-        }
-      })
-    return () => {
-      active = false
-    }
-  }, [requestKey, requestedAgency])
 
   useEffect(() => {
     let active = true
@@ -80,53 +71,48 @@ export function WikiIndexPage() {
       .then((data) => {
         if (active) setBackgroundRequest({ key: backgroundKey, data })
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) {
+          setBackgroundRequest((current) => ({
+            key: backgroundKey,
+            data: current.data,
+          }))
+        }
+      })
     return () => {
       active = false
     }
   }, [backgroundKey])
 
-  const requestIsCurrent = catalogRequest.key === requestKey
-  const catalog = requestIsCurrent ? catalogRequest.data : null
-  const availableCatalog = catalogRequest.data
-  const catalogError = requestIsCurrent ? catalogRequest.error : null
   const loading = !requestIsCurrent
   const backgroundLoading = backgroundRequest.key !== backgroundKey
   const selection = catalog?.selection ?? null
-  const [hideUnvoiced, setHideUnvoiced] = useState(true)
-  const showOnlyVoiced = hideUnvoiced && selection?.agency.code === "cg"
-  const visibleGroups = useMemo(() => {
-    const normalized = deferredQuery.trim().toLocaleLowerCase("zh-CN")
-    if (!selection) return []
-    return selection.groups
-      .map((group) => {
-        let idols = group.idols
-        if (
-          normalized &&
-          !group.name.toLocaleLowerCase("zh-CN").includes(normalized)
-        ) {
-          idols = idols.filter((idol) =>
-            idol.name.toLocaleLowerCase("zh-CN").includes(normalized)
-          )
-        }
-        if (showOnlyVoiced) idols = idols.filter(shouldKeepCgIdol)
-        return { ...group, idols }
-      })
-      .filter((group) => group.idols.length)
-  }, [deferredQuery, selection, showOnlyVoiced])
 
-  const visibleUngroupedIdols = useMemo(() => {
-    const normalized = deferredQuery.trim().toLocaleLowerCase("zh-CN")
-    if (!selection) return []
-    let idols = selection.ungroupedIdols
-    if (normalized) {
-      idols = idols.filter((idol) =>
-        idol.name.toLocaleLowerCase("zh-CN").includes(normalized)
-      )
+  useEffect(() => {
+    document.title = selection
+      ? `${selection.agency.name} · 剧情档案 | IMSWeb`
+      : "剧情档案 | IMSWeb"
+  }, [selection])
+
+  useEffect(() => {
+    if (!searchFocused) return
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        searchBoxRef.current &&
+        !searchBoxRef.current.contains(event.target as Node)
+      ) {
+        setSearchFocused(false)
+      }
     }
-    if (showOnlyVoiced) idols = idols.filter(shouldKeepCgIdol)
-    return idols
-  }, [deferredQuery, selection, showOnlyVoiced])
+    document.addEventListener("pointerdown", handlePointerDown)
+    return () => document.removeEventListener("pointerdown", handlePointerDown)
+  }, [searchFocused])
+
+  const { groups: visibleGroups, ungroupedIdols: visibleUngroupedIdols } =
+    useMemo(
+      () => filterWikiCatalogSelection(selection, deferredQuery, hideUnvoiced),
+      [deferredQuery, hideUnvoiced, selection]
+    )
 
   function selectAgency(agency: string) {
     setQuery("")
@@ -134,14 +120,14 @@ export function WikiIndexPage() {
   }
 
   return (
-    <main id="main-content">
+    <main id="main-content" data-glass-accent={selection?.agency.code}>
       <WikiHero
         background={backgroundRequest.data}
         loading={backgroundLoading}
         classicHref={
           import.meta.env.VITE_IMS_APP_TARGET === "app"
             ? undefined
-            : `/wiki/classic${requestedAgency ? `?agency=${encodeURIComponent(requestedAgency)}` : ""}`
+            : wikiCatalogPath("classic", requestedAgency)
         }
         onRefresh={() => setBackgroundVersion((current) => current + 1)}
       />
@@ -159,6 +145,7 @@ export function WikiIndexPage() {
               ? selection?.agency.name === agency.name
               : requestedAgency === agency.name
             const iconUrl = agency.iconUrl ?? ""
+            const color = safeWikiColor(agency.color)
             return (
               <button
                 key={agency.id}
@@ -166,20 +153,21 @@ export function WikiIndexPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectAgency(agency.name)}
-                className={[
-                  "relative flex shrink-0 items-center rounded-md border bg-background font-medium",
-                  "transition-colors hover:bg-muted",
+                className={cn(
+                  "relative flex shrink-0 items-center rounded-lg border bg-background font-medium",
+                  "transition-colors duration-150 hover:bg-muted",
                   "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  "h-11 w-11 justify-center gap-0 px-0 text-xs",
+                  "size-11 justify-center gap-0 px-0 text-xs",
                   "sm:h-10 sm:w-auto sm:justify-start sm:gap-1.5 sm:px-2.5 sm:text-sm",
-                  "md:h-12 md:gap-2.5 md:px-3",
-                ].join(" ")}
+                  "md:h-11 md:gap-2.5 md:px-3"
+                )}
                 aria-label={agency.name}
                 style={
                   active
                     ? {
-                        borderColor: agency.color,
-                        boxShadow: `inset 0 -3px 0 ${agency.color}`,
+                        borderColor: color,
+                        backgroundColor: `color-mix(in srgb, ${color} 8%, var(--background))`,
+                        boxShadow: `inset 0 -2px 0 ${color}`,
                       }
                     : undefined
                 }
@@ -187,7 +175,7 @@ export function WikiIndexPage() {
                 <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted/40 sm:size-7 md:size-8">
                   <span
                     className="size-2 rounded-full"
-                    style={{ backgroundColor: agency.color }}
+                    style={{ backgroundColor: color }}
                     aria-hidden="true"
                   />
                   {iconUrl ? (
@@ -206,11 +194,11 @@ export function WikiIndexPage() {
               </button>
             )
           })}
-          {loading ? (
+          {loading && !availableCatalog ? (
             <>
-              <Skeleton className="size-11 shrink-0 sm:h-10 sm:w-32 md:h-12 md:w-36" />
-              <Skeleton className="size-11 shrink-0 sm:h-10 sm:w-32 md:h-12 md:w-36" />
-              <Skeleton className="size-11 shrink-0 sm:h-10 sm:w-32 md:h-12 md:w-36" />
+              <Skeleton className="size-11 shrink-0 sm:h-10 sm:w-32 md:h-11 md:w-36" />
+              <Skeleton className="size-11 shrink-0 sm:h-10 sm:w-32 md:h-11 md:w-36" />
+              <Skeleton className="size-11 shrink-0 sm:h-10 sm:w-32 md:h-11 md:w-36" />
             </>
           ) : null}
         </div>
@@ -222,13 +210,8 @@ export function WikiIndexPage() {
             <AlertCircleIcon />
             <AlertTitle>剧情档案暂时无法加载</AlertTitle>
             <AlertDescription>
-              <p>{errorMessage(catalogError)}</p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setRefreshVersion((current) => current + 1)}
-              >
+              <p>{wikiErrorMessage(catalogError, "剧情档案暂时无法加载")}</p>
+              <Button type="button" variant="outline" size="sm" onClick={retry}>
                 重新加载
               </Button>
             </AlertDescription>
@@ -247,7 +230,7 @@ export function WikiIndexPage() {
                     data-testid="wiki-idol-avatar-skeleton"
                     className="aspect-square w-full rounded-none"
                   />
-                  <div className="flex min-h-14 items-center px-3 py-2.5">
+                  <div className="flex min-h-13 items-center px-3 py-2.5">
                     <Skeleton className="h-4 w-2/3" />
                   </div>
                 </div>
@@ -258,7 +241,7 @@ export function WikiIndexPage() {
           <>
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
-                <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                   <BookOpenIcon className="size-4" />
                   {selection.agency.code.toUpperCase()} ARCHIVE
                 </p>
@@ -267,30 +250,63 @@ export function WikiIndexPage() {
                 </h2>
               </div>
               {!IS_APP_TARGET ? (
-                <div className="relative hidden w-full sm:max-w-sm md:block">
+                <div
+                  ref={searchBoxRef}
+                  className="relative hidden w-full sm:max-w-sm md:block"
+                >
                   <label className="relative block">
                     <span className="sr-only">全局搜索内容页</span>
                     <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={query}
-                      onChange={(event) => setQuery(event.target.value)}
+                      onFocus={() => setSearchFocused(true)}
+                      onChange={(event) => {
+                        setQuery(event.target.value)
+                        setSearchFocused(true)
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          setQuery("")
+                          setSearchFocused(false)
+                        }
+                      }}
                       placeholder="搜索全站偶像或内容页"
-                      className="pl-9"
+                      className="px-9"
                     />
+                    {query ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="清除搜索词"
+                        onClick={() => {
+                          setQuery("")
+                          setSearchFocused(false)
+                        }}
+                        className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        <CircleXIcon className="size-4" aria-hidden="true" />
+                      </Button>
+                    ) : null}
                   </label>
-                  <WikiGlobalSearchResults
-                    entries={availableCatalog?.searchEntries ?? []}
-                    query={query}
-                    view="modern"
-                    onNavigate={() => setQuery("")}
-                  />
+                  {searchFocused ? (
+                    <WikiGlobalSearchResults
+                      entries={availableCatalog?.searchEntries ?? []}
+                      query={deferredQuery}
+                      view="modern"
+                      onNavigate={() => {
+                        setQuery("")
+                        setSearchFocused(false)
+                      }}
+                    />
+                  ) : null}
                 </div>
               ) : null}
             </div>
 
             <WikiGroupFilter
-              groups={selection.groups}
-              ungroupedCount={selection.ungroupedIdols.length}
+              groups={visibleGroups}
+              ungroupedCount={visibleUngroupedIdols.length}
               action={
                 selection.agency.code === "cg" ? (
                   <WikiVoicedFilter
@@ -316,6 +332,20 @@ export function WikiIndexPage() {
                       ? "清除搜索词后可查看当前范围内的完整目录。"
                       : "当前企划还没有可展示的内容页。"}
                   </p>
+                  {query ? (
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      onClick={() => {
+                        setQuery("")
+                        setSearchFocused(false)
+                      }}
+                      className="mt-2"
+                    >
+                      清除搜索词
+                    </Button>
+                  ) : null}
                 </div>
               )}
             </div>

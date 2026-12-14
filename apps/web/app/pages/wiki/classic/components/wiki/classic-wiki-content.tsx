@@ -64,8 +64,8 @@ export function ClassicWikiContent({
           </header>
 
           <ClassicGroupFilter
-            groups={selection.groups}
-            ungroupedCount={selection.ungroupedIdols.length}
+            groups={groups}
+            ungroupedCount={ungroupedIdols.length}
             disabled={groupFilterDisabled}
             action={
               selection.agency.code === "cg" ? (

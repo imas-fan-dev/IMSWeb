@@ -203,6 +203,18 @@ export function makeWikiPublicStories(
     status: "success",
     agency: makeWikiAgencySummary(),
     idol: makeWikiPublicIdol(),
+    relatedEntries: [
+      {
+        id: 101,
+        name: "天海春香",
+        agency: makeWikiAgencySummary({
+          id: 2,
+          code: "ml",
+          name: "百万现场",
+          color: "#ffc30b",
+        }),
+      },
+    ],
     categories: [{ name: "主线", cards: [makeWikiPublicStoryCard()] }],
     ...overrides,
   }

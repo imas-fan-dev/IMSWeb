@@ -8,11 +8,18 @@ export const NO_CLIENT_CACHE = 0
 export const PUBLIC_QUERY_CACHE_FOR = CLIENT_CACHE_DURATION.publicFeed
 export const STABLE_CONTENT_CACHE_FOR = CLIENT_CACHE_DURATION.stableContent
 
-export const WIKI_PUBLIC_CACHE = {
-  expire: CLIENT_CACHE_DURATION.wiki,
-  mode: "restore",
-  tag: "wiki-public-v2-url",
-} as const
+const IS_LOCAL_DEV_PREVIEW =
+  import.meta.env.DEV && import.meta.env.MODE !== "test"
+
+export const WIKI_PUBLIC_CACHE = IS_LOCAL_DEV_PREVIEW
+  ? NO_CLIENT_CACHE
+  : ({
+      expire: CLIENT_CACHE_DURATION.wiki,
+      mode: "restore",
+      // Bump when a cached public Wiki response gains a required field (v3:
+      // `relatedEntries` on stories), so restored entries are not reused.
+      tag: "wiki-public-v3-related",
+    } as const)
 
 export const PUBLIC_CACHE_INVALIDATION_SOURCE = {
   about: "public-cache-mutation:about",
