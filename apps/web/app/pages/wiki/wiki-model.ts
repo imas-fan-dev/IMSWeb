@@ -59,6 +59,9 @@ const STORY_CARD_LAYOUTS: Record<string, Partial<StoryCardLayout>> = {
     gap: "12px",
   },
   enza主线: WIDE_BANNER,
+  enza组合剧情: WIDE_BANNER,
+  enza节日剧情: WIDE_BANNER,
+  scsp活动: WIDE_BANNER,
 }
 
 const AGENCY_STORY_CARD_LAYOUTS: Record<

@@ -68,6 +68,7 @@ const emptyWikiStories = {
     imageTransform: defaultWikiImageTransform,
   },
   categories: [],
+  relatedEntries: [],
 } as const
 
 describe("Alova client cache policy", () => {

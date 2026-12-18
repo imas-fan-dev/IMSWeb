@@ -240,6 +240,12 @@ describe("Story card layout rules", () => {
     expect(storyCardAspectRatio("P卡")).toBe("9 / 16")
     expect(isPortraitStoryCategory("竖卡")).toBe(true)
     expect(storyCardAspectRatio("enza主线")).toBe("2.8 / 1")
+    expect(storyCardAspectRatio("enza组合剧情")).toBe("2.8 / 1")
+    expect(storyCardAspectRatio("enza节日剧情")).toBe("2.8 / 1")
+    expect(storyCardAspectRatio("scsp活动")).toBe("2.8 / 1")
+    expect(storyCardColumns("scsp活动")).toBe(
+      "repeat(auto-fill, minmax(280px, 1fr))"
+    )
     expect(storyCardAspectRatio("enzaP卡")).toBe("16 / 9")
     expect(isPortraitStoryCategory("enzaP卡")).toBe(false)
     expect(storyCardColumns("活动剧情")).toBe(
