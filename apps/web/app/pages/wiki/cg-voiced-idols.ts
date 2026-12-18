@@ -107,11 +107,21 @@ export const CG_VOICED_IDOL_FOLDER_NAMES: ReadonlySet<string> = new Set([
   "hisakawa_nagi",
 ])
 
-// 非偶像的特殊目录（如「活动剧情」）不属于偶像、没有付声概念，
+// 非偶像的特殊目录（如「主线剧情」「活动剧情」「营业剧情」）不属于偶像、没有付声概念，
 // 在「隐藏未付声」时应始终保留，避免误伤剧情导航入口。
-const CG_NON_IDOL_FOLDER_NAMES: ReadonlySet<string> = new Set(["event_story"])
+const CG_NON_IDOL_FOLDER_NAMES: ReadonlySet<string> = new Set([
+  "event_story",
+  "main_story",
+  "work_story",
+])
 
-export function shouldKeepCgIdol(idol: Pick<WikiPublicIdol, "folderName">) {
+export function shouldKeepCgIdol(
+  idol: Pick<WikiPublicIdol, "folderName"> &
+    Partial<Pick<WikiPublicIdol, "entryKind">>
+) {
+  if (idol.entryKind && idol.entryKind !== "idol") {
+    return true
+  }
   return (
     CG_VOICED_IDOL_FOLDER_NAMES.has(idol.folderName) ||
     CG_NON_IDOL_FOLDER_NAMES.has(idol.folderName)

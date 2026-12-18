@@ -1,13 +1,29 @@
-/* Keep the base and overrides in one entry so production preserves the cascade. */
 @import "../styles/classic-base.css";
+
 .wiki-classic-shell {
   --classic-ink: #292a2f;
   --classic-paper: #fff;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow-x: clip;
+  color: var(--classic-ink);
+  color-scheme: light;
   background: #f7eef2;
+  font-family: var(--classic-font);
+}
+
+.wiki-classic-background,
+.wiki-classic-pattern {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .wiki-classic-background {
   z-index: -3;
+  object-fit: cover;
   object-position: center 20%;
   opacity: 1;
   filter: saturate(0.9) brightness(1.04);
@@ -24,13 +40,22 @@
 }
 
 .wiki-classic-pattern {
-  background: rgb(255 248 251 / 38%);
+  z-index: -1;
+  background-color: rgb(255 248 251 / 38%);
+  background-image: radial-gradient(rgb(243 79 109 / 13%) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.wiki-classic-mobile-bar {
+  display: none;
 }
 
 .wiki-classic-window {
+  display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
   gap: 0;
   width: min(1400px, calc(100% - 48px));
+  margin: 0 auto;
   padding: 20px 0 104px;
 }
 
@@ -50,31 +75,32 @@
   border-right: 3px solid var(--classic-accent);
   border-radius: 30px 0 0 30px;
   background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-.wiki-classic-sidebar-heading {
-  display: none;
 }
 
 .wiki-classic-agency-button {
+  --agency-color: #f34f6d;
+  display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   column-gap: 10px;
+  align-items: center;
   width: 82%;
   min-height: 60px;
-  margin-right: -2px;
-  margin-bottom: 12px;
-  margin-left: auto;
+  margin: 0 -2px 12px auto;
   padding: 12px 15px;
   border: 3px solid var(--agency-color);
   border-right: 0;
   border-radius: 20px 0 0 20px;
+  color: var(--agency-color);
   background: rgb(255 255 255 / 88%);
   box-shadow: 0 3px 10px rgb(66 37 47 / 6%);
   font-size: 14px;
   font-weight: 800;
-  transition: all 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-align: left;
+  transition:
+    width 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 200ms ease;
 }
 
 .wiki-classic-agency-button > span:not(.wiki-classic-agency-icon) {
@@ -87,35 +113,57 @@
 .wiki-classic-agency-button:hover,
 .wiki-classic-agency-button:focus-visible {
   width: 90%;
-  transform: none;
+  outline: none;
+}
+
+.wiki-classic-agency-button:focus-visible {
+  box-shadow:
+    0 0 0 4px rgb(255 255 255 / 95%),
+    0 0 0 7px var(--agency-color);
 }
 
 .wiki-classic-agency-button.is-active {
   width: 100%;
+  color: var(--agency-on-color, #fff);
+  background: var(--agency-color);
   box-shadow: -5px 5px 15px rgb(0 0 0 / 10%);
 }
 
 .wiki-classic-agency-button.is-secondary {
   --agency-color: #77757b;
+  grid-template-columns: 24px minmax(0, 1fr);
   width: 100%;
   min-height: 44px;
+  border-width: 0;
   border-radius: 14px 0 0 14px;
   background: rgb(255 255 255 / 62%);
+  box-shadow: none;
+}
+
+.wiki-classic-agency-button svg {
+  width: 18px;
+  height: 18px;
 }
 
 .wiki-classic-agency-icon {
+  display: grid;
   width: 32px;
   height: 32px;
+  place-items: center;
+  overflow: hidden;
   border-radius: 50%;
+  background: rgb(255 255 255 / 92%);
 }
 
 .wiki-classic-agency-icon img {
   width: 24px;
   height: 24px;
+  object-fit: contain;
 }
 
 .wiki-classic-content {
   grid-column: 2;
+  min-width: 0;
   padding: 30px 40px;
   border-radius: 0 30px 30px 0;
 }
@@ -126,7 +174,12 @@
 }
 
 .wiki-classic-banner {
+  position: relative;
+  display: flex;
   min-height: 88px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   padding: 22px 150px;
   border: 1px solid color-mix(in srgb, var(--classic-accent) 52%, white);
   border-radius: 20px;
@@ -140,17 +193,24 @@
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 36%),
     0 7px 18px color-mix(in srgb, var(--classic-accent) 14%, transparent);
+  text-align: center;
 }
 
 .wiki-classic-banner p {
+  position: absolute;
   top: 14px;
+  left: 18px;
+  margin: 0;
   color: color-mix(in srgb, var(--classic-ink) 74%, transparent);
+  font-size: 10px;
   font-weight: 700;
 }
 
 .wiki-classic-banner h1 {
+  margin: 0;
   font-size: clamp(24px, 2.6vw, 32px);
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .wiki-classic-group-filter {
@@ -165,8 +225,9 @@
   padding: 10px 12px;
   border: 2px solid color-mix(in srgb, var(--classic-accent) 46%, #fff);
   border-radius: 14px;
-  background: rgb(255 255 255 / 84%);
+  background: rgb(255 255 255 / 88%);
   box-shadow: 0 6px 18px rgb(60 35 43 / 10%);
+  backdrop-filter: blur(12px);
 }
 
 .wiki-classic-group-filter-label {
@@ -183,8 +244,7 @@
   gap: 8px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding: 2px;
-  padding-bottom: 6px;
+  padding: 2px 2px 6px;
   scrollbar-width: thin;
   scroll-padding-inline: 8px;
   mask-image: linear-gradient(
@@ -327,79 +387,140 @@
 }
 
 .wiki-classic-groups {
-  gap: 60px;
+  display: grid;
+  gap: 44px;
   padding-top: 28px;
 }
 
 .wiki-classic-group {
+  --group-color: var(--classic-accent);
+  position: relative;
+  min-width: 0;
   scroll-margin-top: 104px;
-  padding: 18px 20px 28px;
-  border: 2px solid color-mix(in srgb, var(--group-color) 72%, #fff);
-  border-width: 3px;
-  border-radius: 25px;
+  padding: 20px 22px 28px;
+  border: 2px solid color-mix(in srgb, var(--group-color) 65%, #fff);
+  border-radius: 22px;
   background: rgb(255 255 255 / 86%);
-  box-shadow: 0 8px 22px rgb(60 35 43 / 9%);
+  box-shadow: 0 8px 22px rgb(60 35 43 / 8%);
+  content-visibility: auto;
   contain-intrinsic-size: auto 460px;
 }
 
 .wiki-classic-group-title {
+  position: relative;
+  display: flex;
+  width: fit-content;
   min-width: 160px;
+  max-width: 100%;
   min-height: 40px;
+  align-items: center;
   gap: 8px;
   margin: -4px 0 20px;
-  padding: 6px 14px;
-  border-width: 3px;
-  border-radius: 30px;
+  padding: 6px 16px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: var(--group-on-color, #fff);
+  background: var(--group-color);
   box-shadow: 0 6px 15px rgb(48 38 42 / 18%);
 }
 
 .wiki-classic-group-title img {
   width: 26px;
   height: 26px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 20%));
 }
 
 .wiki-classic-group-title h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
   font-size: 16px;
   font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wiki-classic-idol-grid {
+  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 145px));
+  align-items: start;
   justify-content: start;
   gap: 26px 20px;
 }
 
-.wiki-classic-idol-card:hover,
-.wiki-classic-idol-card:focus-visible {
-  transform: translateY(-8px) scale(1.05) rotate(-2deg);
+.wiki-classic-idol-card {
+  --idol-color: var(--classic-accent);
+  position: relative;
+  display: block;
+  min-width: 0;
+  color: var(--idol-color);
+  text-decoration: none;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.wiki-classic-idol-card {
-  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+.wiki-classic-idol-card:hover,
+.wiki-classic-idol-card:focus-visible {
+  z-index: 2;
+  transform: translateY(-6px) scale(1.04) rotate(-1.5deg);
+  outline: none;
+}
+
+.wiki-classic-idol-card:focus-visible .wiki-classic-idol-image {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 7px var(--idol-color);
 }
 
 .wiki-classic-idol-image {
-  border-width: 4px;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--idol-color);
   border-radius: 12px;
-  box-shadow: 0 8px 20px rgb(49 38 43 / 15%);
-  transition: box-shadow 300ms ease;
+  background: #f0f2f6;
+  box-shadow: 0 8px 18px rgb(49 38 43 / 14%);
+  transition: box-shadow 260ms ease;
+}
+
+.wiki-classic-idol-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .wiki-classic-idol-name {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - 8px);
   min-height: 30px;
-  margin-top: -10px;
+  margin: -10px auto 0;
+  overflow: hidden;
   padding: 5px 10px;
+  border: 2px solid var(--idol-color);
+  border-radius: 999px;
+  color: var(--idol-ink, #272930);
+  background: #fff;
+  box-shadow: 0 5px 10px rgb(54 39 45 / 12%);
+  font-size: 13px;
   font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition:
-    color 300ms ease,
-    background-color 300ms ease,
-    border-color 300ms ease,
-    transform 300ms ease;
+    color 240ms ease,
+    background-color 240ms ease,
+    border-color 240ms ease,
+    transform 240ms ease;
 }
 
 .wiki-classic-idol-card:hover .wiki-classic-idol-image,
 .wiki-classic-idol-card:focus-visible .wiki-classic-idol-image {
-  box-shadow: 0 12px 25px color-mix(in srgb, var(--idol-color) 62%, transparent);
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--idol-color) 55%, transparent);
 }
 
 .wiki-classic-idol-card:hover .wiki-classic-idol-name,
@@ -407,43 +528,108 @@
   border-color: #fff;
   color: var(--idol-on-color, #fff);
   background: var(--idol-color);
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .wiki-classic-status {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 32px;
+  border: 2px dashed rgb(95 91 94 / 25%);
   border-radius: 18px;
   background: rgb(255 255 255 / 84%);
+  text-align: center;
 }
 
-.wiki-classic-status button,
+.wiki-classic-status svg {
+  width: 30px;
+  height: 30px;
+  color: var(--classic-accent);
+}
+
+.wiki-classic-status h1,
+.wiki-classic-status h2,
+.wiki-classic-status p {
+  margin: 0;
+}
+
+.wiki-classic-status button {
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--classic-accent);
+  font-weight: 800;
+}
+
+.wiki-classic-status.is-error {
+  color: #9f1f35;
+}
+
+.wiki-classic-loading {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  min-height: 420px;
+}
+
 .wiki-classic-loading span {
+  height: 220px;
   border-radius: 18px;
+  background: rgb(255 255 255 / 82%);
+  animation: wiki-classic-pulse 1.4s ease-in-out infinite alternate;
 }
 
-.wiki-classic-loading span {
-  background: rgb(255 255 255 / 82%);
+.wiki-classic-loading span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.wiki-classic-loading span:nth-child(3) {
+  animation-delay: 320ms;
 }
 
 .wiki-classic-background-source,
 .wiki-classic-background-button,
 .wiki-classic-search-button,
 .wiki-classic-search {
-  border-width: 2px;
+  position: fixed;
+  z-index: 20;
+  min-height: 52px;
+  border: 3px solid #fff;
+  background: rgb(255 255 255 / 92%);
   box-shadow: 0 8px 20px rgb(72 42 52 / 18%);
 }
 
 .wiki-classic-background-source,
-.wiki-classic-background-button,
-.wiki-classic-search {
-  border-radius: 30px;
+.wiki-classic-background-button {
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #3f3d42;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .wiki-classic-background-source {
-  border-width: 3px;
+  left: 24px;
+  max-width: min(420px, calc(100% - 250px));
   transition:
-    color 300ms ease,
-    background-color 300ms ease,
-    transform 300ms ease;
+    color 240ms ease,
+    background-color 240ms ease,
+    transform 240ms ease;
+}
+
+.wiki-classic-background-source span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wiki-classic-background-source:hover,
@@ -452,8 +638,9 @@
 }
 
 .wiki-classic-background-button {
-  border-width: 4px;
-  border-radius: 40px;
+  right: 24px;
+  border-color: var(--classic-accent);
+  color: var(--classic-accent);
   transition:
     color 200ms ease,
     background-color 200ms ease,
@@ -465,32 +652,52 @@
 .wiki-classic-background-button:focus-visible {
   color: #fff;
   background: var(--classic-accent);
-  box-shadow: 0 12px 30px rgb(40 28 34 / 28%);
-  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 28px rgb(40 28 34 / 26%);
+  transform: translateY(-3px) scale(1.04);
+}
+
+.wiki-classic-background-source svg,
+.wiki-classic-background-button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .wiki-classic-search-button {
-  border-width: 4px;
+  right: 26px;
+  bottom: 92px;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
   border-color: #fff;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--classic-accent);
   transition: transform 200ms ease;
 }
 
 .wiki-classic-search-button:active {
-  transform: scale(0.9);
+  transform: scale(0.92);
+}
+
+.wiki-classic-search-button svg {
+  width: 26px;
+  height: 26px;
 }
 
 .wiki-classic-search {
   top: -100px;
-  right: auto;
-  bottom: auto;
   left: 50%;
   width: min(500px, calc(100% - 32px));
-  border-width: 3px;
   border-color: var(--classic-accent);
-  opacity: 1;
+  border-radius: 30px;
   transform: translateX(-50%);
-  visibility: visible;
-  transition: top 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: top 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wiki-classic-search.is-open {
+  top: 25px;
 }
 
 .wiki-classic-search-field {
@@ -501,9 +708,21 @@
   padding: 7px 16px;
 }
 
-.wiki-classic-search.is-open {
-  top: 25px;
-  transform: translateX(-50%);
+.wiki-classic-search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--classic-accent);
+}
+
+.wiki-classic-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #2e2e32;
+  background: transparent;
+  font-size: 14px;
 }
 
 .wiki-classic-global-search-results {
@@ -518,6 +737,22 @@
   border: 3px solid #fff;
   color: #fff;
   background: var(--classic-accent);
+}
+
+.wiki-classic-icon-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 8px;
+  color: #fff;
+  background: rgb(255 255 255 / 8%);
+}
+
+.wiki-classic-icon-button svg {
+  width: 20px;
+  height: 20px;
 }
 
 @keyframes wiki-classic-background-in {
@@ -553,10 +788,6 @@
 }
 
 @media (max-width: 1180px) {
-  .wiki-classic-window {
-    grid-template-columns: 250px minmax(0, 1fr);
-  }
-
   .wiki-classic-idol-grid {
     grid-template-columns: repeat(auto-fill, minmax(120px, 136px));
   }
@@ -578,9 +809,9 @@
 
   .wiki-classic-group-filter-button {
     height: 40px;
+    gap: 6px;
     padding: 4px 9px 4px 6px;
     font-size: 12px;
-    gap: 6px;
   }
 
   .wiki-classic-group-filter-icon {
@@ -596,21 +827,35 @@
 
 @media (max-width: 850px) {
   .wiki-classic-background {
-    display: block;
     object-position: 45% center;
   }
 
   .wiki-classic-pattern {
-    background: rgb(255 249 251 / 72%);
+    background-color: rgb(255 249 251 / 72%);
   }
 
   .wiki-classic-mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    min-height: 62px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
     border-bottom: 2px solid rgb(255 255 255 / 38%);
+    color: #fff;
     background: color-mix(in srgb, var(--classic-accent) 54%, #202126);
+    box-shadow: 0 5px 18px rgb(42 31 35 / 16%);
     backdrop-filter: blur(12px);
   }
 
+  .wiki-classic-mobile-bar strong {
+    font-size: 15px;
+  }
+
   .wiki-classic-window {
+    display: block;
     width: 100%;
     padding: 12px 14px 92px;
   }
@@ -621,38 +866,10 @@
     border-radius: 0;
   }
 
+  /* Phones switch projects with the agency dial, so the sidebar is not
+     rendered there (it would only be reachable by keyboard off-screen). */
   .wiki-classic-sidebar {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 50;
-    width: min(82vw, 320px);
-    min-width: 0;
-    max-width: 320px;
-    height: 100svh;
-    max-height: none;
-    margin: 0;
-    overflow-y: auto;
-    padding: 18px 14px;
-    border: 0;
-    border-radius: 0 18px 18px 0;
-    background: rgb(255 250 252 / 96%);
-    box-shadow: 20px 0 50px rgb(27 20 23 / 22%);
-    transform: translateX(-105%);
-    transition: transform 180ms ease;
-  }
-
-  .wiki-classic-sidebar.is-open {
-    transform: translateX(0);
-  }
-
-  .wiki-classic-sidebar-heading {
-    display: flex;
-  }
-
-  .wiki-classic-agency-list {
-    display: block;
+    display: none;
   }
 
   .wiki-classic-agency-button,
@@ -677,6 +894,7 @@
   }
 
   .wiki-classic-banner {
+    min-height: 82px;
     padding: 28px 18px 16px;
     border-radius: 14px;
     box-shadow: 0 6px 18px rgb(40 28 34 / 14%);
@@ -684,6 +902,7 @@
 
   .wiki-classic-banner h1 {
     width: 100%;
+    font-size: 23px;
     overflow-wrap: normal;
     word-break: keep-all;
   }
@@ -696,10 +915,6 @@
     border-radius: 12px;
   }
 
-  .wiki-classic-group-filter-label {
-    display: none;
-  }
-
   .wiki-classic-group-filter-tabs {
     gap: 4px;
   }
@@ -708,8 +923,8 @@
     width: 40px;
     min-width: 40px;
     height: 40px;
-    padding: 6px;
     justify-content: center;
+    padding: 6px;
     font-size: 0;
   }
 
@@ -736,14 +951,16 @@
   .wiki-classic-group {
     scroll-margin-top: 138px;
     padding: 14px 8px 22px;
-    border-width: 2px;
     border-radius: 15px;
   }
 
   .wiki-classic-group-title {
     margin-bottom: 18px;
     padding: 6px 12px;
-    border-width: 2px;
+  }
+
+  .wiki-classic-group-title h2 {
+    font-size: 15px;
   }
 
   .wiki-classic-idol-grid {
@@ -751,20 +968,15 @@
     gap: 22px 8px;
   }
 
+  .wiki-classic-idol-name {
+    font-size: 12px;
+  }
+
+  .wiki-classic-background-source,
+  .wiki-classic-background-button,
   .wiki-classic-search-button,
-  .wiki-classic-search {
-    display: none;
-  }
-
+  .wiki-classic-search,
   .wiki-classic-back-to-top {
-    display: none;
-  }
-
-  .wiki-classic-background-button {
-    display: none;
-  }
-
-  .wiki-classic-background-button span {
     display: none;
   }
 }
@@ -772,17 +984,23 @@
 @media (prefers-reduced-motion: reduce) {
   .wiki-classic-background.is-current,
   .wiki-classic-background.is-previous,
-  .wiki-classic-agency-view {
+  .wiki-classic-agency-view,
+  .wiki-classic-loading span {
     animation: none;
   }
 
+  .wiki-classic-agency-button,
+  .wiki-classic-idol-card,
+  .wiki-classic-idol-image,
+  .wiki-classic-idol-name,
+  .wiki-classic-sidebar,
+  .wiki-classic-search,
   .wiki-classic-background-source,
   .wiki-classic-background-button,
   .wiki-classic-search-button,
   .wiki-classic-back-to-top,
-  .wiki-classic-idol-image,
-  .wiki-classic-idol-name,
-  .wiki-classic-group-filter-button {
+  .wiki-classic-group-filter-button,
+  .wiki-classic-voiced-filter {
     transition: none;
   }
 }

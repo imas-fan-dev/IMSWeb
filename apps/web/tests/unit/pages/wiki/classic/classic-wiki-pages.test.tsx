@@ -2,7 +2,7 @@ import { defaultWikiImageTransform } from "@imsweb/contracts/wiki"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useLocation } from "react-router"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { installFetchMock } from "@/tests/unit/support/api-client"
 import {
@@ -222,6 +222,7 @@ function storyPayload(
       imageUrl: "/image/mano.webp",
       textColor,
     }),
+    relatedEntries: [],
     categories: [
       {
         name: "enza主线",
@@ -305,6 +306,7 @@ function gakumasSCardPayload() {
       entryKind: "story",
       entrySubtype: "special",
     }),
+    relatedEntries: [],
     categories: [
       {
         name: "S卡",
@@ -337,6 +339,10 @@ function gakumasSCardPayload() {
 }
 
 describe("classic Wiki pages", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it("keeps the template-style navigation and grouped classic story links", async () => {
     let backgroundRequest = 0
     installFetchMock().mockImplementation((input) => {
@@ -990,5 +996,36 @@ describe("classic Wiki pages", () => {
     expect(toggle).toHaveAttribute("aria-pressed", "false")
     expect(voicedLink).toBeVisible()
     expect(screen.getByRole("link", { name: /未付声演示/ })).toBeVisible()
+  })
+
+  it("keeps project stories separate and links to the idol profile site in classic story view", async () => {
+    vi.stubEnv("VITE_IMS_IDOL_PROFILE_ORIGIN", "https://profile.example.test/")
+    installFetchMock().mockResolvedValue(
+      Response.json({
+        ...storyPayload(),
+        agency: { id: 1, code: "765", name: "765PRO", color: "#f34f6d" },
+        idol: { ...storyPayload().idol, id: 1, name: "天海春香" },
+        relatedEntries: [
+          {
+            id: 52,
+            name: "天海春香",
+            agency: { id: 4, code: "ml", name: "百万现场", color: "#ffc30b" },
+          },
+        ],
+      })
+    )
+
+    renderPage(<ClassicStoryPage />, {
+      route: "/story/classic?agency=765PRO&idol=天海春香",
+    })
+
+    await screen.findByRole("heading", { name: "天海春香" })
+    expect(
+      screen.queryByRole("link", { name: "百万现场剧情" })
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "个人介绍" })).toHaveAttribute(
+      "href",
+      "https://profile.example.test/profile?agency=765&idol=%E5%A4%A9%E6%B5%B7%E6%98%A5%E9%A6%99"
+    )
   })
 })

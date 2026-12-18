@@ -32,16 +32,17 @@ if (process.env.VITE_IMS_APP_TARGET === "app") {
   );
 
   const [{ href, stylesheet }] = classicStylesheets;
-  const baseRule = stylesheet.indexOf("--classic-ink:#32343a");
-  const overrideRule = stylesheet.indexOf("--classic-ink:#292a2f");
+  const baseRule = stylesheet.indexOf("--classic-font:");
+  const shellRule = stylesheet.indexOf("--classic-ink:#292a2f");
 
   assert.notEqual(baseRule, -1, `Missing classic base rules in ${href}`);
   assert.ok(
-    overrideRule > baseRule,
-    `Classic override rules must follow the base rules in ${href}`,
+    shellRule > baseRule,
+    `Classic shell rules must follow the base rules in ${href}`,
   );
+  assert.match(stylesheet, /wiki-classic-pulse/);
   assert.match(stylesheet, /wiki-classic-background-in/);
-  assert.match(stylesheet, /transform \.4s cubic-bezier\(\.34,1\.56,\.64,1\)/);
+  assert.match(stylesheet, /transform \.32s cubic-bezier\(\.34,1\.56,\.64,1\)/);
 
   console.log(`[ok] Classic Wiki CSS cascade is stable in ${href}`);
 }

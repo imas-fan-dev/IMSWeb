@@ -79,6 +79,39 @@ export class SqlWikiEntityRepository {
         return rows.map(idolRecord);
     }
 
+    /**
+     * Visible content pages in other projects bound to the same catalog
+     * character as `idolId`, e.g. an original 765PRO idol's MLTD page.
+     */
+    async listRelatedCharacterEntries(
+        idolId: number,
+    ): Promise<IdolWithAgencyRecord[]> {
+        const rows = await queryAll<IdolWithAgencyRecord>(
+            this.database,
+            `SELECT i.id, i.agency_id, i.name_cn, i.folder_name, i.color,
+                    i.wiki_enabled, i.display_order, i.text_color,
+                    i.wiki_url,
+                    i.avatar_object_key, i.avatar_fit, i.avatar_focal_x,
+                    i.avatar_focal_y, i.avatar_zoom, i.avatar_rotation,
+                    i.avatar_media_revision, i.entry_kind, i.entry_subtype,
+                    a.code AS agency_code, a.name_cn AS agency_name, a.color AS agency_color
+             FROM wiki_entries self
+             JOIN catalog_character_project_profiles self_profile
+               ON self_profile.id=self.character_profile_id
+             JOIN catalog_character_project_profiles other_profile
+               ON other_profile.character_id=self_profile.character_id
+              AND other_profile.id<>self_profile.id
+             JOIN wiki_entries other ON other.character_profile_id=other_profile.id
+             JOIN idols i ON i.id=other.id
+             JOIN agencies a ON a.id=i.agency_id
+             WHERE self.id=? AND i.id<>self.id
+               AND i.deleted_at IS NULL AND i.wiki_enabled AND a.wiki_enabled
+             ORDER BY a.display_order, a.id, i.display_order, i.id`,
+            [idolId],
+        );
+        return rows.map(idolRecord);
+    }
+
     async listWikiGroups(agencyId?: number): Promise<WikiGroupRecord[]> {
         const rows = await queryAll<WikiGroupRecord>(
             this.database,
@@ -139,6 +172,19 @@ export class SqlWikiEntityRepository {
             this.database,
             `SELECT ${AGENCY_COLUMNS} FROM agencies WHERE name_cn=?`,
             [name],
+        );
+        return row ? agencyRecord(row) : null;
+    }
+
+    async findAgencyByNameOrCode(value: string): Promise<AgencyRecord | null> {
+        // Existing links prefer a display name when another project uses it as a code.
+        const row = await queryOne<AgencyRecord>(
+            this.database,
+            `SELECT ${AGENCY_COLUMNS} FROM agencies
+             WHERE name_cn=? OR code=?
+             ORDER BY CASE WHEN name_cn=? THEN 0 ELSE 1 END, id
+             LIMIT 1`,
+            [value, value, value],
         );
         return row ? agencyRecord(row) : null;
     }

@@ -31,8 +31,7 @@ export function createHandleListPublicWikiStories<E extends Env>(
     if (!agencyName || !idolName) {
       return wikiJson(wikiErrorBody("缺少企划或内容页参数"), 400);
     }
-    const agencyRecord = await services.story!.findAgencyByName(agencyName) ??
-      await services.story!.findAgencyByCode(agencyName);
+    const agencyRecord = await services.story!.findAgencyByNameOrCode(agencyName);
     const agency = agencyRecord ? toWikiAgency(agencyRecord) : null;
     if (!agency || !agencyRecord?.wiki_enabled) {
       return wikiJson(wikiErrorBody("企划不存在"), 404);
@@ -42,10 +41,11 @@ export function createHandleListPublicWikiStories<E extends Env>(
       idolName,
     );
     if (!idolRecord?.wiki_enabled) return wikiJson(wikiErrorBody("找不到该内容页"), 404);
-    const [storyRows, cardRows, categoryRows] = await Promise.all([
+    const [storyRows, cardRows, categoryRows, relatedRows] = await Promise.all([
       services.story!.listStories(agency.code, idolRecord.id),
       services.story!.listStoryCards(agency.code, idolRecord.id),
       services.story!.listWikiCategories(agency.id, idolRecord.id),
+      services.story!.listRelatedCharacterEntries(idolRecord.id),
     ]);
     const idol = toWikiIdolFromRecord(agency, idolRecord);
     const categories = aggregateStories(
@@ -107,6 +107,16 @@ export function createHandleListPublicWikiStories<E extends Env>(
         entryKind: idol.entryKind,
         entrySubtype: idol.entrySubtype,
       },
+      relatedEntries: relatedRows.map((row) => ({
+        id: row.id,
+        name: row.name_cn,
+        agency: {
+          id: row.agency_id,
+          code: row.agency_code,
+          name: row.agency_name,
+          color: row.agency_color,
+        },
+      })),
       categories: publicCategories,
     });
   };

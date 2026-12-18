@@ -3,7 +3,7 @@
   "generation": {
     "command": "node scripts/contracts/compile-route-inventory.mjs --write",
     "reportCommand": "node scripts/contracts/compile-route-inventory.mjs --report",
-    "semanticDigest": "19df239bd04515789c42d347800b01cb2c5dea7d8233a0698cc088be3faaae13",
+    "semanticDigest": "0b15f3d87692ac6d4d6487f9a99a95f93a29d731a105faf3f7014650ceaea29d",
     "entry": "apps/api/src/app.ts",
     "entrySymbol": "createHonoApp"
   },
@@ -4724,7 +4724,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:1d0517047a6d8cb1:c65d7135:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:05a6505530b036c4:c65d7135:0",
       "carriers": [
         {
           "kind": "query",
@@ -8139,7 +8139,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:62259497daa0d82a:75c9f5f2:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:04d0a7fc65699b39:75c9f5f2:0",
       "carriers": [
         {
           "kind": "query",
@@ -19950,7 +19950,7 @@
     {
       "method": "GET",
       "path": "/api/admin/wiki/stories",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:1d0517047a6d8cb1:c65d7135:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:05a6505530b036c4:c65d7135:0",
       "kind": "query",
       "source": "validated",
       "location": {
@@ -21361,7 +21361,7 @@
     {
       "method": "GET",
       "path": "/api/wiki/stories",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:62259497daa0d82a:75c9f5f2:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:04d0a7fc65699b39:75c9f5f2:0",
       "kind": "query",
       "source": "validated",
       "location": {

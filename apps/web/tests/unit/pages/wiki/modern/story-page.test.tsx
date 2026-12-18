@@ -33,6 +33,7 @@ function storyPayload(
       entrySubtype: null,
       imageTransform: defaultWikiImageTransform,
     },
+    relatedEntries: [],
     categories: [
       {
         name: "enzaP卡",
@@ -124,6 +125,7 @@ function gakumasSCardPayload() {
       entrySubtype: "special",
       imageTransform: defaultWikiImageTransform,
     },
+    relatedEntries: [],
     categories: [
       {
         name: "S卡",
@@ -173,6 +175,7 @@ const scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(
 
 describe("StoryPage", () => {
   afterEach(() => {
+    vi.unstubAllEnvs()
     if (scrollIntoViewDescriptor) {
       Object.defineProperty(
         HTMLElement.prototype,
@@ -182,6 +185,52 @@ describe("StoryPage", () => {
     } else {
       Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView")
     }
+  })
+
+  it("keeps each project's story page separate without a project switch", async () => {
+    installFetchMock().mockResolvedValue(
+      Response.json({
+        ...storyPayload(),
+        agency: { id: 1, code: "765", name: "765PRO", color: "#f34f6d" },
+        idol: { ...storyPayload().idol, id: 1, name: "天海春香" },
+        relatedEntries: [
+          {
+            id: 52,
+            name: "天海春香",
+            agency: { id: 4, code: "ml", name: "百万现场", color: "#ffc30b" },
+          },
+        ],
+      })
+    )
+
+    renderStory("/story?agency=765PRO&idol=天海春香")
+
+    await screen.findByRole("heading", { name: "天海春香" })
+    expect(
+      screen.queryByRole("link", { name: "百万现场剧情" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("links to the idol profile site only when it is configured", async () => {
+    installFetchMock().mockImplementation(async () =>
+      Response.json(storyPayload())
+    )
+
+    const first = renderStory()
+    await screen.findByRole("heading", { name: "樱木真乃" })
+    expect(
+      screen.queryByRole("link", { name: "个人介绍" })
+    ).not.toBeInTheDocument()
+    first.unmount()
+
+    vi.stubEnv("VITE_IMS_IDOL_PROFILE_ORIGIN", "https://profile.example.test/")
+    renderStory()
+    expect(
+      await screen.findByRole("link", { name: "个人介绍" })
+    ).toHaveAttribute(
+      "href",
+      "https://profile.example.test/profile?agency=sc&idol=%E6%A8%B1%E6%9C%A8%E7%9C%9F%E4%B9%83"
+    )
   })
 
   it("renders grouped cards and multiple sources, then filters them", async () => {

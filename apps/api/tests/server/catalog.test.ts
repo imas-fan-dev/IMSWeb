@@ -81,6 +81,18 @@ describe.skipIf(!postgresIntegrationEnabled())(
             await fixture?.close();
         });
 
+        test('story lookup accepts project codes and prefers an exact display name', async () => {
+            expect((await story.findAgencyByNameOrCode('catalog-one'))?.id).toBe(projectId);
+            expect((await story.findAgencyByNameOrCode('目录企划二'))?.id).toBe(otherProjectId);
+            const byName = await insertNamecardAgency(fixture.connection, {
+                code: 'catalog-three',
+                nameCn: 'catalog-one',
+                displayOrder: 3,
+            });
+            expect((await story.findAgencyByNameOrCode('catalog-one'))?.id).toBe(byName);
+            expect(await story.findAgencyByNameOrCode('unknown-project')).toBeNull();
+        });
+
         function profile(project = projectId): AdminCatalogProfileRequest {
             return {
                 kind: 'character',
@@ -103,6 +115,58 @@ describe.skipIf(!postgresIntegrationEnabled())(
                 profileUrl: null,
             };
         }
+
+        test('story pages list the same character in other visible projects', async () => {
+            const snapshot = await catalog.snapshot();
+            const primary = snapshot.characters.find(
+                (c) => c.id === characterId,
+            )!.profiles[0];
+            await catalog.saveProfile({
+                ...profile(otherProjectId),
+                revision: null,
+                nameCn: '目录人物',
+            });
+            const secondary = (await catalog.snapshot()).characters
+                .find((c) => c.id === characterId)!
+                .profiles.find((p) => p.projectId === otherProjectId)!;
+            const own = await catalog.ensureCharacterStoryTarget(primary.id);
+            const other = await catalog.ensureCharacterStoryTarget(
+                secondary.id,
+            );
+            const setWikiEnabled = (id: number, enabled: boolean) =>
+                fixture.connection
+                    .prepare('UPDATE wiki_project_settings SET is_enabled=? WHERE project_id=?')
+                    .bind(enabled, id)
+                    .run();
+            await setWikiEnabled(projectId, true);
+            await setWikiEnabled(otherProjectId, false);
+            expect(
+                await story.listRelatedCharacterEntries(own.entryId),
+            ).toEqual([]);
+            await setWikiEnabled(otherProjectId, true);
+
+            const related = await story.listRelatedCharacterEntries(
+                own.entryId,
+            );
+            expect(related.map((row) => row.id)).toEqual([other.entryId]);
+            expect(related[0]).toMatchObject({
+                agency_id: otherProjectId,
+                agency_code: 'catalog-two',
+                agency_name: '目录企划二',
+            });
+            expect(
+                (await story.listRelatedCharacterEntries(other.entryId)).map(
+                    (row) => row.id,
+                ),
+            ).toEqual([own.entryId]);
+            await fixture.connection
+                .prepare('UPDATE wiki_entries SET is_visible=FALSE WHERE id=?')
+                .bind(other.entryId)
+                .run();
+            expect(
+                await story.listRelatedCharacterEntries(own.entryId),
+            ).toEqual([]);
+        });
 
         test('public birthdays use one complete eligible profile per identity and reflect edits', async () => {
             const primary = (await catalog.snapshot()).characters.find(

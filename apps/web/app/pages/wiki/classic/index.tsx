@@ -1,6 +1,5 @@
 import {
   type CSSProperties,
-  startTransition,
   useDeferredValue,
   useEffect,
   useMemo,
@@ -10,11 +9,18 @@ import { useSearchParams } from "react-router"
 
 import { BackToTop } from "~/components/shared/back-to-top"
 import { WikiMobileSearch } from "~/components/wiki/wiki-mobile-search"
-import { getWikiCatalog, getWikiRandomBackground, isApiError } from "~/lib/api"
-import type { WikiPublicCatalog } from "~/lib/api"
+import { getWikiRandomBackground } from "~/lib/api"
+import {
+  useWikiCatalog,
+  wikiErrorMessage,
+} from "~/pages/wiki/hooks/use-wiki-catalog"
 import { WikiAgencyDial } from "~/pages/wiki/modern/components/wiki-agency-dial"
-import { shouldKeepCgIdol } from "~/pages/wiki/cg-voiced-idols"
-import { contrastingWikiText, safeWikiColor } from "~/pages/wiki/wiki-model"
+import {
+  contrastingWikiText,
+  filterWikiCatalogSelection,
+  safeWikiColor,
+  wikiCatalogPath,
+} from "~/pages/wiki/wiki-model"
 
 import { ClassicAgencyNavigation } from "./components/wiki/classic-agency-navigation"
 import { ClassicMobileBar } from "./components/wiki/classic-mobile-bar"
@@ -25,10 +31,6 @@ import {
 import { ClassicWikiContent } from "./components/wiki/classic-wiki-content"
 import { ClassicWikiTools } from "./components/wiki/classic-wiki-tools"
 import "./components/wiki/classic-wiki.css"
-
-function classicErrorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "剧情导航暂时无法加载"
-}
 
 export function meta() {
   return [
@@ -43,12 +45,15 @@ export function meta() {
 export function ClassicWikiPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedAgency = searchParams.get("agency")?.trim() ?? ""
-  const [catalogRequest, setCatalogRequest] = useState<{
-    key: string
-    data: WikiPublicCatalog | null
-    error: unknown
-  }>({ key: "", data: null, error: null })
-  const [refreshVersion, setRefreshVersion] = useState(0)
+  const {
+    availableCatalog: catalog,
+    error: catalogError,
+    requestIsCurrent,
+    retry,
+  } = useWikiCatalog(requestedAgency, {
+    useTransition: true,
+    keepPreviousOnError: true,
+  })
   const [backgroundVersion, setBackgroundVersion] = useState(0)
   const [backgroundLayers, setBackgroundLayers] =
     useState<ClassicBackgroundLayers>({
@@ -59,25 +64,6 @@ export function ClassicWikiPage() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [hideUnvoiced, setHideUnvoiced] = useState(true)
   const deferredQuery = useDeferredValue(query)
-  const requestKey = `${requestedAgency}\u0000${refreshVersion}`
-
-  useEffect(() => {
-    let active = true
-    void getWikiCatalog(requestedAgency || undefined)
-      .send()
-      .then((data) => {
-        if (!active) return
-        startTransition(() => {
-          setCatalogRequest({ key: requestKey, data, error: null })
-        })
-      })
-      .catch((error: unknown) => {
-        if (active) setCatalogRequest({ key: requestKey, data: null, error })
-      })
-    return () => {
-      active = false
-    }
-  }, [requestKey, requestedAgency])
 
   useEffect(() => {
     let active = true
@@ -104,55 +90,27 @@ export function ClassicWikiPage() {
     return () => window.clearTimeout(timeout)
   }, [backgroundLayers.current?.url, backgroundLayers.previous])
 
-  const requestIsCurrent = catalogRequest.key === requestKey
-  const catalog = catalogRequest.data
-  const catalogError = requestIsCurrent ? catalogRequest.error : null
   const loading = !catalog && !catalogError
   const selection = catalog?.selection ?? null
-  const showOnlyVoiced = hideUnvoiced && selection?.agency.code === "cg"
+
+  useEffect(() => {
+    document.title = selection
+      ? `${selection.agency.name} · 经典剧情导航 | IMSWeb`
+      : "经典剧情导航 | IMSWeb"
+  }, [selection])
   const background = backgroundLayers.current
   const pendingAgency = catalog?.agencies.find(
     (agency) => agency.name === requestedAgency
   )
   const accent = safeWikiColor(pendingAgency?.color ?? selection?.agency.color)
-  const groups = useMemo(() => {
-    const normalized = deferredQuery.trim().toLocaleLowerCase("zh-CN")
-    if (!selection) return []
-    return selection.groups
-      .map((group) => {
-        let idols = group.idols
-        if (
-          normalized &&
-          !group.name.toLocaleLowerCase("zh-CN").includes(normalized)
-        ) {
-          idols = idols.filter((idol) =>
-            idol.name.toLocaleLowerCase("zh-CN").includes(normalized)
-          )
-        }
-        if (showOnlyVoiced) idols = idols.filter(shouldKeepCgIdol)
-        return { ...group, idols }
-      })
-      .filter((group) => group.idols.length)
-  }, [deferredQuery, selection, showOnlyVoiced])
-
-  const ungroupedIdols = useMemo(() => {
-    const normalized = deferredQuery.trim().toLocaleLowerCase("zh-CN")
-    if (!selection) return []
-    let idols = selection.ungroupedIdols
-    if (normalized) {
-      idols = idols.filter((idol) =>
-        idol.name.toLocaleLowerCase("zh-CN").includes(normalized)
-      )
-    }
-    if (showOnlyVoiced) idols = idols.filter(shouldKeepCgIdol)
-    return idols
-  }, [deferredQuery, selection, showOnlyVoiced])
+  const { groups, ungroupedIdols } = useMemo(
+    () => filterWikiCatalogSelection(selection, deferredQuery, hideUnvoiced),
+    [deferredQuery, hideUnvoiced, selection]
+  )
   const modernWikiAgency = requestIsCurrent
     ? selection?.agency.name
     : requestedAgency
-  const modernWikiHref = modernWikiAgency
-    ? `/wiki?agency=${encodeURIComponent(modernWikiAgency)}`
-    : "/wiki"
+  const modernWikiHref = wikiCatalogPath("modern", modernWikiAgency)
   const style = {
     "--classic-accent": accent,
     "--classic-banner-ink": contrastingWikiText(accent),
@@ -161,6 +119,13 @@ export function ClassicWikiPage() {
   function selectAgency(agency: string) {
     setQuery("")
     setSearchParams({ agency }, { preventScrollReset: true })
+  }
+
+  function toggleSearch() {
+    setSearchOpen((current) => {
+      if (current) setQuery("")
+      return !current
+    })
   }
 
   return (
@@ -173,13 +138,15 @@ export function ClassicWikiPage() {
           catalog={catalog}
           requestedAgency={requestedAgency}
           requestIsCurrent={requestIsCurrent}
-          navigationOpen={false}
           modernWikiHref={modernWikiHref}
-          onClose={() => undefined}
           onSelectAgency={selectAgency}
         />
         <ClassicWikiContent
-          errorMessage={catalogError ? classicErrorMessage(catalogError) : null}
+          errorMessage={
+            catalogError
+              ? wikiErrorMessage(catalogError, "剧情导航暂时无法加载")
+              : null
+          }
           loading={loading}
           requestIsCurrent={requestIsCurrent}
           selection={selection}
@@ -189,7 +156,7 @@ export function ClassicWikiPage() {
           hideUnvoiced={hideUnvoiced}
           onToggleHideUnvoiced={() => setHideUnvoiced((current) => !current)}
           onQueryChange={setQuery}
-          onRetry={() => setRefreshVersion((current) => current + 1)}
+          onRetry={retry}
         />
       </div>
 
@@ -202,7 +169,7 @@ export function ClassicWikiPage() {
         onRefreshBackground={() =>
           setBackgroundVersion((current) => current + 1)
         }
-        onToggleSearch={() => setSearchOpen((current) => !current)}
+        onToggleSearch={toggleSearch}
       />
       <WikiAgencyDial
         agencies={catalog?.agencies ?? []}

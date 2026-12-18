@@ -20,17 +20,17 @@ export function WikiGroupFilter({
   return (
     <section
       className={cn(
-        "sticky z-30 mt-4 border-y bg-background/95 backdrop-blur-sm md:mt-6",
+        "sticky z-30 mt-4 border-y bg-card/85 backdrop-blur-md md:mt-6",
         IS_APP_TARGET ? APP_STICKY_HEADER_OFFSET : "top-16"
       )}
       aria-label="组合与分类导航"
     >
-      <div className="flex items-center gap-2 py-2 md:gap-3 md:py-3">
+      <div className="flex items-center gap-2 py-2.5 md:gap-3 md:py-3">
         <span className="hidden shrink-0 text-xs font-semibold text-muted-foreground sm:block">
           组合导航
         </span>
         <nav
-          className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto overscroll-x-contain pb-1 md:gap-2"
+          className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 md:gap-2"
           aria-label="跳转到组合或分类"
         >
           {groups.map((group) => (
@@ -40,7 +40,7 @@ export function WikiGroupFilter({
               label={group.name}
               href={`#wiki-group-${group.id}`}
             >
-              <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-background sm:size-6 md:size-7">
+              <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted/40 sm:size-6 md:size-7">
                 <span
                   className="size-2 rounded-full sm:size-1.5 md:size-2"
                   style={{ backgroundColor: safeWikiColor(group.color) }}
@@ -96,16 +96,18 @@ function GroupLink({
   return (
     <a
       href={href}
-      className={[
-        "inline-flex shrink-0 items-center rounded-md border bg-background font-medium",
-        "transition-colors hover:bg-muted",
+      className={cn(
+        "inline-flex shrink-0 items-center rounded-lg border bg-background/90 font-medium",
+        "transition-colors duration-150 hover:bg-muted",
         "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-        "h-11 w-11 justify-center gap-0 px-0 text-xs",
+        "size-10 justify-center gap-0 px-0 text-xs",
         "sm:h-9 sm:w-auto sm:justify-start sm:gap-1.5 sm:px-2.5 sm:text-sm",
-        "md:h-10 md:px-3",
-      ].join(" ")}
+        "md:h-10 md:px-3"
+      )}
       aria-label={label}
-      style={{ borderColor: accent }}
+      style={{
+        borderColor: `color-mix(in srgb, ${accent} 55%, var(--border))`,
+      }}
     >
       {children}
       <span className="hidden sm:inline">{label}</span>

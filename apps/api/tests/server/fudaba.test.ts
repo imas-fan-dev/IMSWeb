@@ -4169,6 +4169,7 @@ async function seedPublishedOfficeFixture(database: ManagedSqlDatabase, officeId
                 '20261123120000_namecard_notification_events',
                 '20261125120000_namecard_guest_submission_settings',
                 '20261201120000_namecard_match_key_whitespace',
+                '20261206120000_wiki_gk_hif_stories',
             ]);
             const currentOffice = await fixture.repository.findOfficeById(original.id);
             assert.equal(currentOffice?.review_state, 'pending');

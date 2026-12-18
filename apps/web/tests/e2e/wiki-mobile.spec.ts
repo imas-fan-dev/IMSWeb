@@ -902,9 +902,9 @@ test.describe("wiki mobile", () => {
     })
 
     expect(imageStyles).toEqual({
-      backgroundColor: "rgb(250, 249, 251)",
-      borderWidth: "1px",
-      margin: "8px",
+      backgroundColor: "rgb(255, 255, 255)",
+      borderWidth: "1px 0px 0px",
+      margin: "0px",
     })
   })
 
@@ -1082,7 +1082,8 @@ test.describe("wiki mobile", () => {
     expect(await readLayoutStyles()).toEqual(directStyles)
     expect(directStyles.pattern).toEqual({
       backgroundColor: "rgba(255, 248, 251, 0.38)",
-      backgroundImage: "none",
+      backgroundImage:
+        "radial-gradient(rgba(243, 79, 109, 0.13) 1px, rgba(0, 0, 0, 0) 1px)",
     })
     expect(directStyles.sidebar.position).toBe("fixed")
     expect(directStyles.activeAgency.backgroundColor).toBe("rgb(243, 152, 0)")

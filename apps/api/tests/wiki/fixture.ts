@@ -218,6 +218,8 @@ export class MemoryStoryRepository implements StoryRepository {
     failNextDeleteStory = false;
     failNextDeleteCategory = false;
     deletedIdolIds = new Set<number>();
+    /** Content page id -> catalog character id, for cross-project siblings. */
+    characterIds = new Map<number, number>();
 
     async initialize() {}
     async close() {}
@@ -250,6 +252,9 @@ export class MemoryStoryRepository implements StoryRepository {
     async findAgencyByName(name: string) {
         return this.agencies.find((row) => row.name_cn === name) ?? null;
     }
+    async findAgencyByNameOrCode(value: string) {
+        return (await this.findAgencyByName(value)) ?? this.findAgencyByCode(value);
+    }
     async findAgencyByCode(code: string) {
         return this.agencies.find((row) => row.code === code) ?? null;
     }
@@ -272,6 +277,23 @@ export class MemoryStoryRepository implements StoryRepository {
         if (!row) return null;
         const { agency_code: _code, agency_name: _name, agency_color: _color, ...idol } = row;
         return { ...idol };
+    }
+    async listRelatedCharacterEntries(idolId: number) {
+        const characterId = this.characterIds.get(idolId);
+        const self = this.idols.find((row) => row.id === idolId);
+        if (characterId === undefined || !self) return [];
+        const order = (agencyId: number) =>
+            this.agencies.find((row) => row.id === agencyId)?.display_order ?? 0;
+        return this.idols.filter((row) =>
+            row.id !== idolId &&
+            row.agency_id !== self.agency_id &&
+            this.characterIds.get(row.id) === characterId &&
+            row.wiki_enabled &&
+            !this.deletedIdolIds.has(row.id) &&
+            this.agencies.find((agency) => agency.id === row.agency_id)?.wiki_enabled
+        )
+            .sort((a, b) => order(a.agency_id) - order(b.agency_id) || a.id - b.id)
+            .map((row) => ({ ...row }));
     }
     async createWikiAgency(input: CreateWikiAgencyInput) {
         if (this.agencies.some((row) => row.code === input.code || row.name_cn === input.name)) {

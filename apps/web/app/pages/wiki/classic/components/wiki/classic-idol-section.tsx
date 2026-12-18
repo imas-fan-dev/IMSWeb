@@ -6,6 +6,7 @@ import {
   contrastingWikiText,
   readableWikiAccent,
   safeWikiColor,
+  wikiStoryPath,
 } from "~/pages/wiki/wiki-model"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 
@@ -59,7 +60,7 @@ export function ClassicIdolSection({
         {idols.map((idol) => (
           <NavigationLink
             key={idol.id}
-            to={`/story/classic?agency=${encodeURIComponent(agency)}&idol=${encodeURIComponent(idol.name)}`}
+            to={wikiStoryPath("classic", agency, idol.name)}
             aria-label={idol.name}
             className="wiki-classic-idol-card"
             style={

@@ -1,9 +1,16 @@
-import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-react"
+import { ArrowLeftIcon, ExternalLinkIcon, UserRoundIcon } from "lucide-react"
 
+import { NavigationLink } from "~/components/navigation/navigation-link"
 import { WikiTransformedImage } from "~/components/shared/wiki-transformed-image"
+import { StoryUnitProfileLinks } from "~/components/wiki/story-unit-profile-links"
 import { WikiViewSwitchIcon } from "~/components/wiki/wiki-view-switch-icon"
 import type { WikiPublicStories } from "~/lib/api"
-import { NavigationLink } from "~/components/navigation/navigation-link"
+import {
+  idolProfileUrl,
+  safeExternalStoryUrl,
+  wikiCatalogPath,
+  wikiStoryPath,
+} from "~/pages/wiki/wiki-model"
 
 interface ClassicStoryProfileProps {
   stories: WikiPublicStories
@@ -14,6 +21,17 @@ export function ClassicStoryProfile({
   stories,
   cardCount,
 }: ClassicStoryProfileProps) {
+  const profileUrl = idolProfileUrl(
+    import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN,
+    stories.agency.code,
+    stories.idol.entryKind,
+    stories.idol.name
+  )
+
+  const safeWikiUrl = stories.idol.wikiUrl
+    ? safeExternalStoryUrl(stories.idol.wikiUrl)
+    : null
+
   return (
     <aside className="wiki-classic-story-profile">
       <p className="wiki-classic-story-project">
@@ -38,29 +56,30 @@ export function ClassicStoryProfile({
         </div>
       </dl>
       <nav className="wiki-classic-story-actions" aria-label="页面操作">
-        <NavigationLink
-          to={`/wiki/classic?agency=${encodeURIComponent(stories.agency.name)}`}
-        >
+        <NavigationLink to={wikiCatalogPath("classic", stories.agency.name)}>
           <ArrowLeftIcon />
           返回上一页
         </NavigationLink>
         <NavigationLink
-          to={`/story?agency=${encodeURIComponent(stories.agency.name)}&idol=${encodeURIComponent(stories.idol.name)}`}
+          to={wikiStoryPath("modern", stories.agency.name, stories.idol.name)}
         >
           <WikiViewSwitchIcon tone="dark" />
           新版视图
         </NavigationLink>
-        {stories.idol.wikiUrl ? (
-          <NavigationLink
-            href={stories.idol.wikiUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
+        {profileUrl ? (
+          <NavigationLink href={profileUrl} target="_blank" rel="noreferrer">
+            <UserRoundIcon />
+            个人介绍
+          </NavigationLink>
+        ) : null}
+        {safeWikiUrl ? (
+          <NavigationLink href={safeWikiUrl} target="_blank" rel="noreferrer">
             <ExternalLinkIcon />
             查看 Wiki
           </NavigationLink>
         ) : null}
       </nav>
+      <StoryUnitProfileLinks stories={stories} />
     </aside>
   )
 }

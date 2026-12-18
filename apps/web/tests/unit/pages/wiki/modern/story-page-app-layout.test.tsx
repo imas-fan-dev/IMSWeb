@@ -33,6 +33,7 @@ const storyPayload = {
     entrySubtype: null,
     imageTransform: defaultWikiImageTransform,
   },
+  relatedEntries: [],
   categories: [],
 }
 

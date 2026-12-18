@@ -2,18 +2,19 @@ import {
   AlertCircleIcon,
   ArrowLeftIcon,
   BookOpenIcon,
+  CircleXIcon,
   ExternalLinkIcon,
   Link2Icon,
   ListFilterIcon,
   SearchIcon,
+  UserRoundIcon,
 } from "lucide-react"
 import { useDeferredValue, useEffect, useMemo, useState } from "react"
 import { useLocation, useSearchParams } from "react-router"
 
 import { NavigationLink } from "~/components/navigation/navigation-link"
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { WikiTransformedImage } from "~/components/shared/wiki-transformed-image"
-import { WikiViewSwitchIcon } from "~/components/wiki/wiki-view-switch-icon"
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Button, buttonVariants } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import {
@@ -25,27 +26,36 @@ import {
   SheetTrigger,
 } from "~/components/ui/sheet"
 import { Skeleton } from "~/components/ui/skeleton"
+import { StoryUnitProfileLinks } from "~/components/wiki/story-unit-profile-links"
+import { WikiViewSwitchIcon } from "~/components/wiki/wiki-view-switch-icon"
+import { APP_FLOATING_CONTROL_OFFSET, IS_APP_TARGET } from "~/lib/app-target"
+import { webOnly } from "~/lib/navigation/navigation-target"
+import { cn } from "~/lib/utils"
 import {
   GAKUMAS_S_CARD_ALL_CAST,
   gakumasSCardMatchesCast,
   type GakumasSCardCastFilter,
   isGakumasSCardStories,
 } from "~/pages/wiki/gakumas-s-card-cast-model"
+import { wikiErrorMessage } from "~/pages/wiki/hooks/use-wiki-catalog"
+import {
+  useStoryCardHighlight,
+  useWikiStories,
+} from "~/pages/wiki/hooks/use-wiki-stories"
 import { SCardCastFilter } from "~/pages/wiki/modern/components/s-card-cast-filter"
 import { StoryCategorySection } from "~/pages/wiki/modern/components/story-category-section"
 import { StoryNavigationPanel } from "~/pages/wiki/modern/components/story-navigation-panel"
-import { safeWikiColor, storyCardMatches } from "~/pages/wiki/wiki-model"
-import { APP_FLOATING_CONTROL_OFFSET, IS_APP_TARGET } from "~/lib/app-target"
-import { getWikiStories, isApiError } from "~/lib/api"
-import type { WikiPublicStories } from "~/lib/api"
-import { webOnly } from "~/lib/navigation/navigation-target"
-import { cn } from "~/lib/utils"
-
-const TARGET_CARD_HIGHLIGHT_MS = 1800
-
-function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "剧情内容暂时无法加载"
-}
+import {
+  countStoryCards,
+  countStoryLinks,
+  idolProfileUrl,
+  safeExternalStoryUrl,
+  safeWikiColor,
+  storyCardMatches,
+  storyCategoryAnchorId,
+  wikiCatalogPath,
+  wikiStoryPath,
+} from "~/pages/wiki/wiki-model"
 
 export function meta() {
   return [
@@ -62,25 +72,28 @@ export function StoryPage() {
   const [searchParams] = useSearchParams()
   const agencyName = searchParams.get("agency")?.trim() ?? ""
   const idolName = searchParams.get("idol")?.trim() ?? ""
-  const [storyRequest, setStoryRequest] = useState<{
-    key: string
-    data: WikiPublicStories | null
-    error: unknown
-  }>({ key: "", data: null, error: null })
-  const [refreshVersion, setRefreshVersion] = useState(0)
-  const [query, setQuery] = useState("")
+  const {
+    hasTarget,
+    requestKey,
+    request,
+    stories,
+    error: storiesError,
+    loading,
+    retry,
+  } = useWikiStories(agencyName, idolName)
+  const [queryState, setQueryState] = useState({ key: "", value: "" })
   const [castFilterState, setCastFilterState] = useState<{
     key: string
     selectedCast: GakumasSCardCastFilter
     expanded: boolean
   }>({ key: "", selectedCast: GAKUMAS_S_CARD_ALL_CAST, expanded: true })
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
-  const [highlightedCardId, setHighlightedCardId] = useState<number | null>(
-    null
-  )
-  const deferredQuery = useDeferredValue(query)
   const storyTargetKey = `${agencyName}\u0000${idolName}`
-  const requestKey = `${agencyName}\u0000${idolName}\u0000${refreshVersion}`
+  // The search belongs to one page: switching to another page starts empty.
+  const query = queryState.key === storyTargetKey ? queryState.value : ""
+  const setQuery = (value: string) =>
+    setQueryState({ key: storyTargetKey, value })
+  const deferredQuery = useDeferredValue(query)
   const castFilterIsCurrent = castFilterState.key === storyTargetKey
   const selectedCast = castFilterIsCurrent
     ? castFilterState.selectedCast
@@ -88,66 +101,12 @@ export function StoryPage() {
   const castFilterExpanded = castFilterIsCurrent
     ? castFilterState.expanded
     : true
-  const targetCardIdMatch = /^#story-card-(\d+)$/.exec(location.hash)
-  const targetCardId = targetCardIdMatch ? Number(targetCardIdMatch[1]) : null
+  const highlightedCardId = useStoryCardHighlight(
+    location.hash,
+    requestKey,
+    request
+  )
 
-  useEffect(() => {
-    if (!agencyName || !idolName) return
-    let active = true
-    void getWikiStories(agencyName, idolName)
-      .send()
-      .then((data) => {
-        if (active) setStoryRequest({ key: requestKey, data, error: null })
-      })
-      .catch((error: unknown) => {
-        if (active) setStoryRequest({ key: requestKey, data: null, error })
-      })
-    return () => {
-      active = false
-    }
-  }, [agencyName, idolName, requestKey])
-
-  useEffect(() => {
-    let highlightTimer: number | undefined
-    const activationTimer = window.setTimeout(() => {
-      if (
-        storyRequest.key !== requestKey ||
-        !storyRequest.data ||
-        !targetCardId
-      ) {
-        setHighlightedCardId(null)
-        return
-      }
-      const targetCard = document.getElementById(`story-card-${targetCardId}`)
-      if (!targetCard) {
-        setHighlightedCardId(null)
-        return
-      }
-      targetCard.focus({ preventScroll: true })
-      targetCard.scrollIntoView({
-        block: "start",
-        inline: "nearest",
-        behavior: "auto",
-      })
-      setHighlightedCardId(targetCardId)
-      highlightTimer = window.setTimeout(() => {
-        if (document.activeElement === targetCard) targetCard.blur()
-        setHighlightedCardId((current) =>
-          current === targetCardId ? null : current
-        )
-      }, TARGET_CARD_HIGHLIGHT_MS)
-    }, 0)
-    return () => {
-      window.clearTimeout(activationTimer)
-      if (highlightTimer !== undefined) window.clearTimeout(highlightTimer)
-    }
-  }, [requestKey, storyRequest, targetCardId])
-
-  const hasTarget = Boolean(agencyName && idolName)
-  const requestIsCurrent = storyRequest.key === requestKey
-  const stories = requestIsCurrent ? storyRequest.data : null
-  const storiesError = requestIsCurrent ? storyRequest.error : null
-  const loading = hasTarget && !requestIsCurrent
   const showsCastFilter = Boolean(stories && isGakumasSCardStories(stories))
   const visibleCategories = useMemo(() => {
     if (!stories) return []
@@ -160,19 +119,31 @@ export function StoryPage() {
       return cards.length ? [{ ...category, cards }] : []
     })
   }, [deferredQuery, selectedCast, showsCastFilter, stories])
+  const profileUrl = stories
+    ? idolProfileUrl(
+        import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN,
+        stories.agency.code,
+        stories.idol.entryKind,
+        stories.idol.name
+      )
+    : null
+  const safeWikiUrl = stories?.idol.wikiUrl
+    ? safeExternalStoryUrl(stories.idol.wikiUrl)
+    : null
   const hasActiveFilters = Boolean(
     query || (showsCastFilter && selectedCast !== GAKUMAS_S_CARD_ALL_CAST)
   )
-  const cardCount = stories?.categories.reduce(
-    (sum, category) => sum + category.cards.length,
-    0
+  const cardCount = countStoryCards(stories)
+  const linkCount = countStoryLinks(stories)
+  const accentColor = safeWikiColor(
+    stories?.idol.color ?? stories?.agency.color
   )
-  const linkCount = stories?.categories.reduce(
-    (sum, category) =>
-      sum +
-      category.cards.reduce((count, card) => count + card.links.length, 0),
-    0
-  )
+
+  useEffect(() => {
+    document.title = stories
+      ? `${stories.idol.name} · 剧情 | IMSWeb`
+      : "剧情详情 | IMSWeb"
+  }, [stories])
 
   if (!hasTarget) {
     return (
@@ -186,7 +157,7 @@ export function StoryPage() {
           剧情地址缺少企划或内容页信息。
         </p>
         <NavigationLink
-          to="/wiki"
+          to={wikiCatalogPath("modern")}
           className={cn(buttonVariants({ variant: "default" }), "mt-6")}
         >
           返回剧情档案
@@ -196,25 +167,25 @@ export function StoryPage() {
   }
 
   return (
-    <main id="main-content">
+    <main id="main-content" data-glass-accent={stories?.agency.code}>
       {storiesError ? (
         <div className="mx-auto w-full max-w-4xl px-4 py-16 sm:px-6">
           <Alert variant="destructive">
             <AlertCircleIcon />
             <AlertTitle>剧情内容暂时无法加载</AlertTitle>
             <AlertDescription>
-              <p>{errorMessage(storiesError)}</p>
+              <p>{wikiErrorMessage(storiesError, "剧情内容暂时无法加载")}</p>
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setRefreshVersion((current) => current + 1)}
+                  onClick={retry}
                 >
                   重新加载
                 </Button>
                 <NavigationLink
-                  to={`/wiki?agency=${encodeURIComponent(agencyName)}`}
+                  to={wikiCatalogPath("modern", agencyName)}
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                 >
                   返回内容目录
@@ -238,14 +209,19 @@ export function StoryPage() {
         </div>
       ) : stories ? (
         <>
-          <section className="border-b bg-card">
+          <section className="relative border-b bg-card">
+            <div
+              className="h-1 w-full"
+              style={{ backgroundColor: accentColor }}
+              aria-hidden="true"
+            />
             <div
               data-testid="story-profile-grid"
               className="mx-auto grid w-full max-w-7xl grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-4 px-4 py-6 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6 sm:px-6 sm:py-8 md:grid-cols-[10rem_minmax(0,1fr)] lg:px-8"
             >
               <div
-                className="aspect-square overflow-hidden rounded-lg border bg-muted"
-                style={{ borderColor: safeWikiColor(stories.idol.color) }}
+                className="aspect-square overflow-hidden rounded-lg border-2 bg-muted shadow-xs"
+                style={{ borderColor: accentColor }}
               >
                 <WikiTransformedImage
                   src={stories.idol.imageUrl}
@@ -255,46 +231,73 @@ export function StoryPage() {
               </div>
               <div className="min-w-0">
                 <NavigationLink
-                  to={`/wiki?agency=${encodeURIComponent(stories.agency.name)}`}
-                  className="inline-flex max-w-full items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+                  to={wikiCatalogPath("modern", stories.agency.name)}
+                  className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ArrowLeftIcon className="size-4 shrink-0" />
                   <span className="truncate">{stories.agency.name}</span>
                 </NavigationLink>
-                <h1 className="mt-2 min-w-0 text-2xl font-semibold wrap-break-word sm:mt-3 sm:text-3xl">
+                <h1 className="mt-2 min-w-0 text-2xl font-semibold wrap-break-word sm:mt-2.5 sm:text-3xl">
                   {stories.idol.name}
                 </h1>
-                <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground sm:mt-3 sm:gap-x-5 sm:text-sm">
-                  <span>{visibleCategories.length} 个分类</span>
-                  <span>{cardCount ?? 0} 张卡片</span>
-                  <span>{linkCount ?? 0} 个内容来源</span>
+                <p className="mt-2.5 flex flex-wrap gap-2 text-xs text-muted-foreground sm:mt-3 sm:text-sm">
+                  <span className="rounded-md bg-muted/70 px-2 py-0.5">
+                    {stories.categories.length} 个分类
+                  </span>
+                  <span className="rounded-md bg-muted/70 px-2 py-0.5">
+                    {cardCount} 张卡片
+                  </span>
+                  <span className="rounded-md bg-muted/70 px-2 py-0.5">
+                    {linkCount} 个内容来源
+                  </span>
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
                   <NavigationLink
                     to={webOnly(
-                      `/story/classic?agency=${encodeURIComponent(stories.agency.name)}&idol=${encodeURIComponent(stories.idol.name)}`
+                      wikiStoryPath(
+                        "classic",
+                        stories.agency.name,
+                        stories.idol.name
+                      )
                     )}
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "sm" })
-                    )}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
                   >
                     <WikiViewSwitchIcon data-icon="inline-start" />
                     经典视图
                   </NavigationLink>
-                  {stories.idol.wikiUrl ? (
+                  {profileUrl ? (
                     <NavigationLink
-                      href={stories.idol.wikiUrl}
+                      href={profileUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" })
-                      )}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      <UserRoundIcon data-icon="inline-start" />
+                      个人介绍
+                    </NavigationLink>
+                  ) : null}
+                  {safeWikiUrl ? (
+                    <NavigationLink
+                      href={safeWikiUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
                     >
                       <ExternalLinkIcon data-icon="inline-start" />
                       查看 Wiki
                     </NavigationLink>
                   ) : null}
                 </div>
+                <StoryUnitProfileLinks stories={stories} />
               </div>
             </div>
           </section>
@@ -324,7 +327,7 @@ export function StoryPage() {
 
           <div
             data-testid="story-search-bar"
-            className="border-b bg-background/95 backdrop-blur-sm"
+            className="border-b bg-card/85 backdrop-blur-md"
           >
             <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
               <label className="relative block min-w-0 flex-1 sm:max-w-sm">
@@ -335,18 +338,30 @@ export function StoryPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="搜索卡片、类型、平台或发布者"
-                  className="pl-9"
+                  className="px-9"
                 />
+                {query ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="清除搜索词"
+                    onClick={() => setQuery("")}
+                    className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <CircleXIcon className="size-4" aria-hidden="true" />
+                  </Button>
+                ) : null}
               </label>
               <nav
                 aria-label="剧情分类"
-                className="hidden min-w-0 flex-1 gap-2 overflow-x-auto lg:flex"
+                className="hidden min-w-0 flex-1 gap-1.5 overflow-x-auto lg:flex"
               >
-                {visibleCategories.map((category, index) => (
+                {visibleCategories.map((category) => (
                   <a
                     key={category.name}
-                    href={`#story-category-${index}`}
-                    className="shrink-0 rounded-md border px-2.5 py-2 text-xs font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    href={`#${storyCategoryAnchorId(stories.categories, category.name)}`}
+                    className="shrink-0 rounded-lg border bg-background/90 px-3 py-1.5 text-xs font-medium transition-colors duration-150 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
                     {category.name}
                   </a>
@@ -355,17 +370,21 @@ export function StoryPage() {
             </div>
           </div>
 
-          <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-start lg:px-8 lg:py-10">
+          <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_13.5rem] lg:items-start lg:px-8 lg:py-10">
             <div className="min-w-0 space-y-12">
               {visibleCategories.length ? (
-                visibleCategories.map((category, index) => (
+                visibleCategories.map((category) => (
                   <StoryCategorySection
                     key={category.name}
+                    agencyCode={stories.agency.code}
                     category={category}
-                    categoryId={`story-category-${index}`}
+                    categoryId={storyCategoryAnchorId(
+                      stories.categories,
+                      category.name
+                    )}
                     fallbackImage={stories.idol.imageUrl}
                     fallbackTransform={stories.idol.imageTransform}
-                    accentColor={stories.idol.color ?? stories.agency.color}
+                    accentColor={accentColor}
                     highlightedCardId={highlightedCardId}
                   />
                 ))
@@ -376,8 +395,10 @@ export function StoryPage() {
                     {hasActiveFilters ? "没有匹配的剧情" : "当前没有已收录剧情"}
                   </p>
                   {hasActiveFilters ? (
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
+                      size="sm"
                       onClick={() => {
                         setQuery("")
                         setCastFilterState({
@@ -386,10 +407,10 @@ export function StoryPage() {
                           expanded: true,
                         })
                       }}
-                      className="mt-2 text-sm font-medium text-primary hover:underline"
+                      className="mt-2"
                     >
                       清除筛选
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               )}
@@ -398,14 +419,12 @@ export function StoryPage() {
             <aside
               data-testid="story-navigation-sidebar"
               aria-label="快捷导航"
-              className="sticky top-20 hidden max-h-[calc(100svh-6rem)] self-start overflow-y-auto rounded-lg border border-r-4 bg-card p-3 lg:block"
-              style={{
-                borderRightColor: safeWikiColor(
-                  stories.idol.color ?? stories.agency.color
-                ),
-              }}
+              className="sticky top-20 hidden max-h-[calc(100svh-6rem)] self-start overflow-y-auto rounded-lg border border-l-4 bg-card p-3.5 lg:block"
+              style={{ borderLeftColor: accentColor }}
             >
-              <p className="mb-3 text-sm font-semibold">快捷导航</p>
+              <p className="mb-3 border-b pb-2 text-sm font-semibold">
+                快捷导航
+              </p>
               <StoryNavigationPanel
                 stories={stories}
                 categories={visibleCategories}
