@@ -18,6 +18,17 @@ export const coreResourceLinks = [
     accent: "primary",
     displayOrder: 0,
   },
+  {
+    id: "app-resource-idol-colors",
+    section: "navigation",
+    title: "应援色查询",
+    description:
+      "角色与官方代表色双向查询：HEX 精确匹配、色系与 RGB 相似度检索。",
+    href: "/idol-colors",
+    icon: "gamepad",
+    accent: "info",
+    displayOrder: 1,
+  },
 ] satisfies HomepageLink[]
 
 const destinationsOwnedElsewhere = new Set([

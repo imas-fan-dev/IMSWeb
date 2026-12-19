@@ -306,6 +306,17 @@ export const routeDescriptors: readonly RouteDescriptor[] = Object.freeze([
     }
   ),
   route(
+    "idol-colors",
+    "pages/idol-colors/index.tsx",
+    "public",
+    SHARED_TARGETS,
+    "prerender",
+    {
+      prerender: ["/idol-colors"],
+      appNavigation: { tab: "resources", parent: "/apps" },
+    }
+  ),
+  route(
     "works",
     "pages/works/index.tsx",
     "public",

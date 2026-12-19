@@ -159,8 +159,8 @@ test.describe('tauri build configuration', () => {
       const { prerenderRoutesForTarget } = await import(routeMetadataUrl.href);
       assert.deepEqual(webConfig.prerender, prerenderRoutesForTarget("web"));
       assert.deepEqual(appConfig.prerender, prerenderRoutesForTarget("app"));
-      assert.equal(webConfig.prerender.length, 31);
-      assert.equal(appConfig.prerender.length, 28);
+      assert.equal(webConfig.prerender.length, 32);
+      assert.equal(appConfig.prerender.length, 29);
       assert.deepEqual(
         webConfig.prerender.filter(
           (route) => !appConfig.prerender.includes(route),
