@@ -45,6 +45,7 @@ const RESOURCE_PREFIXES = [
   "/apps",
   "/wiki",
   "/story",
+  "/idol-colors",
   "/works",
   "/chronicle",
   "/recommendations",
@@ -184,6 +185,7 @@ const APP_BACK_RULES: readonly AppBackRule[] = [
   },
   { path: "/chronicle", target: { kind: "parent", href: "/chronicle" } },
   { path: "/tier-list", target: { kind: "parent", href: "/apps" } },
+  { path: "/idol-colors", target: { kind: "parent", href: "/apps" } },
   { path: "/live", target: { kind: "parent", href: "/apps" } },
   { path: "/recommendations", target: { kind: "parent", href: "/apps" } },
 

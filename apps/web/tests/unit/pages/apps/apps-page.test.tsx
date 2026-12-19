@@ -84,9 +84,11 @@ describe("AppsPage", () => {
     const coreLinks = within(
       screen.getByRole("region", { name: "核心资料" })
     ).getAllByRole("link")
-    expect(coreLinks).toHaveLength(1)
+    expect(coreLinks).toHaveLength(2)
     expect(coreLinks[0]).toHaveAttribute("href", "/wiki")
     expect(coreLinks[0]).toHaveAccessibleName(/剧情站/)
+    expect(coreLinks[1]).toHaveAttribute("href", "/idol-colors")
+    expect(coreLinks[1]).toHaveAccessibleName(/应援色查询/)
     expect(screen.getByRole("status", { name: "正在加载应用" })).toBeVisible()
   })
 
@@ -114,7 +116,7 @@ describe("AppsPage", () => {
     renderPage()
 
     expect(screen.getByText("当前没有更多入口")).toBeVisible()
-    expect(screen.getAllByRole("link")).toHaveLength(1)
+    expect(screen.getAllByRole("link")).toHaveLength(2)
   })
 
   it("groups resources by resolved destination and preserves extensions", () => {
