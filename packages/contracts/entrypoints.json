@@ -23,6 +23,18 @@
       "runtime": "schema"
     },
     {
+      "subpath": "./idol-profiles",
+      "source": "src/idol-profiles.ts",
+      "namespace": "idolProfiles",
+      "runtime": "schema"
+    },
+    {
+      "subpath": "./idol-profiles/runtime",
+      "source": "src/idol-profiles-runtime.ts",
+      "namespace": "idolProfilesRuntime",
+      "runtime": "zod-free"
+    },
+    {
       "subpath": "./catalog",
       "source": "src/catalog.ts",
       "namespace": "catalog",

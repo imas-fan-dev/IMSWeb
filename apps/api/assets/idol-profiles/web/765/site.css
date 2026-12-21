@@ -1,0 +1,629 @@
+/*
+ * 765 PRODUCTION idol page — the producer's cork board in the 765 office.
+ * Desktop: one 1920×1080 composition (.stage) scaled to the window by --s,
+ * so it never scrolls and looks the same on a laptop, 2K or 4K screen.
+ * Phones and portrait windows: the same pieces stacked, scrolling.
+ * --c / --on-c / --c-strong are set by app.js. No web fonts.
+ */
+
+:root {
+  --c: #e22b30;
+  --on-c: #fff;
+  --c-strong: var(--c);
+  --ink: #2a2730;
+  --paper: #fffdf7;
+  --wood: #b98a55;
+  /* One unit of the 1920×1080 composition. Small text has a floor in px
+     (max(…, Npx)) so it stays readable when the board is scaled down on
+     tablets and small laptops. */
+  --s: min(100vw / 1920, 100vh / 1080);
+  --sans: "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --latin: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --hand: "Klee", "Yu Kyokasho", "Kaiti SC", "STKaiti", "KaiTi", var(--sans);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: max(calc(18 * var(--s)), 12px);
+  line-height: 1.6;
+  background: #8a5d33 url("/images/765/common/cork.webp") center / calc(420 * var(--s)) auto;
+}
+
+/* The wooden frame of the board, round the window. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  border: calc(22 * var(--s)) solid var(--wood);
+  border-image: linear-gradient(135deg, #d6a96f, #a7743f 30%, #c99659 55%, #8e5f30) 1;
+  box-shadow: inset 0 0 0 calc(2 * var(--s)) rgba(0, 0, 0, 0.25), inset 0 calc(12 * var(--s)) calc(40 * var(--s)) rgba(0, 0, 0, 0.35);
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: calc(4 * var(--s)) solid var(--c-strong); outline-offset: calc(4 * var(--s)); }
+[lang="ja"] { word-break: auto-phrase; }
+
+.board { position: relative; width: 100vw; height: 100vh; height: 100svh; }
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1920 * var(--s));
+  height: calc(1080 * var(--s));
+  translate: -50% -50%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header                                                             */
+/* ------------------------------------------------------------------ */
+
+.top {
+  position: absolute;
+  inset: calc(44 * var(--s)) calc(70 * var(--s)) auto calc(70 * var(--s));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand img {
+  width: calc(330 * var(--s));
+  height: auto;
+  padding: calc(12 * var(--s)) calc(18 * var(--s));
+  background: var(--paper);
+  box-shadow: 0 calc(6 * var(--s)) calc(14 * var(--s)) calc(-6 * var(--s)) rgba(0, 0, 0, 0.5);
+  rotate: -2deg;
+}
+
+.lang-switch {
+  display: inline-flex;
+  padding: calc(5 * var(--s));
+  border-radius: calc(999 * var(--s));
+  background: var(--paper);
+  box-shadow: 0 calc(6 * var(--s)) calc(14 * var(--s)) calc(-6 * var(--s)) rgba(0, 0, 0, 0.5);
+}
+
+.lang-switch button {
+  min-width: calc(54 * var(--s));
+  min-height: calc(42 * var(--s));
+  padding: 0 calc(16 * var(--s));
+  border: 0;
+  border-radius: calc(999 * var(--s));
+  background: transparent;
+  font-size: max(calc(18 * var(--s)), 12px);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] { background: var(--c); color: var(--on-c); }
+
+/* ------------------------------------------------------------------ */
+/* Pinned things                                                      */
+/* ------------------------------------------------------------------ */
+
+/* Glossy plastic pushpins, drawn in CSS so they stay sharp at any size. */
+.pin {
+  --pin: #ea3b8f;
+  position: absolute;
+  z-index: 8;
+  width: calc(30 * var(--s));
+  height: calc(30 * var(--s));
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 10%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 45% 42%, color-mix(in srgb, var(--pin) 80%, #fff) 0 25%, var(--pin) 52%, color-mix(in srgb, var(--pin) 55%, #000) 100%);
+  box-shadow: calc(7 * var(--s)) calc(10 * var(--s)) calc(7 * var(--s)) calc(-3 * var(--s)) rgba(0, 0, 0, 0.5), inset calc(-2 * var(--s)) calc(-3 * var(--s)) calc(4 * var(--s)) rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.pin--pink { --pin: #ea3b8f; }
+.pin--blue { --pin: #2f8fe0; }
+.pin--orange { --pin: #f7a21b; }
+
+/* Pinned things swing a little round their pin when the pointer arrives. */
+@keyframes sway {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(1.8deg); }
+  55% { transform: rotate(-1.2deg); }
+  80% { transform: rotate(0.5deg); }
+  100% { transform: rotate(0); }
+}
+
+.tape {
+  position: absolute;
+  z-index: 3;
+  width: calc(150 * var(--s));
+  height: calc(40 * var(--s));
+  background: rgba(255, 250, 225, 0.7);
+  box-shadow: 0 calc(1 * var(--s)) calc(3 * var(--s)) rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(1px);
+}
+
+/* Her colour, a sheet of paper behind her. */
+.poster {
+  position: absolute;
+  left: calc(110 * var(--s));
+  top: calc(150 * var(--s));
+  width: calc(560 * var(--s));
+  height: calc(860 * var(--s));
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(-50deg, rgba(255, 255, 255, 0.1) 0 calc(3 * var(--s)), transparent calc(3 * var(--s)) calc(28 * var(--s))),
+    var(--c);
+  box-shadow: 0 calc(18 * var(--s)) calc(30 * var(--s)) calc(-12 * var(--s)) rgba(0, 0, 0, 0.55);
+  rotate: -3deg;
+}
+
+.tape--poster { left: calc(205 * var(--s)); top: calc(-12 * var(--s)); rotate: 3deg; }
+
+.poster__romaji {
+  position: absolute;
+  right: calc(6 * var(--s));
+  top: calc(30 * var(--s));
+  margin: 0;
+  color: transparent;
+  font: 900 calc(190 * var(--s)) / 1 var(--latin);
+  -webkit-text-stroke: calc(3 * var(--s)) color-mix(in srgb, var(--on-c) 55%, transparent);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+
+
+/* Her portrait, standing in front of the board. */
+.figure {
+  position: absolute;
+  left: calc(110 * var(--s));
+  bottom: calc(44 * var(--s));
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  width: calc(560 * var(--s));
+  height: calc(900 * var(--s));
+  margin: 0;
+}
+
+.figure__img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  filter:
+    drop-shadow(calc(5 * var(--s)) 0 0 #fff) drop-shadow(calc(-5 * var(--s)) 0 0 #fff) drop-shadow(0 calc(5 * var(--s)) 0 #fff) drop-shadow(0 calc(-5 * var(--s)) 0 #fff)
+    drop-shadow(calc(20 * var(--s)) calc(14 * var(--s)) 0 color-mix(in srgb, var(--c-strong) 85%, #000));
+  opacity: 0;
+  translate: calc(-30 * var(--s)) 0;
+  transition: opacity 0.6s ease, translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.figure__img.is-loaded { opacity: 1; translate: 0 0; }
+
+/* Name card. */
+.namecard {
+  position: absolute;
+  left: calc(730 * var(--s));
+  top: calc(150 * var(--s));
+  z-index: 5;
+  width: calc(610 * var(--s));
+  background: var(--paper);
+  box-shadow: 0 calc(20 * var(--s)) calc(34 * var(--s)) calc(-14 * var(--s)) rgba(0, 0, 0, 0.55);
+  rotate: -1.2deg;
+}
+
+.pin--card { left: 50%; top: calc(-12 * var(--s)); translate: -50% 0; }
+.namecard { transform-origin: 50% 0; }
+.namecard:hover { animation: sway 1.1s ease-in-out; }
+
+.namecard__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: calc(18 * var(--s));
+  align-items: center;
+  padding: calc(16 * var(--s)) calc(22 * var(--s));
+  background: var(--c);
+  color: var(--on-c);
+}
+
+.namecard__icon { width: calc(84 * var(--s)); height: calc(84 * var(--s)); border: calc(4 * var(--s)) solid #fff; border-radius: calc(8 * var(--s)); }
+.namecard__label { margin: 0; font: 900 max(calc(15 * var(--s)), 10px) / 1.3 var(--latin); letter-spacing: 0.16em; }
+.namecard__label b { display: block; margin-top: calc(4 * var(--s)); font: 900 calc(22 * var(--s)) / 1.2 var(--sans); letter-spacing: 0.12em; }
+.namecard__no { margin: 0; font: 900 calc(40 * var(--s)) / 1 var(--latin); opacity: 0.9; }
+
+.namecard__body { padding: calc(22 * var(--s)) calc(34 * var(--s)) calc(30 * var(--s)); }
+.namecard__read { margin: 0; color: #77737f; font-size: max(calc(19 * var(--s)), 12px); letter-spacing: 0.3em; }
+
+.namecard__name {
+  margin: 0;
+  font-size: calc(96 * var(--s));
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  text-shadow: calc(5 * var(--s)) calc(5 * var(--s)) 0 color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+.namecard__romaji { margin: calc(6 * var(--s)) 0 0; color: var(--c-strong); font: 900 calc(22 * var(--s)) / 1.2 var(--latin); letter-spacing: 0.3em; }
+
+.namecard__cv { display: flex; align-items: baseline; gap: calc(12 * var(--s)); margin: calc(16 * var(--s)) 0 0; font-size: max(calc(24 * var(--s)), 14px); font-weight: 800; }
+.namecard__cv b { padding: calc(2 * var(--s)) calc(12 * var(--s)); border-radius: calc(4 * var(--s)); background: var(--c-strong); color: #fff; font: 900 calc(15 * var(--s)) / 1.6 var(--latin); }
+
+.colour {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(14 * var(--s));
+  margin: calc(18 * var(--s)) 0 0;
+  padding: calc(8 * var(--s)) calc(20 * var(--s)) calc(8 * var(--s)) calc(8 * var(--s));
+  border: calc(2 * var(--s)) solid #e5e0d6;
+  border-radius: calc(999 * var(--s));
+}
+
+.colour__swatch { width: calc(36 * var(--s)); height: calc(36 * var(--s)); border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 calc(2 * var(--s)) rgba(0, 0, 0, 0.12); }
+.colour__label { color: #8b8794; font: 900 max(calc(13 * var(--s)), 9px) / 1 var(--latin); letter-spacing: 0.2em; }
+.colour__hex { font: 900 calc(22 * var(--s)) / 1 var(--latin); letter-spacing: 0.06em; }
+
+.birthday {
+  position: absolute;
+  right: calc(-26 * var(--s));
+  bottom: calc(26 * var(--s));
+  margin: 0;
+  padding: calc(8 * var(--s)) calc(22 * var(--s));
+  background: var(--c-strong);
+  color: #fff;
+  font-size: max(calc(20 * var(--s)), 12px);
+  font-weight: 900;
+  box-shadow: 0 calc(8 * var(--s)) calc(14 * var(--s)) calc(-6 * var(--s)) rgba(0, 0, 0, 0.5);
+  rotate: 4deg;
+}
+
+.birthday::before { content: "♪ "; }
+
+/* Her chibi from the loading screen: four frames, 32×32 each. */
+.chibi {
+  --f: calc(128 * var(--s));
+  position: absolute;
+  left: calc(1210 * var(--s));
+  top: calc(64 * var(--s));
+  z-index: 6;
+  width: var(--f);
+  height: var(--f);
+  padding: 0;
+  border: 0;
+  background: transparent 0 0 / calc(var(--f) * 2) calc(var(--f) * 2) no-repeat;
+  image-rendering: pixelated;
+  cursor: pointer;
+  animation: chibi-idle 1.2s steps(1) infinite;
+}
+
+/* Top row: her idle frames. Bottom row: her gag (a poke plays it). */
+@keyframes chibi-idle {
+  0% { background-position: 0 0; }
+  50% { background-position: calc(var(--f) * -1) 0; }
+}
+
+@keyframes chibi-gag {
+  0% { background-position: 0 calc(var(--f) * -1); }
+  50% { background-position: calc(var(--f) * -1) calc(var(--f) * -1); }
+}
+
+@keyframes chibi-hop {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 0 calc(-22 * var(--s)); }
+  60% { translate: 0 0; }
+  75% { translate: 0 calc(-8 * var(--s)); }
+}
+
+.chibi.is-gag { animation: chibi-gag 0.8s steps(1) infinite, chibi-hop 0.6s ease-out; }
+
+.chibi__say {
+  position: absolute;
+  right: calc(100% + calc(6 * var(--s)));
+  top: calc(10 * var(--s));
+  padding: calc(10 * var(--s)) calc(18 * var(--s));
+  border-radius: calc(16 * var(--s));
+  background: #fff;
+  color: var(--ink);
+  font: 800 max(calc(19 * var(--s)), 13px) / 1.4 var(--sans);
+  width: max-content;
+  max-width: calc(560 * var(--s));
+  box-shadow: 0 0 0 calc(3 * var(--s)) var(--c-strong), 0 calc(10 * var(--s)) calc(18 * var(--s)) calc(-8 * var(--s)) rgba(0, 0, 0, 0.45);
+  image-rendering: auto;
+  opacity: 0;
+  translate: calc(10 * var(--s)) 0;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+  pointer-events: none;
+}
+
+.chibi__say::after {
+  content: "";
+  position: absolute;
+  right: calc(-12 * var(--s));
+  top: 50%;
+  translate: 0 -50%;
+  border: calc(9 * var(--s)) solid transparent;
+  border-left-color: var(--c-strong);
+  border-right-width: 0;
+}
+
+.chibi__say.is-shown { opacity: 1; translate: 0 0; }
+.chibi__say .t-main { display: block; }
+/* 对照: the Japanese original, smaller, under the Chinese. */
+.chibi__say .t-sub { display: block; margin-top: calc(2 * var(--s)); color: #77737f; font-size: 0.74em; font-weight: 700; }
+
+/* OFA photo. */
+.photo { position: absolute; left: calc(1420 * var(--s)); top: calc(110 * var(--s)); z-index: 5; width: calc(300 * var(--s)); margin: 0; rotate: 5deg; transform-origin: 48% 4%; }
+.photo:hover { animation: sway 1.1s ease-in-out; }
+.photo__img { width: 100%; filter: drop-shadow(0 calc(14 * var(--s)) calc(14 * var(--s)) rgba(0, 0, 0, 0.35)); }
+.pin--photo { left: 46%; top: calc(8 * var(--s)); }
+
+/* TV anime character sheet. */
+.sheet {
+  position: absolute;
+  left: calc(770 * var(--s));
+  top: calc(615 * var(--s));
+  z-index: 5;
+  width: calc(540 * var(--s));
+  padding: 0;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 calc(18 * var(--s)) calc(30 * var(--s)) calc(-12 * var(--s)) rgba(0, 0, 0, 0.55);
+  rotate: 1.5deg;
+  cursor: zoom-in;
+  transition: rotate 0.2s ease, scale 0.2s ease;
+}
+
+.sheet:hover { rotate: 0deg; scale: 1.02; }
+.sheet__img { width: 100%; aspect-ratio: 860 / 613; object-fit: cover; object-position: top; }
+.tape--sheet-l { left: calc(-40 * var(--s)); top: calc(14 * var(--s)); rotate: -38deg; }
+.tape--sheet-r { right: calc(-40 * var(--s)); top: calc(14 * var(--s)); rotate: 38deg; }
+
+.sheet__caption {
+  position: absolute;
+  left: calc(18 * var(--s));
+  bottom: calc(-40 * var(--s));
+  padding: calc(4 * var(--s)) calc(14 * var(--s));
+  background: var(--paper);
+  font-size: max(calc(16 * var(--s)), 11px);
+  font-weight: 800;
+  box-shadow: 0 calc(4 * var(--s)) calc(8 * var(--s)) calc(-4 * var(--s)) rgba(0, 0, 0, 0.4);
+  rotate: -2deg;
+}
+
+.sheet__caption em { margin-left: calc(6 * var(--s)); color: var(--c-strong); font-style: normal; }
+
+/* Fan letter → full profile: a two-sided card (front: stamp and address;
+   back: flap and seal) that turns over on hover as the letter slides out. */
+.letter {
+  position: absolute;
+  left: calc(1430 * var(--s));
+  top: calc(520 * var(--s));
+  z-index: 5;
+  isolation: isolate;
+  width: calc(300 * var(--s));
+  text-decoration: none;
+  rotate: -4deg;
+}
+
+.letter__card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  aspect-ratio: 364 / 256;
+  transform-style: preserve-3d;
+  /* Turning back waits for the letter to go back in. */
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) 0.32s;
+}
+
+.letter__face {
+  position: absolute;
+  inset: 0;
+  background: var(--letter) center bottom / 100% 200% no-repeat #f4f1ea;
+  box-shadow: 0 calc(18 * var(--s)) calc(26 * var(--s)) calc(-12 * var(--s)) rgba(0, 0, 0, 0.55);
+  backface-visibility: hidden;
+}
+
+.letter__face--back { background-position: center top; transform: rotateY(180deg); }
+
+.letter:hover .letter__card,
+.letter:focus-visible .letter__card { transform: rotateY(180deg); transition-delay: 0s; }
+
+/* The letter inside slides up out of the envelope. */
+.letter__paper {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 6%;
+  z-index: 0;
+  height: 86%;
+  padding: calc(16 * var(--s)) calc(20 * var(--s));
+  background: repeating-linear-gradient(180deg, transparent 0 calc(30 * var(--s)), #d9e4f2 calc(30 * var(--s)) calc(32 * var(--s))) 0 calc(46 * var(--s)) / 100% 100% no-repeat, #fff;
+  box-shadow: 0 calc(6 * var(--s)) calc(14 * var(--s)) calc(-6 * var(--s)) rgba(0, 0, 0, 0.4);
+  /* Hidden while the envelope turns, so it never shows through; on the way
+     back it slides in first and only then disappears. */
+  visibility: hidden;
+  transition: translate 0.3s ease-in, visibility 0s linear 0.3s;
+}
+
+.letter__paper b { display: block; color: var(--c-strong); font: 900 calc(20 * var(--s)) / 1 var(--latin); letter-spacing: 0.2em; }
+.letter:hover .letter__paper,
+.letter:focus-visible .letter__paper {
+  visibility: visible;
+  translate: 0 -62%;
+  transition: visibility 0s linear 0.6s, translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2) 0.6s;
+}
+
+.letter__note {
+  position: absolute;
+  z-index: 2;
+  left: calc(-90 * var(--s));
+  top: calc(100% - calc(12 * var(--s)));
+  display: grid;
+  gap: calc(2 * var(--s));
+  padding: calc(16 * var(--s)) calc(22 * var(--s));
+  background: #fff7a8;
+  color: var(--ink);
+  font: 900 max(calc(26 * var(--s)), 15px) / 1.3 var(--sans);
+  box-shadow: 0 calc(10 * var(--s)) calc(18 * var(--s)) calc(-8 * var(--s)) rgba(0, 0, 0, 0.45);
+  rotate: 6deg;
+}
+
+.letter__note small { color: #6d6a58; font-size: max(calc(15 * var(--s)), 11px); font-weight: 700; }
+.pin--note { left: 50%; top: calc(-14 * var(--s)); translate: -50% 0; }
+
+/* Memo links. */
+.memos { position: absolute; left: calc(1335 * var(--s)); top: calc(900 * var(--s)); z-index: 5; display: flex; gap: calc(16 * var(--s)); }
+
+.memo {
+  display: grid;
+  place-items: center;
+  width: calc(124 * var(--s));
+  height: calc(104 * var(--s));
+  padding: calc(10 * var(--s));
+  background: #ffd1e3;
+  color: var(--ink);
+  font: 900 max(calc(20 * var(--s)), 12px) / 1.3 var(--hand);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 calc(10 * var(--s)) calc(16 * var(--s)) calc(-8 * var(--s)) rgba(0, 0, 0, 0.45);
+  transition: translate 0.15s ease, rotate 0.15s ease;
+}
+
+.memo--1 { rotate: -5deg; }
+.memo--4 { background: #ffe3b8; rotate: 4deg; }
+.memo--2 { background: #cfe9ff; rotate: -3deg; }
+.memo--3 { background: #d9f5c6; rotate: 2deg; }
+.memo:hover { translate: 0 calc(-6 * var(--s)); rotate: 0deg; }
+
+/* Full-size character sheet. */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: calc(40 * var(--s));
+  background: rgba(20, 16, 12, 0.85);
+}
+
+.viewer__img { max-width: 100%; max-height: 100%; background: #fff; }
+
+.viewer__close {
+  position: absolute;
+  top: calc(30 * var(--s));
+  right: calc(40 * var(--s));
+  width: calc(56 * var(--s));
+  height: calc(56 * var(--s));
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  font-size: calc(34 * var(--s));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.status-line {
+  position: fixed;
+  inset: 50% 0 auto;
+  margin: 0;
+  color: #fff;
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones and portrait windows: stacked, scrolling                    */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  :root { --s: min(1px, 100vw / 430); }
+  body { overflow: auto; }
+  body::after { border-width: calc(10 * var(--s)); }
+  .board { height: auto; overflow-x: clip; padding: calc(18 * var(--s)) calc(18 * var(--s)) calc(40 * var(--s)); }
+  .stage { position: relative; left: auto; top: auto; width: auto; height: auto; translate: none; display: grid; gap: calc(34 * var(--s)); }
+  .top { position: relative; inset: auto; min-height: calc(48 * var(--s)); padding-top: calc(4 * var(--s)); }
+  .brand img { width: calc(170 * var(--s)); padding: calc(7 * var(--s)) calc(10 * var(--s)); }
+  .lang-switch {
+    position: fixed;
+    top: max(calc(22 * var(--s)), env(safe-area-inset-top));
+    right: max(calc(18 * var(--s)), env(safe-area-inset-right));
+  }
+  .lang-switch button { min-width: calc(40 * var(--s)); min-height: calc(34 * var(--s)); padding: 0 calc(10 * var(--s)); font-size: calc(14 * var(--s)); }
+
+  .poster { left: 0; right: 0; top: calc(70 * var(--s)); width: auto; height: calc(470 * var(--s)); rotate: -2deg; }
+  .poster__romaji { font-size: calc(120 * var(--s)); }
+  .figure { position: relative; left: auto; bottom: auto; width: auto; height: calc(540 * var(--s)); margin: calc(-10 * var(--s)) auto 0; }
+  .namecard { position: relative; left: auto; top: auto; width: auto; margin-top: calc(-40 * var(--s)); }
+  .namecard__name { font-size: calc(54 * var(--s)); }
+  .namecard__no { font-size: calc(26 * var(--s)); }
+  .namecard__icon { width: calc(64 * var(--s)); height: calc(64 * var(--s)); }
+  .namecard__body { padding: calc(16 * var(--s)) calc(20 * var(--s)) calc(22 * var(--s)); }
+  .birthday { right: calc(-6 * var(--s)); }
+  .chibi { --f: calc(96 * var(--s)); left: auto; right: calc(4 * var(--s)); top: calc(430 * var(--s)); }
+  .chibi__say { font-size: calc(15 * var(--s)); max-width: calc(100vw - calc(150 * var(--s))); }
+  .photo { position: relative; left: auto; top: auto; width: 62%; margin: 0 auto; }
+  .sheet { position: relative; left: auto; top: auto; width: 100%; }
+  .letter { position: relative; left: auto; top: auto; width: 66%; margin: calc(80 * var(--s)) 0 calc(70 * var(--s)) 26%; }
+  .letter__note { left: -24%; font-size: calc(20 * var(--s)); }
+  .memos { position: relative; left: auto; top: auto; justify-content: center; flex-wrap: wrap; gap: calc(14 * var(--s)); }
+  .memo { width: calc(112 * var(--s)); height: calc(86 * var(--s)); font-size: calc(17 * var(--s)); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .figure__img { transition: none; translate: none; }
+  .chibi,
+  .chibi.is-gag,
+  .namecard:hover,
+  .photo:hover,
+  .letter:hover { animation: none; }
+  .letter__paper,
+  .letter__card { transition: none; }
+}
+
+/* Clickable IMAGE COLOR strip: copy official penlight hex with a soft glow. */
+.colour.is-copyable {
+  position: relative;
+  cursor: pointer;
+  border-radius: calc(8 * var(--s));
+  transition: background-color 0.2s ease;
+}
+
+.colour.is-copyable:hover {
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+
+.colour.is-copied .colour__swatch {
+  box-shadow: 0 0 0 calc(3 * var(--s)) #fff, 0 0 calc(16 * var(--s)) var(--c);
+  transform: scale(1.12);
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.colour.is-copied::after {
+  content: attr(data-copied);
+  position: absolute;
+  right: calc(8 * var(--s));
+  top: 50%;
+  translate: 0 -50%;
+  padding: calc(3 * var(--s)) calc(10 * var(--s));
+  border-radius: 999px;
+  background: var(--c-strong);
+  color: #fff; /* --c-strong is always dark enough for white text */
+  font: 800 max(calc(13 * var(--s)), 11px) / 1.3 var(--sans);
+  white-space: nowrap;
+  box-shadow: 0 calc(6 * var(--s)) calc(14 * var(--s)) calc(-4 * var(--s)) rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}

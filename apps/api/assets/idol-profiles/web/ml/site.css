@@ -1,0 +1,1278 @@
+/*
+ * Million Live! profile — "开演前的剧场" (a theater just before curtain-up).
+ * An original take on the MLTD look: red velvet, gold, marquee lights and a
+ * theater ticket. Every decoration is CSS or a small local SVG; no web fonts
+ * or background photos are downloaded.
+ */
+
+:root {
+  --red: #c8000a;
+  --red-dk: #8e0009;
+  --red-deep: #5c0006;
+  --gold-d: #be6e2b;
+  --gold-m: #edd09b;
+  --gold-l: #fcf3de;
+  --cream: #fff4d9;
+  --paper: #fff7e6;
+  --ink: #4a0a0e;
+  --attr: #ea5b76; /* replaced per attribute */
+  --attr-ink: #ffffff;
+  --gold-grad: linear-gradient(90deg, var(--gold-d), var(--gold-m) 30%, var(--gold-l) 50%, var(--gold-m) 70%, var(--gold-d));
+  --font: "PingFang SC", "Hiragino Sans GB", "Hiragino Sans", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --font-jp: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", var(--font);
+  --font-display: "Arial Black", "Helvetica Neue", Arial, var(--font);
+}
+
+body[data-attr="Fairy"] { --attr: #0074b3; }
+body[data-attr="Angel"] { --attr: #f2a900; --attr-ink: #3a2200; }
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+html.is-locked { overflow: hidden; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--cream);
+  font-family: var(--font);
+  line-height: 1.6;
+  background-color: var(--red);
+  /* Velvet: soft vertical folds over a red base. */
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 70, 60, 0.18), transparent 60%),
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0.16) 0 6px, rgba(255, 255, 255, 0.04) 14px,
+      rgba(0, 0, 0, 0.12) 26px, rgba(0, 0, 0, 0.18) 34px),
+    linear-gradient(180deg, var(--red-dk), var(--red) 40%, var(--red-dk));
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 3px; }
+
+[lang="ja"] {
+  font-family: var(--font-jp);
+  word-break: auto-phrase; /* break Japanese between phrases (Chrome 119+) */
+}
+
+/* ------------------------------------------------------------------ */
+/* Curtain-up: two velvet panels slide away once the page is ready.    */
+/* ------------------------------------------------------------------ */
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  pointer-events: none;
+}
+
+.curtain__panel {
+  flex: 1;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0.28) 0 10px, rgba(255, 255, 255, 0.06) 22px,
+      rgba(0, 0, 0, 0.2) 38px, rgba(0, 0, 0, 0.3) 48px),
+    linear-gradient(180deg, #6e0008, #b5000a 45%, #6e0008);
+  transition: transform 1.1s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.curtain__panel:nth-child(1) { box-shadow: inset -18px 0 30px rgba(0, 0, 0, 0.45); }
+.curtain__panel:nth-child(2) { box-shadow: inset 18px 0 30px rgba(0, 0, 0, 0.45); }
+
+.is-open .curtain__panel:nth-child(1) { transform: translateX(-102%); }
+.is-open .curtain__panel:nth-child(2) { transform: translateX(102%); }
+
+.curtain__status {
+  position: absolute;
+  inset: auto 0 45%;
+  text-align: center;
+  color: var(--gold-m);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.5em;
+  transition: opacity 0.3s;
+}
+
+.is-open .curtain__status { opacity: 0; }
+
+/* ------------------------------------------------------------------ */
+/* Header: official logo, drape and marquee sign                      */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  padding: 14px 18px;
+}
+
+.site-header img {
+  width: 150px;
+  height: auto;
+  font-size: 0; /* if the logo fails to load, don't paint its alt text over the sign */
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.valance {
+  position: relative;
+  z-index: 20;
+  height: 96px;
+  background: url("/web/ml/valance.svg") center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 10px 10px rgba(40, 0, 0, 0.35));
+}
+
+.marquee {
+  position: relative;
+  z-index: 25; /* hangs in front of the drape */
+  display: grid;
+  justify-items: center;
+  margin: -30px auto 0;
+  padding: 0 16px;
+}
+
+.marquee__sign {
+  position: relative;
+  padding: 18px 46px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2a0306, #150103);
+  box-shadow:
+    0 0 0 3px var(--gold-d),
+    0 0 0 6px #3b0507,
+    0 0 0 8px var(--gold-m),
+    0 18px 30px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+/* Bulbs along the sign's top and bottom edges. */
+.marquee__sign::before,
+.marquee__sign::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 10px;
+  background: radial-gradient(circle, rgba(255, 236, 190, 0.9) 0 1px, rgba(224, 170, 80, 0.55) 1.6px, rgba(224, 170, 80, 0) 3px) 0 0 / 14px 10px repeat-x;
+  opacity: 0.7;
+  animation: bulbs 4s ease-in-out infinite;
+}
+
+.marquee__sign::before { top: 4px; }
+.marquee__sign::after { bottom: 4px; animation-delay: -0.8s; }
+
+/* A slow, faint shimmer rather than chasing lights. */
+@keyframes bulbs {
+  50% { opacity: 0.45; }
+}
+
+.marquee__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  line-height: 1.1;
+  padding-left: 0.32em;
+  background: linear-gradient(180deg, var(--gold-l), var(--gold-m) 45%, var(--gold-d) 55%, var(--gold-m));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.marquee__sub {
+  margin: 4px 0 0;
+  color: var(--gold-m);
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+}
+
+/* 中 / 日: swaps texts in place instead of stacking both languages. */
+.lang-switch {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 30;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid rgba(237, 208, 155, 0.7);
+  border-radius: 999px;
+  background: rgba(40, 0, 3, 0.55);
+}
+
+.lang-switch button {
+  white-space: nowrap;
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold-m);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--gold-grad);
+  color: var(--red-deep);
+}
+
+/* ------------------------------------------------------------------ */
+/* Stage                                                              */
+/* ------------------------------------------------------------------ */
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(20px, 3vw, 48px);
+  width: min(100%, max(1240px, 88vw));
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 40px) 72px;
+}
+
+.stage__left {
+  position: sticky;
+  top: 0;
+  height: min(100vh, 980px);
+  min-height: 560px;
+  overflow: hidden; /* the portrait runs past the bottom and is clipped there */
+  container-type: size; /* lets the serif size itself from the stage height */
+  --serif-room: 56cqh;
+}
+
+/* Spotlight cone and the pool of light it leaves on the floor. */
+.stage__light {
+  position: absolute;
+  inset: 0 6% 0;
+  background:
+    radial-gradient(60% 12% at 50% 94%, rgba(255, 238, 200, 0.42), transparent 70%),
+    conic-gradient(from 168deg at 50% -4%, transparent 0deg, rgba(255, 240, 210, 0.2) 6deg, rgba(255, 240, 210, 0.08) 18deg, transparent 24deg);
+  pointer-events: none;
+}
+
+/* Footlight haze at the bottom of the stage instead of a floor slab. */
+.stage__floor {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  z-index: 2;
+  height: 22%;
+  background:
+    radial-gradient(55% 70% at 50% 100%, rgba(255, 214, 160, 0.28), transparent 70%),
+    linear-gradient(180deg, rgba(140, 0, 9, 0), rgba(120, 0, 8, 0.75) 70%, rgba(110, 0, 8, 0.95));
+  pointer-events: none;
+}
+
+.idol-figure {
+  position: absolute;
+  inset: 0 0 -12%; /* the art is cropped at the legs: push that edge off-stage */
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.idol-figure img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 14px 18px rgba(30, 0, 0, 0.45));
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 96%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.idol-figure img.is-loaded { opacity: 1; }
+
+/* Hanging gold-framed banner with the idol's line, read top to bottom. */
+.serif-banner {
+  position: absolute;
+  display: grid;
+  top: 9%;
+  right: 2%;
+  z-index: 3;
+  margin: 0;
+  padding: 16px 10px 22px;
+  border: 1px solid rgba(237, 208, 155, 0.7);
+  background: linear-gradient(180deg, rgba(60, 0, 4, 0.72), rgba(110, 0, 8, 0.6));
+  box-shadow: 0 0 0 4px rgba(60, 0, 4, 0.35), 0 12px 24px rgba(0, 0, 0, 0.35);
+  writing-mode: vertical-rl;
+  color: var(--gold-l);
+  /* Each stored line is one column. The font shrinks for long lines so a
+     line never wraps and strands a single character in its own column. */
+  font-size: clamp(13px, calc(var(--serif-room) / (var(--serif-len, 10) * 1.12)), 28px);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+
+/* One stored line per column; never wrap inside a line. */
+.serif-banner__text {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.serif-banner__text span {
+  display: block;
+  white-space: nowrap;
+}
+
+.serif-banner[data-view="cn"] [lang="ja"],
+.serif-banner[data-view="jp"] [lang="zh-CN"] { visibility: hidden; }
+
+.serif-banner__text[lang="ja"] { font-weight: 700; }
+
+.serif-banner__toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.serif-banner::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--gold-m);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ticket                                                             */
+/* ------------------------------------------------------------------ */
+
+.stage__right {
+  display: grid;
+  align-content: start;
+  gap: 30px;
+  min-width: 0;
+  padding-top: 18px;
+}
+
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  color: var(--ink);
+  filter: drop-shadow(0 18px 24px rgba(40, 0, 0, 0.45));
+  transform: rotate(-1.2deg);
+}
+
+/* Each half carries a half-moon notch on its outer edge, like a real ticket. */
+.ticket__main {
+  position: relative;
+  padding: 26px 30px 26px 34px;
+  border-radius: 6px 0 0 6px;
+  background:
+    linear-gradient(var(--attr), var(--attr)) left top / 100% 8px no-repeat,
+    radial-gradient(circle at 0 50%, transparent 14px, var(--paper) 15px);
+}
+
+.ticket__main::after {
+  /* perforation between the ticket and its stub */
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: -1px;
+  border-right: 2px dashed rgba(74, 10, 14, 0.35);
+}
+
+.ticket__stub {
+  display: grid;
+  align-content: space-between;
+  justify-items: center;
+  padding: 18px 8px;
+  border-radius: 0 6px 6px 0;
+  background:
+    linear-gradient(var(--attr), var(--attr)) left top / 100% 8px no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 14px, var(--paper) 15px);
+  text-align: center;
+}
+
+.ticket__admit {
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: var(--red-dk);
+}
+
+.ticket__no {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.ticket__no strong {
+  display: block;
+  font-size: 22px;
+  color: var(--red);
+}
+
+.ticket__bars {
+  width: 56px;
+  height: 34px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px);
+  opacity: 0.75;
+}
+
+.ticket__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--gold-d);
+}
+
+.attr-badge {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--attr);
+  color: var(--attr-ink);
+  letter-spacing: 0.12em;
+}
+
+.copy {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--red);
+  background: rgba(200, 0, 10, 0.06);
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.copy > span {
+  display: block;
+  text-wrap: balance; /* short lines: no lone character on a last line */
+}
+
+.copy .t-sub {
+  margin: 1px 0 6px;
+  color: rgba(74, 10, 14, 0.58);
+  font-size: 0.62em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.copy .t-sub:last-child { margin-bottom: 0; }
+
+.name-read {
+  margin: 0;
+  color: var(--gold-d);
+  font-size: 14px;
+  letter-spacing: 0.3em;
+}
+
+.name {
+  margin: 2px 0 0;
+  text-wrap: balance;
+  font-size: clamp(42px, 5.4vw, 66px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: var(--red-dk);
+}
+
+.name-romaji {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  color: rgba(74, 10, 14, 0.6);
+}
+
+.cv {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.cv b {
+  padding: 1px 8px;
+  border: 1px solid var(--gold-d);
+  border-radius: 4px;
+  color: var(--gold-d);
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Playbill sections                                                  */
+/* ------------------------------------------------------------------ */
+
+.sec-title {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--gold-l);
+}
+
+.sec-title::after {
+  content: "";
+  width: 220px;
+  height: 18px;
+  background: url("/web/ml/divider.svg") left center / contain no-repeat;
+}
+
+.sec-title small {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--gold-m);
+}
+
+.playbill {
+  padding: 24px clamp(18px, 2.4vw, 30px) 18px;
+  border: 1px solid rgba(237, 208, 155, 0.4);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(40, 0, 3, 0.5), rgba(70, 0, 6, 0.35));
+  box-shadow: inset 0 0 0 4px rgba(40, 0, 3, 0.2);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  margin: 0;
+}
+
+.pf-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.pf-item dt {
+  flex-shrink: 0;
+  color: var(--gold-m);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* dotted leader between the label and its value */
+.pf-item::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 2px dotted rgba(237, 208, 155, 0.35);
+  transform: translateY(-4px);
+}
+
+.pf-item dd {
+  order: 2;
+  margin: 0;
+  max-width: 62%;
+  color: var(--cream);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ticket-shaped links                                                */
+/* ------------------------------------------------------------------ */
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 22px;
+  color: var(--red-deep);
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background:
+    radial-gradient(circle at 0 50%, transparent 9px, var(--gold-m) 10px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 9px, var(--gold-m) 10px) right / 51% 100% no-repeat;
+  transition: transform 0.18s, filter 0.18s;
+}
+
+.link::after { content: "→"; font-family: Arial, sans-serif; }
+
+.link:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+.link.is-primary {
+  color: var(--gold-l);
+  background:
+    radial-gradient(circle at 0 50%, transparent 9px, var(--red-dk) 10px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 9px, var(--red-dk) 10px) right / 51% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(237, 208, 155, 0.6);
+}
+
+/* ------------------------------------------------------------------ */
+/* Stage screen (card slider)                                         */
+/* ------------------------------------------------------------------ */
+
+.screen {
+  position: relative;
+  padding: 12px;
+  border-radius: 12px;
+  background: #1a0204;
+  box-shadow: 0 0 0 3px var(--gold-d), 0 0 0 6px #3b0507, 0 0 0 8px var(--gold-m), 0 18px 30px rgba(0, 0, 0, 0.4);
+}
+
+.screen__viewport {
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  border-radius: 6px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.screen__track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.45s ease;
+  will-change: transform;
+}
+
+.screen__slide {
+  flex: 0 0 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.screen__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screen__nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 244, 217, 0.9);
+  color: var(--red-dk);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.screen__nav.is-prev { left: 20px; }
+.screen__nav.is-next { right: 20px; }
+
+.screen__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.screen__dot {
+  width: 30px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(255, 244, 217, 0.25);
+  cursor: pointer;
+}
+
+.screen__dot[aria-current="true"] { background: var(--gold-m); }
+
+
+/* ------------------------------------------------------------------ */
+/* Lightbox                                                           */
+/* ------------------------------------------------------------------ */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: 56px 64px;
+  background: rgba(20, 0, 2, 0.94);
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  user-select: none;
+}
+
+.lightbox__btn {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 244, 217, 0.9);
+  color: var(--red-dk);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox__btn.is-close { top: 16px; right: 16px; }
+.lightbox__btn.is-prev { left: 14px; top: 50%; transform: translateY(-50%); }
+.lightbox__btn.is-next { right: 14px; top: 50%; transform: translateY(-50%); }
+
+.lightbox__count {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--gold-m);
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones                                                             */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 860px) {
+  .site-header img { width: 118px; }
+
+  .valance { height: 64px; }
+
+  .marquee { margin-top: -14px; }
+
+  .marquee__sign { padding: 16px 30px 14px; }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: clip;
+    gap: 0;
+    padding-top: 8px;
+  }
+
+  .stage__left {
+    position: relative;
+    height: min(118vw, 74svh);
+    min-height: 420px;
+  }
+
+  .stage__left { --serif-room: 74cqh; }
+
+  .serif-banner { top: 3%; right: 0; padding: 10px 7px 16px; }
+
+  .stage__right { gap: 24px; padding-top: 0; margin-top: -42px; position: relative; z-index: 4; }
+
+  .ticket { grid-template-columns: minmax(0, 1fr) 64px; transform: rotate(-0.8deg); }
+
+  .ticket__main { padding: 20px 18px 20px 24px; }
+
+  .ticket__admit { font-size: 11px; }
+
+  .ticket__bars { width: 40px; }
+
+  .name { font-size: clamp(36px, 11vw, 48px); }
+
+  .profile-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .pf-item { padding: 7px 0; }
+
+  .links { grid-template-columns: minmax(0, 1fr); }
+
+  .screen__nav { display: none; }
+
+  .lightbox { padding: 56px 8px 64px; }
+
+  .lightbox__btn.is-prev,
+  .lightbox__btn.is-next { top: auto; bottom: 8px; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain { display: none; }
+
+  .marquee__sign::before,
+  .marquee__sign::after { animation: none; }
+
+  *,
+  *::before,
+  *::after { transition: none !important; }
+}
+
+.screen__viewport.is-dragging { cursor: grabbing; }
+.screen__slide img { -webkit-user-drag: none; pointer-events: none; }
+
+/* ------------------------------------------------------------------ */
+/* Curtain-up, take two: house lights down behind the velvet, gold     */
+/* fringe on the panels; once they part the lights come up, the        */
+/* spotlight swells and the idol steps forward.                        */
+/* ------------------------------------------------------------------ */
+
+.curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 40% 62%, rgba(40, 0, 2, 0.5), rgba(8, 0, 0, 0.9) 70%);
+  transition: opacity 0.8s 0.45s ease;
+}
+
+.curtain.is-open::before { opacity: 0; }
+
+.curtain__panel { position: relative; z-index: 1; }
+
+.curtain__panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  background:
+    repeating-linear-gradient(90deg, #f3d48f 0 3px, #b07a22 3px 6px) bottom / 100% 16px no-repeat,
+    linear-gradient(180deg, #f6dc9d, #a8721c) top / 100% 10px no-repeat;
+  box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.curtain__status { z-index: 2; }
+
+@keyframes ml-lights {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ml-enter {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.curtain-up .stage__light { animation: ml-lights 1.4s 0.5s both; }
+
+.curtain-up .idol-figure img.is-loaded { animation: ml-enter 1s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* The stage fits the first screen under the header, so the portrait's
+   faded lower edge and the footlight haze are seen instead of the
+   viewport cutting her off mid-leg. */
+.stage__left {
+  top: 12px;
+  height: clamp(520px, calc(100svh - 220px), 980px);
+}
+
+@media (max-width: 860px) {
+  .stage__left { top: 0; height: min(118vw, 74svh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain-up .stage__light,
+  .curtain-up .idol-figure img.is-loaded { animation: none; }
+}
+
+/* Footlight glow only: the dark wash under the portrait drew a box with
+   straight sides against the lighter curtain. A soft warm pool, faded at
+   the sides, and the portrait's own fade carry the edge instead. */
+.stage__floor {
+  height: 26%;
+  background: radial-gradient(50% 80% at 50% 100%, rgba(255, 210, 150, 0.22), transparent 72%);
+}
+
+.idol-figure img {
+  -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 66%, transparent 92%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Portrait placement. The art ends at the knees, so the figure sits   */
+/* low enough that the cut is below the stage's bottom edge, and the   */
+/* stage's bottom edge is the bottom of the screen: it stays in place  */
+/* (sticky at its own starting height) while the right column scrolls. */
+/* --stage-top is measured by app.js.                                  */
+/* ------------------------------------------------------------------ */
+
+.stage__left {
+  overflow: hidden;
+  top: var(--stage-top, 205px);
+  height: calc(100svh - var(--stage-top, 205px));
+  min-height: 480px;
+}
+
+.idol-figure { inset: 0 0 -12%; }
+
+.idol-figure img {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.stage__floor { display: none; }
+
+@media (max-width: 860px) {
+  .stage__left { top: 0; height: min(118vw, 74svh); min-height: 420px; }
+}
+
+/* The stage container ends flush with the page so the sticky portrait
+   keeps its bottom edge on the screen's bottom even at the very end;
+   the breathing room under the content moves to the right column. */
+@media (min-width: 861px) {
+  .stage { padding-bottom: 0; }
+  .stage__right { padding-bottom: 72px; }
+}
+
+/* Most portraits are cut at the left (some at the right) edge of the
+   source art. Fade both sides so a cut twin-tail or arm dissolves into
+   the curtain instead of ending in a vertical line; art that already
+   has transparent margins is unaffected. */
+.idol-figure img {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 88%, transparent 100%);
+}
+
+/* Full-body portraits (full.webp): the whole figure stands on the stage,
+   feet just above the screen's bottom over the spotlight's pool. The
+   older knee-length art (fallback, .is-cropped) keeps the cut below the
+   stage edge and its sides faded. */
+.idol-figure { inset: 2% 0 3%; }
+
+.idol-figure img {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.idol-figure:has(img.is-cropped) { inset: 0 0 -12%; }
+
+.idol-figure img.is-cropped {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 88%, transparent 100%);
+}
+
+/* Keep the full figure clear of the hanging line banner on the right. */
+.idol-figure { padding-right: 20%; }
+.idol-figure:has(img.is-cropped) { padding-right: 0; }
+
+@media (max-width: 860px) {
+  .idol-figure { padding-right: 24%; }
+  .stage__right { margin-top: -6px; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Portrait: close-up by default, like the official page. The full art */
+/* is zoomed to head-to-thigh, cut by the screen's bottom and free to  */
+/* spill sideways behind the ticket; 全身 zooms out to the whole figure */
+/* standing on a soft contact shadow. No spotlight.                    */
+/* ------------------------------------------------------------------ */
+
+body { overflow-x: clip; }
+
+.stage__light,
+.idol-figure::after { display: none; }
+
+.stage__left { overflow: visible clip; }
+.stage__right { position: relative; z-index: 3; }
+
+.idol-figure {
+  --zoom: 2.18;
+  inset: 0 0 auto;
+  height: 98%;
+  padding-right: 6%;
+  align-items: flex-end;
+  transform: scale(var(--zoom));
+  transform-origin: 46% 3%;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.stage__left.is-full .idol-figure { --zoom: 1.06; }
+
+/* Pin the close-up to the top even when a wide pose is width-limited. */
+.idol-figure img { object-position: center top; }
+.stage__left.is-full .idol-figure img,
+.idol-figure img.is-cropped { object-position: center bottom; }
+
+.idol-figure::before {
+  content: "";
+  position: absolute;
+  left: 45%;
+  bottom: -0.6%;
+  width: 44%;
+  height: 3%;
+  background: radial-gradient(closest-side, rgba(40, 0, 3, 0.55), transparent);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.stage__left.is-full .idol-figure::before { opacity: 1; transition-delay: 0.35s; }
+
+/* 全身 / 特写 button: a gold token at the stage's bottom left. */
+.view-toggle {
+  position: absolute;
+  left: 4%;
+  bottom: 28px;
+  z-index: 5;
+  width: 74px;
+  height: 74px;
+  border: 2px solid var(--gold-l);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1c8, #e2b45a 55%, #a9741f);
+  color: var(--red-deep);
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 0 4px rgba(60, 0, 4, 0.35), 0 10px 20px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.view-toggle:hover { transform: scale(1.06) rotate(-6deg); }
+.view-toggle[hidden] { display: none; }
+
+/* Fallback art (knee length): the cut stays below the stage edge. */
+.idol-figure:has(img.is-cropped) {
+  inset: 0 0 -12%;
+  height: auto;
+  padding-right: 0;
+  transform: none;
+}
+
+.idol-figure:has(img.is-cropped)::before { display: none; }
+.stage__left:has(img.is-cropped) { overflow: hidden; }
+
+@media (max-width: 860px) {
+  .idol-figure { --zoom: 1.92; padding-right: 14%; }
+  .view-toggle { width: 58px; height: 58px; font-size: 14px; bottom: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idol-figure { transition: none; }
+}
+
+/* ================================================================== */
+/* Official Million Live! touches (assets from the official site,      */
+/* images/ml/site/official): attribute icons, the gold ribbon title,   */
+/* the theater's seat row in the idol's attribute colour, sparkles.    */
+/* ================================================================== */
+
+body { --attr-icon: url("/images/ml/site/official/icon-princess.webp"); --seats: url("/images/ml/site/official/seats-princess.webp"); }
+body[data-attr="Princess"] { --attr: #f0257f; }
+body[data-attr="Fairy"] { --attr-icon: url("/images/ml/site/official/icon-fairy.webp"); --seats: url("/images/ml/site/official/seats-fairy.webp"); }
+body[data-attr="Angel"] { --attr-icon: url("/images/ml/site/official/icon-angel.webp"); --seats: url("/images/ml/site/official/seats-angel.webp"); }
+
+/* Attribute badge: the official icon in a white disc, then the name. */
+.attr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 4px;
+  font-weight: 800;
+}
+
+.attr-badge::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff var(--attr-icon) center / 74% no-repeat;
+}
+
+/* Title: the official gold ribbon frame instead of a plaque. */
+.marquee__sign {
+  display: grid;
+  place-content: center;
+  width: min(440px, 80vw);
+  aspect-ratio: 1200 / 271;
+  padding: 0 0 6px;
+  border-radius: 0;
+  background: url("/images/ml/site/official/ribbon.webp") center / contain no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+}
+
+.marquee__sign::before,
+.marquee__sign::after { display: none; }
+
+.marquee__title { font-size: clamp(28px, 3.6vw, 42px); }
+.marquee__sub { margin-top: 2px; font-size: 10px; }
+
+
+/* The front row of seats closes the page: it rises over the bottom of
+   the stage, as if the stage were seen from the stalls. */
+.audience {
+  position: relative;
+  z-index: 6;
+  height: 88px;
+  margin-top: -64px;
+  background: var(--seats) center bottom / auto 88px repeat-x;
+  filter: drop-shadow(0 -8px 14px rgba(40, 0, 3, 0.45));
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .audience { height: 60px; margin-top: -30px; background-size: auto 60px; }
+}
+
+/* Keep 全身 / 特写 clear of the seat row at the end of the page. */
+@media (min-width: 861px) {
+  .view-toggle { bottom: 96px; }
+}
+
+@media (min-width: 1600px) {
+  .stage { gap: clamp(48px, 3vw, 108px); }
+  .ticket__main { padding-inline: clamp(32px, 2.4vw, 88px); }
+  .name { font-size: clamp(66px, 4vw, 120px); }
+  .pf-item dd { font-size: clamp(16px, 1vw, 30px); }
+  .pf-item dt { font-size: clamp(13px, .8vw, 23px); }
+}
+
+/* Birthday: a gold ribbon tag on the ticket. */
+.birthday-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 8px 0 0;
+  padding: 3px 14px 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold-l), var(--gold-m));
+  color: var(--red-deep);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px -4px rgba(120, 0, 8, 0.6);
+}
+
+.birthday-badge::before { content: "♛"; }
+
+/* Center vertical CJK punctuation along the column axis. */
+.serif-banner .vp-sideways {
+  font-style: normal;
+  font-family: "Yu Gothic", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+  text-orientation: sideways;
+  letter-spacing: 0;
+}
+
+.serif-banner .vp-punct {
+  font-style: normal;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  text-orientation: upright;
+  font-feature-settings: "vert" 0;
+  letter-spacing: 0;
+}
+
+.serif-banner .vp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: horizontal-tb;
+  width: 1em;
+  height: 1em;
+  font-style: normal;
+  font-family: "Microsoft YaHei", "PingFang SC", "Yu Gothic", "Noto Sans SC", sans-serif;
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.serif-banner .vp-mark--pair {
+  font-size: 0.88em;
+  letter-spacing: -0.06em;
+}
+
+.serif-banner .vp-bracket {
+  font-style: normal;
+  font-family: "Yu Gothic", "Microsoft JhengHei", "Hiragino Kaku Gothic ProN", sans-serif;
+  text-orientation: mixed;
+  letter-spacing: 0;
+}
+
+/* Attribute badge click -> delicate Papillon butterflies. */
+.attr-badge.is-interactive {
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.attr-badge.is-interactive:hover {
+  transform: translateY(-1px) scale(1.04);
+  filter: brightness(1.08);
+}
+
+.ml-papillon {
+  position: absolute;
+  z-index: 8;
+  width: 24px;
+  height: 18px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(40, 0, 4, 0.35));
+  animation: ml-papillon-fly 1.5s var(--bf-delay, 0s) cubic-bezier(0.2, 0.65, 0.3, 1) forwards;
+}
+
+.ml-papillon svg {
+  width: 100%;
+  height: 100%;
+  animation: ml-wing-flap 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes ml-papillon-fly {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.5) rotate(-8deg); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--bf-dx, 40px), var(--bf-dy, -90px)) scale(1.05) rotate(14deg); }
+}
+
+@keyframes ml-wing-flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.45); }
+}

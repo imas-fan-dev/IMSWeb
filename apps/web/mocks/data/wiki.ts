@@ -216,6 +216,14 @@ export function makeWikiPublicStories(
       },
     ],
     categories: [{ name: "主线", cards: [makeWikiPublicStoryCard()] }],
+    hasIdolProfile: true,
+    idolProfileMembers: [
+      {
+        name: "一之濑志希",
+        agencyCode: "cg",
+        color: "#a01b50",
+      },
+    ],
     ...overrides,
   }
 }

@@ -69,6 +69,8 @@ const emptyWikiStories = {
   },
   categories: [],
   relatedEntries: [],
+  hasIdolProfile: false,
+  idolProfileMembers: [],
 } as const
 
 describe("Alova client cache policy", () => {

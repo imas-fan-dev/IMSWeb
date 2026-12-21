@@ -61,6 +61,7 @@ import { registerPlatformProfileRoutes } from "@/domains/identity/platform-profi
 import { registerSiteRoutes } from "@/domains/delivery/site/routes";
 import { registerSitePackageRoutes } from "@/domains/delivery/site-packages/routes";
 import { registerWikiRoutes } from "@/domains/content/wiki/routes";
+import { registerIdolProfileRoutes } from "@/domains/content/idol-profiles/routes";
 
 export interface AppEnvironment {
     Bindings: object;
@@ -309,6 +310,8 @@ export function createHonoApp<
     registerSitePackageRoutes(app);
     registerSiteRoutes(app);
     registerWikiRoutes(app, (c) => c.get("services"));
+    // 个人介绍（/idols）挂在 wiki 之后；其中的通配路由只匹配 /idols 前缀。
+    registerIdolProfileRoutes(app, (c) => c.get("services"));
 
     // 站点分享页（不在 apiPath 下）：动态路径没法预渲染，所以在 Hono 层接住，
     // 由 handler 往 SPA 空壳里注入逐页 OGP 标签。必须排在 notFound 之前。

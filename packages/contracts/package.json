@@ -27,6 +27,26 @@
         "default": "./dist/cjs/wiki.js"
       }
     },
+    "./idol-profiles": {
+      "import": {
+        "types": "./dist/esm/idol-profiles.d.ts",
+        "default": "./dist/esm/idol-profiles.js"
+      },
+      "require": {
+        "types": "./dist/cjs/idol-profiles.d.ts",
+        "default": "./dist/cjs/idol-profiles.js"
+      }
+    },
+    "./idol-profiles/runtime": {
+      "import": {
+        "types": "./dist/esm/idol-profiles-runtime.d.ts",
+        "default": "./dist/esm/idol-profiles-runtime.js"
+      },
+      "require": {
+        "types": "./dist/cjs/idol-profiles-runtime.d.ts",
+        "default": "./dist/cjs/idol-profiles-runtime.js"
+      }
+    },
     "./catalog": {
       "import": {
         "types": "./dist/esm/catalog.d.ts",

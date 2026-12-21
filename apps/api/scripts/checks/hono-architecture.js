@@ -173,6 +173,7 @@ const databaseLayout = new Map([
             "admin-account-repository.ts",
             "audit-repository.ts",
             "backoffice-auth-repository.ts",
+            "catalog-character-profile-repository.ts",
             "core-repository.ts",
             "editorial-repository.ts",
             "event-repository.ts",
@@ -240,6 +241,14 @@ const singleCapabilityRepositories = new Map([
     ],
     ["catalog-repository.ts", ["SqlCatalogRepository", "CatalogRepository", "catalog"]],
     [
+        "catalog-character-profile-repository.ts",
+        [
+            "SqlCatalogCharacterProfileRepository",
+            "IdolProfileRepository",
+            "idol-profiles",
+        ],
+    ],
+    [
         "reaction-repository.ts",
         ["SqlReactionRepository", "ReactionRepository", "namecards"],
     ],
@@ -289,6 +298,10 @@ const portContracts = new Map([
     ["email.ts", ["PlatformEmailConfiguration", "EmailServices"]],
     ["oauth.ts", ["PlatformOAuthClient", "OAuthServices"]],
     ["http.ts", ["StaticAssets", "UploadParser", "HttpServices"]],
+    [
+        "idol-profile-templates.ts",
+        ["IdolProfileTemplateStore", "IdolProfileTemplateServices"],
+    ],
     ["media.ts", ["ImageProcessor", "MediaServices"]],
     [
         "object-storage.ts",
@@ -328,6 +341,7 @@ const portContracts = new Map([
     ["repositories/namecard-units.ts", ["NamecardUnitRepository"]],
     ["repositories/namecard-tags.ts", ["NamecardTagRepository"]],
     ["repositories/catalog.ts", ["CatalogRepository"]],
+    ["repositories/idol-profiles.ts", ["IdolProfileRepository"]],
     ["repositories/station-messages.ts", ["StationMessageRepository"]],
     ["repositories/fudaba-review-policy.ts", ["FudabaReviewPolicy"]],
     [
@@ -623,6 +637,7 @@ const domainSections = new Map([
             "homepage-links",
             "birthdays",
             "brand-assets",
+            "idol-profiles",
         ],
     ],
     ["community", ["fudaba", "namecards"]],
@@ -665,6 +680,7 @@ function domainDirectory(domain) {
 const validatedRequestDomains = new Set([
     "birthdays",
     "about",
+    "idol-profiles",
     "policy",
     "admin-accounts",
     "audit",

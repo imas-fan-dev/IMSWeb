@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f8">
+  <meta name="description" content="876 PRODUCTION / Dearly Stars 偶像资料">
+  <title>IDOL PROFILE | 876 PRODUCTION</title>
+  <link rel="stylesheet" href="/web/876/site.css?v=20261214b">
+  <link rel="stylesheet" href="/web/common/profile-navigation.css?v=1">
+  <script src="/web/common/profile-navigation.js?v=1" defer></script>
+  <script src="/web/common/archive.js?v=20261214c" defer></script>
+  <script src="/web/876/app.js?v=20261214b" defer></script>
+</head>
+<body>
+  <div class="room" id="room" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="top__brand" href="/" data-info-home-link title="返回交流站主页">
+      <img src="/images/876/common/logo.webp" alt="876 production" width="720" height="398">
+    </a>
+    <div class="top__tools">
+      <button type="button" class="daynight" id="dayNight" aria-pressed="false" title="切换白天 / 夜晚">
+        <span class="daynight__sun" aria-hidden="true">☀</span><span class="daynight__moon" aria-hidden="true">☾</span>
+      </button>
+      <div class="lang-switch" role="group" aria-label="显示语言">
+        <button type="button" data-lang="both" title="中日对照">对照</button>
+        <button type="button" data-lang="cn" title="只看中文">中</button>
+        <button type="button" data-lang="jp" title="日本語（原文）">日</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="page" aria-busy="true">
+    <section class="stage" aria-label="立绘与 DS">
+      <p class="stage__romaji" id="stageRomaji" aria-hidden="true"></p>
+      <figure class="figure" id="figure">
+        <img class="figure__img" id="portrait" alt="" decoding="async" fetchpriority="high">
+      </figure>
+
+      <!-- A Nintendo DS. Switch-on shows the title screen; then her visual
+           above and her talent profile below. Touch the lower screen (or
+           press A / B / X) to play scenes from the game. -->
+      <div class="ds is-off is-shut" id="ds">
+        <div class="ds__lid">
+          <span class="ds__speaker" aria-hidden="true"></span>
+          <div class="ds__screen ds__screen--top" id="screenTop" role="img" title="点击切换下一张">
+            <div class="boot boot--top" aria-hidden="true">
+              <img src="/images/876/common/logo.webp" alt="">
+              <p>THE IDOLM@STER<br><b>Dearly Stars</b></p>
+            </div>
+          </div>
+          <span class="ds__speaker" aria-hidden="true"></span>
+          <!-- The outside of the lid, seen when the DS is shut. -->
+          <div class="ds__cover" aria-hidden="true">
+            <img src="/images/876/common/logo.webp" alt="">
+            <span>THE IDOLM@STER Dearly Stars</span>
+          </div>
+        </div>
+        <button type="button" class="ds__hinge" id="dsHinge" aria-pressed="false" title="合上 / 打开 DS（睡眠模式）" aria-label="合上 DS（睡眠模式）"><span class="ds__led" aria-hidden="true"></span></button>
+        <div class="ds__base">
+          <div class="ds__pad" role="group" aria-label="方向键">
+            <button type="button" class="ds__dir is-left" data-step="-1" data-key="left" aria-label="上一张"></button>
+            <button type="button" class="ds__dir is-right" data-step="1" data-key="right" aria-label="下一张"></button>
+            <button type="button" class="ds__dir is-up" data-dir="up" aria-label="上一句台词"></button>
+            <button type="button" class="ds__dir is-down" data-dir="down" aria-label="下一句台词"></button>
+          </div>
+          <button type="button" class="ds__screen ds__screen--bottom" id="screenBottom" aria-label="触摸屏：下一张">
+            <span class="boot boot--bottom" aria-hidden="true">TOUCH TO START</span>
+          </button>
+          <div class="ds__keys" role="group" aria-label="按键">
+            <button type="button" class="ds__key is-x" data-step="0" data-key="x" aria-label="回到资料卡">X</button>
+            <button type="button" class="ds__key is-a" data-step="1" data-key="a" aria-label="下一张">A</button>
+            <button type="button" class="ds__key is-b" data-step="-1" data-key="b" aria-label="上一张">B</button>
+            <button type="button" class="ds__key is-y" data-key="y" aria-label="随机一张游戏画面">Y</button>
+          </div>
+          <p class="ds__status" id="dsStatus" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="ds__hint" aria-hidden="true">键盘方向键 · A B X Y 也能操作 · 点转轴合上 DS</p>
+    </section>
+
+    <div class="side">
+    <section class="talk" aria-labelledby="nameMain">
+      <header class="headline">
+        <p class="read" id="nameRead"></p>
+        <h1 class="name" id="nameMain"></h1>
+        <p class="romaji" id="nameRomaji"></p>
+        <p class="cv"><b>CV</b><span id="cvText"></span></p>
+        <p class="birthday" id="birthday" hidden></p>
+      </header>
+
+      <!-- Her lines in the game's message window, typed out. -->
+      <button type="button" class="msg" id="msg" aria-label="下一句">
+        <span class="msg__name" id="msgName"></span>
+        <span class="msg__text" id="msgText" aria-live="polite"></span>
+        <span class="msg__sub" id="msgSub"></span>
+        <span class="msg__next" aria-hidden="true">▼</span>
+      </button>
+
+      <nav class="links" aria-label="相关链接">
+        <a class="link" id="storyLink" hidden>偶像剧情</a>
+        <a class="link" id="moegirlLink" href="#" target="_blank" rel="noopener noreferrer">萌娘百科个人页</a>
+        <a class="link" id="infoHomeLink">返回资讯站主页</a>
+      </nav>
+    </section>
+
+    <section class="later" id="later" hidden aria-labelledby="laterTitle">
+      <h2 class="later__title" id="laterTitle"><span>そして、315 PRODUCTION へ</span><small>之后的秋月凉</small></h2>
+      <div class="later__images" id="laterImages"></div>
+      <p class="later__quote" id="laterQuote"></p>
+      <a class="link is-sidem" id="sidemLink" href="#">SideM 个人介绍 →</a>
+    </section>
+    </div>
+  </main>
+
+  <p class="status" id="status" role="status">LOADING</p>
+</body>
+</html>

@@ -21,12 +21,14 @@ export function ClassicStoryProfile({
   stories,
   cardCount,
 }: ClassicStoryProfileProps) {
-  const profileUrl = idolProfileUrl(
-    import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN,
-    stories.agency.code,
-    stories.idol.entryKind,
-    stories.idol.name
-  )
+  const profileUrl = stories.hasIdolProfile
+    ? idolProfileUrl(
+        import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN,
+        stories.agency.code,
+        stories.idol.entryKind,
+        stories.idol.name
+      )
+    : null
 
   const safeWikiUrl = stories.idol.wikiUrl
     ? safeExternalStoryUrl(stories.idol.wikiUrl)

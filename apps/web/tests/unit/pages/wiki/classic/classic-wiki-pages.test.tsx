@@ -285,6 +285,8 @@ function storyPayload(
       },
       { name: "特殊剧情", cards: [] },
     ],
+    hasIdolProfile: true,
+    idolProfileMembers: [],
   })
 }
 
@@ -335,6 +337,8 @@ function gakumasSCardPayload() {
         ],
       },
     ],
+    hasIdolProfile: false,
+    idolProfileMembers: [],
   })
 }
 
@@ -998,8 +1002,7 @@ describe("classic Wiki pages", () => {
     expect(screen.getByRole("link", { name: /未付声演示/ })).toBeVisible()
   })
 
-  it("keeps project stories separate and links to the idol profile site in classic story view", async () => {
-    vi.stubEnv("VITE_IMS_IDOL_PROFILE_ORIGIN", "https://profile.example.test/")
+  it("keeps project stories separate and hides idol profile links when hasIdolProfile is false", async () => {
     installFetchMock().mockResolvedValue(
       Response.json({
         ...storyPayload(),
@@ -1012,18 +1015,74 @@ describe("classic Wiki pages", () => {
             agency: { id: 4, code: "ml", name: "百万现场", color: "#ffc30b" },
           },
         ],
+        hasIdolProfile: false,
+        idolProfileMembers: [
+          { name: "一之濑志希", agencyCode: "cg", color: "#a01b50" },
+        ],
       })
     )
 
     renderPage(<ClassicStoryPage />, {
       route: "/story/classic?agency=765PRO&idol=天海春香",
     })
-
     await screen.findByRole("heading", { name: "天海春香" })
     expect(
       screen.queryByRole("link", { name: "百万现场剧情" })
     ).not.toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "个人介绍" })).toHaveAttribute(
+    expect(
+      screen.queryByRole("link", { name: "个人介绍" })
+    ).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole("navigation", { name: "角色介绍" })).getByRole(
+        "link",
+        { name: "一之濑志希" }
+      )
+    ).toHaveAttribute(
+      "href",
+      "/idols/profile?agency=cg&idol=%E4%B8%80%E4%B9%8B%E6%BF%91%E5%BF%97%E5%B8%8C"
+    )
+  })
+
+  it("links to same-origin /idols by default in classic story view when hasIdolProfile is true", async () => {
+    installFetchMock().mockResolvedValue(
+      Response.json({
+        ...storyPayload(),
+        agency: { id: 1, code: "765", name: "765PRO", color: "#f34f6d" },
+        idol: { ...storyPayload().idol, id: 1, name: "天海春香" },
+        hasIdolProfile: true,
+        idolProfileMembers: [],
+      })
+    )
+
+    renderPage(<ClassicStoryPage />, {
+      route: "/story/classic?agency=765PRO&idol=天海春香",
+    })
+    expect(
+      await screen.findByRole("link", { name: "个人介绍" })
+    ).toHaveAttribute(
+      "href",
+      "/idols/profile?agency=765&idol=%E5%A4%A9%E6%B5%B7%E6%98%A5%E9%A6%99"
+    )
+  })
+
+  it("allows VITE_IMS_IDOL_PROFILE_ORIGIN override in classic story view", async () => {
+    vi.stubEnv("VITE_IMS_IDOL_PROFILE_ORIGIN", "https://profile.example.test/")
+    installFetchMock().mockResolvedValue(
+      Response.json({
+        ...storyPayload(),
+        agency: { id: 1, code: "765", name: "765PRO", color: "#f34f6d" },
+        idol: { ...storyPayload().idol, id: 1, name: "天海春香" },
+        hasIdolProfile: true,
+        idolProfileMembers: [],
+      })
+    )
+
+    renderPage(<ClassicStoryPage />, {
+      route: "/story/classic?agency=765PRO&idol=天海春香",
+    })
+    expect(
+      await screen.findByRole("link", { name: "个人介绍" })
+    ).toHaveAttribute(
       "href",
       "https://profile.example.test/profile?agency=765&idol=%E5%A4%A9%E6%B5%B7%E6%98%A5%E9%A6%99"
     )

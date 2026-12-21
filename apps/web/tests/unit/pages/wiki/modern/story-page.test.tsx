@@ -10,7 +10,8 @@ import { StoryPage } from "~/pages/wiki/modern/story-page"
 function storyPayload(
   withCards = true,
   includeCardsWithoutStory = false,
-  wikiUrl: string | null = null
+  wikiUrl: string | null = null,
+  hasIdolProfile = true
 ) {
   return {
     status: "success",
@@ -100,6 +101,8 @@ function storyPayload(
           : [],
       },
     ],
+    hasIdolProfile,
+    idolProfileMembers: [],
   }
 }
 
@@ -157,6 +160,8 @@ function gakumasSCardPayload() {
         ],
       },
     ],
+    hasIdolProfile: false,
+    idolProfileMembers: [],
   }
 }
 
@@ -211,19 +216,38 @@ describe("StoryPage", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("links to the idol profile site only when it is configured", async () => {
-    installFetchMock().mockImplementation(async () =>
-      Response.json(storyPayload())
+  it("hides the idol profile link when backend hasIdolProfile is false", async () => {
+    installFetchMock().mockResolvedValue(
+      Response.json({ ...storyPayload(), hasIdolProfile: false })
     )
 
-    const first = renderStory()
+    renderStory()
     await screen.findByRole("heading", { name: "樱木真乃" })
     expect(
       screen.queryByRole("link", { name: "个人介绍" })
     ).not.toBeInTheDocument()
-    first.unmount()
+  })
 
+  it("links to same-origin /idols by default when hasIdolProfile is true", async () => {
+    installFetchMock().mockResolvedValue(
+      Response.json({ ...storyPayload(), hasIdolProfile: true })
+    )
+
+    renderStory()
+    expect(
+      await screen.findByRole("link", { name: "个人介绍" })
+    ).toHaveAttribute(
+      "href",
+      "/idols/profile?agency=sc&idol=%E6%A8%B1%E6%9C%A8%E7%9C%9F%E4%B9%83"
+    )
+  })
+
+  it("allows VITE_IMS_IDOL_PROFILE_ORIGIN to override the idol profile origin", async () => {
     vi.stubEnv("VITE_IMS_IDOL_PROFILE_ORIGIN", "https://profile.example.test/")
+    installFetchMock().mockResolvedValue(
+      Response.json({ ...storyPayload(), hasIdolProfile: true })
+    )
+
     renderStory()
     expect(
       await screen.findByRole("link", { name: "个人介绍" })
@@ -231,6 +255,93 @@ describe("StoryPage", () => {
       "href",
       "https://profile.example.test/profile?agency=sc&idol=%E6%A8%B1%E6%9C%A8%E7%9C%9F%E4%B9%83"
     )
+  })
+
+  it("renders backend-gated idolProfileMembers for SideM units", async () => {
+    installFetchMock().mockResolvedValue(
+      Response.json({
+        ...storyPayload(),
+        agency: { id: 5, code: "sidem", name: "SideM", color: "#00b48d" },
+        idol: {
+          ...storyPayload().idol,
+          id: 20,
+          name: "Café Parade",
+          entryKind: "unit",
+        },
+        hasIdolProfile: false,
+        idolProfileMembers: [
+          { name: "神谷幸广", agencyCode: "sidem", color: "#f6be18" },
+          { name: "水嶋咲", agencyCode: "sidem", color: "#f783ac" },
+        ],
+      })
+    )
+
+    renderStory("/story?agency=SideM&idol=Café%20Parade")
+    const unitNav = await screen.findByRole("navigation", { name: "组合成员" })
+    expect(
+      within(unitNav).getByRole("link", { name: "神谷幸广" })
+    ).toHaveAttribute(
+      "href",
+      "/idols/profile?agency=sidem&idol=%E7%A5%9E%E8%B0%B7%E5%B9%B8%E5%B9%BF"
+    )
+    expect(
+      within(unitNav).getByRole("link", { name: "水嶋咲" })
+    ).toHaveAttribute(
+      "href",
+      "/idols/profile?agency=sidem&idol=%E6%B0%B4%E5%B6%8B%E5%92%B2"
+    )
+  })
+
+  it("renders backend-gated idolProfileMembers for MLTD 346 guests and hides when empty", async () => {
+    installFetchMock().mockResolvedValue(
+      Response.json({
+        ...storyPayload(),
+        agency: { id: 4, code: "ml", name: "百万现场", color: "#ffc30b" },
+        idol: {
+          ...storyPayload().idol,
+          id: 30,
+          name: "346",
+          entryKind: "other",
+        },
+        hasIdolProfile: false,
+        idolProfileMembers: [
+          { name: "一之濑志希", agencyCode: "cg", color: "#a01b50" },
+          { name: "宫本芙蕾德莉卡", agencyCode: "cg", color: "#e91e63" },
+        ],
+      })
+    )
+
+    renderStory("/story?agency=百万现场&idol=346")
+    const guestNav = await screen.findByRole("navigation", { name: "角色介绍" })
+    expect(
+      within(guestNav).getByRole("link", { name: "一之濑志希" })
+    ).toHaveAttribute(
+      "href",
+      "/idols/profile?agency=cg&idol=%E4%B8%80%E4%B9%8B%E6%BF%91%E5%BF%97%E5%B8%8C"
+    )
+  })
+
+  it("hides idolProfileMembers navigation when the backend returns an empty list", async () => {
+    installFetchMock().mockResolvedValue(
+      Response.json({
+        ...storyPayload(),
+        agency: { id: 4, code: "ml", name: "百万现场", color: "#ffc30b" },
+        idol: {
+          ...storyPayload().idol,
+          id: 30,
+          name: "346",
+          entryKind: "other",
+        },
+        hasIdolProfile: false,
+        idolProfileMembers: [],
+      })
+    )
+
+    renderStory("/story?agency=百万现场&idol=346")
+    await screen.findByRole("heading", { name: "346" })
+    expect(
+      screen.queryByRole("navigation", { name: "角色介绍" })
+    ).not.toBeInTheDocument()
   })
 
   it("renders grouped cards and multiple sources, then filters them", async () => {

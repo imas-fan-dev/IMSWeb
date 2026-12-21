@@ -79,6 +79,7 @@ describe("asset ownership", () => {
 
   it("keeps API-proxied and absolute paths out of the bundle", () => {
     expect(isWebBundleOwnedPath("/api/producer-map")).toBe(false)
+    expect(isWebBundleOwnedPath("/idols/profile")).toBe(false)
     expect(isWebBundleOwnedPath("/uploads/card.webp")).toBe(false)
     expect(isWebBundleOwnedPath("https://cdn.example/maps/other.json")).toBe(
       false
@@ -93,6 +94,7 @@ describe("asset ownership", () => {
       "/Data",
       "/eventchronicle",
       "/icon",
+      "/idols",
       "/image",
       "/runninggame",
       "/site-content",

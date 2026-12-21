@@ -1,63 +1,33 @@
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { buttonVariants } from "~/components/ui/button"
 import type { WikiPublicStories } from "~/lib/api"
-import { useNamecardCharacterCatalog } from "~/lib/use-namecard-character-catalog"
 import { cn } from "~/lib/utils"
-import {
-  idolProfileUrl,
-  isSideMStoryUnit,
-  sideMStoryUnitMembers,
-  storyPageGuestProfiles,
-} from "~/pages/wiki/wiki-model"
+import { idolProfileUrl, isSideMStoryUnit } from "~/pages/wiki/wiki-model"
 
 type ProfileLink = { id: string | number; nameCn: string; href: string }
 
 /**
  * Profile links for the people on a story page that has no profile of its
- * own: SideM unit pages list their members from the shared character
- * catalog, and guest pages such as MLTD's 346 list their guest characters.
+ * own, gated by the backend's `idolProfileMembers` list (e.g. SideM unit
+ * members or MLTD 346 guest characters).
  */
 export function StoryUnitProfileLinks({
   stories,
 }: {
   stories: WikiPublicStories
 }) {
+  if (!stories.idolProfileMembers.length) return null
+
   const origin = import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN
-  const configured = Boolean(origin?.trim())
-  const guests = configured
-    ? storyPageGuestProfiles(stories.agency.code, stories.idol.name)
-    : []
-  const enabled =
-    configured && isSideMStoryUnit(stories.agency.code, stories.idol.entryKind)
-  const { catalog, failed, loading } = useNamecardCharacterCatalog(enabled)
-
-  if (guests.length) {
-    const links = guests.flatMap(({ agencyCode, name }) => {
-      const href = idolProfileUrl(origin, agencyCode, "idol", name)
-      return href ? [{ id: `${agencyCode}:${name}`, nameCn: name, href }] : []
-    })
-    return <ProfileLinkList label="角色介绍" links={links} />
-  }
-  if (!enabled) return null
-
-  const members = catalog
-    ? sideMStoryUnitMembers(catalog, stories.idol.name)
-    : []
-  const links = members.flatMap(({ id, agencyCode, nameCn }) => {
-    const href = idolProfileUrl(origin, agencyCode, "idol", nameCn)
-    return href ? [{ id, nameCn, href }] : []
+  const links = stories.idolProfileMembers.flatMap(({ agencyCode, name }) => {
+    const href = idolProfileUrl(origin, agencyCode, "idol", name)
+    return href ? [{ id: `${agencyCode}:${name}`, nameCn: name, href }] : []
   })
-  if (loading || failed) {
-    return (
-      <p
-        role="status"
-        className="col-span-full mt-3 text-sm text-muted-foreground"
-      >
-        {loading ? "正在读取组合成员…" : "暂时无法读取组合成员。"}
-      </p>
-    )
-  }
-  return <ProfileLinkList label="组合成员" links={links} />
+  const label = isSideMStoryUnit(stories.agency.code, stories.idol.entryKind)
+    ? "组合成员"
+    : "角色介绍"
+
+  return <ProfileLinkList label={label} links={links} />
 }
 
 function ProfileLinkList({

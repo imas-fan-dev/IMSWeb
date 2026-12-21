@@ -3,6 +3,7 @@ import {
   CSS_PATH_PREFIX,
   EVENT_CHRONICLE_PATH_PREFIX,
   ICON_PATH_PREFIX,
+  IDOL_PROFILE_PATH_PREFIX,
   IMAGE_PATH_PREFIX,
   MAPS_PATH_PREFIX,
   PUBLIC_ASSETS_PATH_PREFIX,
@@ -126,7 +127,10 @@ function stringDecision(
       return { kind: "unavailable" }
     }
 
-    if (hasPathPrefix(pathname, SITES_PATH_PREFIX)) {
+    if (
+      hasPathPrefix(pathname, SITES_PATH_PREFIX) ||
+      hasPathPrefix(pathname, IDOL_PROFILE_PATH_PREFIX)
+    ) {
       return publicPageDecision(candidate, runtime)
     }
     if (

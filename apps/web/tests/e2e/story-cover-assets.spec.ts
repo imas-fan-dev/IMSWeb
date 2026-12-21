@@ -173,6 +173,8 @@ test.describe("story cover assets", () => {
               ],
             },
           ],
+          hasIdolProfile: false,
+          idolProfileMembers: [],
         } satisfies WikiPublicStories
         await route.fulfill({ status: 200, json: response })
       },

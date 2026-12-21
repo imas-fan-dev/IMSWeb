@@ -86,7 +86,11 @@ import { SqlNamecardCharacterRepository } from "@/infra/db/repositories/namecard
 import { SqlNamecardUnitRepository } from "@/infra/db/repositories/namecard-unit-repository";
 import { SqlNamecardTagRepository } from "@/infra/db/repositories/namecard-tag-repository";
 import { SqlCatalogRepository } from "@/infra/db/repositories/catalog-repository";
+import { SqlCatalogCharacterProfileRepository } from "@/infra/db/repositories/catalog-character-profile-repository";
 import type { CatalogRepository } from "@/ports/repositories/catalog";
+import type { IdolProfileRepository } from "@/ports/repositories/idol-profiles";
+import { FilesystemIdolProfileTemplates } from "@/infra/http/filesystem/idol-profile-templates";
+import { parseIdolProfileConfig, resolveIdolProfileWebRoot } from "@/config/idol-profile";
 import { SqlNewsRepository } from "@/infra/db/repositories/news-repository";
 import { SqlPlatformAccountRepository } from "@/infra/db/repositories/platform-account-repository";
 import { SqlStationMessageRepository } from "@/infra/db/repositories/station-message-repository";
@@ -158,6 +162,7 @@ interface NodeRepositories {
     namecardUnits: NamecardUnitRepository;
     namecardTags: NamecardTagRepository;
     catalog: CatalogRepository;
+    idolProfiles: IdolProfileRepository;
     platform: PlatformAccountRepositoryAdapter;
     fudaba: FudabaRepositoryAdapter;
     story: StoryRepositoryAdapter;
@@ -226,6 +231,7 @@ function createNodeRepositories(config: NodeDatabaseConfig): NodeRepositories {
         namecardUnits: new SqlNamecardUnitRepository(database),
         namecardTags: new SqlNamecardTagRepository(database),
         catalog: new SqlCatalogRepository(database),
+        idolProfiles: new SqlCatalogCharacterProfileRepository(database),
         platform: new SqlPlatformAccountRepository(database, schema),
         fudaba: new SqlFudabaRepository(database, schema),
         story: new SqlStoryRepository(database, schema),
@@ -443,6 +449,7 @@ export async function createNodeServices(): Promise<NodeRuntimeServices> {
         namecardUnits,
         namecardTags,
         catalog,
+        idolProfiles,
         platform,
         fudaba,
         story,
@@ -522,6 +529,7 @@ export async function createNodeServices(): Promise<NodeRuntimeServices> {
             namecardUnits,
             namecardTags,
             catalog,
+            idolProfiles,
             stationMessages,
             story,
             ...objectStorageInfrastructure,
@@ -530,6 +538,9 @@ export async function createNodeServices(): Promise<NodeRuntimeServices> {
             staticAssets: new FrontendStaticAssets(
                 new NodeStaticAssets(PUBLIC_DIR),
                 new Set(listFrontendFiles(PUBLIC_DIR)),
+            ),
+            idolProfileTemplates: new FilesystemIdolProfileTemplates(
+                resolveIdolProfileWebRoot(),
             ),
             uploads: new StreamingUploadParser(),
             idempotency: new PostgresqlIdempotencyStore(connection),
@@ -570,6 +581,7 @@ export async function createNodeServices(): Promise<NodeRuntimeServices> {
                 fudabaMapEnabled: FUDABA_MAP_ENABLED,
                 fudabaMapSources: FUDABA_MAP_STYLE_URLS.map((styleUrl) => ({ provider: 'maplibre', styleUrl })),
                 fudabaGeocoding: FUDABA_GEOCODING_CONFIG,
+                idolProfile: parseIdolProfileConfig(process.env),
             },
         };
     } catch (error) {

@@ -12,6 +12,7 @@ export const REQUIRED_POSTGRESQL_SCHEMA_VERSION =
 // migration has already run. Checking only that newest row would miss this gap.
 const REQUIRED_POSTGRESQL_SCHEMA_VERSIONS = [
     REQUIRED_POSTGRESQL_SCHEMA_VERSION,
+    '20261218120000_catalog_character_profile_tables',
     '20261125120000_namecard_guest_submission_settings',
     '20261123120000_namecard_notification_events',
     '20261121120000_namecard_project_visibility',

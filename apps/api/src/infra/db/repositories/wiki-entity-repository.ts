@@ -19,6 +19,8 @@ import type {
     WikiGroupMemberRecord,
     WikiGroupRecord,
     WikiIdolDeleteResult,
+    WikiIdolProfileAvailabilityRecord,
+    WikiIdolProfileMemberRecord,
     WikiLayoutInput,
     WikiLayoutSaveResult,
 } from "@/ports/repositories";
@@ -34,6 +36,7 @@ import {
     GROUP_COLUMNS,
     IDOL_COLUMNS,
     agencyRecord,
+    booleanValue,
     categoryRecord,
     groupRecord,
     idolRecord,
@@ -42,6 +45,37 @@ import {
     WikiLayoutRevisionConflict,
     httpError,
 } from "@/infra/db/repositories/story-conflicts";
+
+interface ProfilePageRef {
+    pageCode: string;
+    slug: string;
+}
+
+/**
+ * Cross-project guest pages keyed by `${projectCode}:${localNameCn}`.
+ * ml 玲音/诗花 are 961 guest pages whose profile is the 961 leon/shika page;
+ * ml 346 lists the cg 志希 and 芙蕾德莉卡 profiles as its members.
+ */
+const GUEST_PROFILE_LINKS: Record<
+    string,
+    { ownPage?: ProfilePageRef; memberPages?: ProfilePageRef[] }
+> = {
+    "ml:玲音": { ownPage: { pageCode: "961", slug: "leon" } },
+    "ml:诗花": { ownPage: { pageCode: "961", slug: "shika" } },
+    "ml:346": {
+        memberPages: [
+            { pageCode: "cg", slug: "shiki" },
+            { pageCode: "cg", slug: "frederica" },
+        ],
+    },
+};
+
+interface IdolProfileEntryRow {
+    project_code: string;
+    local_name_cn: string;
+    character_profile_id: number | null;
+    group_profile_id: number | null;
+}
 
 export class SqlWikiEntityRepository {
     constructor(private readonly database: ManagedSqlDatabase) {}
@@ -110,6 +144,121 @@ export class SqlWikiEntityRepository {
             [idolId],
         );
         return rows.map(idolRecord);
+    }
+
+    async findIdolProfileAvailability(
+        idolId: number,
+    ): Promise<WikiIdolProfileAvailabilityRecord> {
+        const entry = await queryOne<IdolProfileEntryRow>(
+            this.database,
+            `SELECT p.code AS project_code, w.local_name_cn,
+                    w.character_profile_id, w.group_profile_id
+             FROM wiki_entries w JOIN projects p ON p.id=w.project_id
+             WHERE w.id=? AND w.deleted_at IS NULL`,
+            [idolId],
+        );
+        if (!entry) return { hasIdolProfile: false, members: [] };
+        const guest =
+            GUEST_PROFILE_LINKS[`${entry.project_code}:${entry.local_name_cn}`];
+        const ownPage =
+            entry.character_profile_id !== null &&
+            (await this.hasVisibleCharacterPage(entry.character_profile_id));
+        const guestPage =
+            guest?.ownPage !== undefined &&
+            (await this.hasVisibleCatalogPage(guest.ownPage));
+        const members = guest?.memberPages
+            ? await this.listVisiblePageMembers(guest.memberPages)
+            : entry.group_profile_id !== null
+              ? await this.listGroupProfileMembers(idolId)
+              : [];
+        return { hasIdolProfile: ownPage || guestPage, members };
+    }
+
+    private async hasVisibleCharacterPage(
+        characterProfileId: number,
+    ): Promise<boolean> {
+        const row = await queryOne<{ has_page: boolean | number }>(
+            this.database,
+            `SELECT CASE WHEN EXISTS (
+                 SELECT 1 FROM catalog_character_profile_pages
+                 WHERE character_profile_id=? AND is_visible
+             ) THEN 1 ELSE 0 END AS has_page`,
+            [characterProfileId],
+        );
+        return booleanValue(row?.has_page ?? 0);
+    }
+
+    private async hasVisibleCatalogPage(ref: ProfilePageRef): Promise<boolean> {
+        const row = await queryOne<{ has_page: boolean | number }>(
+            this.database,
+            `SELECT CASE WHEN EXISTS (
+                 SELECT 1 FROM catalog_character_profile_pages
+                 WHERE page_code=? AND slug=? AND is_visible
+             ) THEN 1 ELSE 0 END AS has_page`,
+            [ref.pageCode, ref.slug],
+        );
+        return booleanValue(row?.has_page ?? 0);
+    }
+
+    private async listVisiblePageMembers(
+        refs: ProfilePageRef[],
+    ): Promise<WikiIdolProfileMemberRecord[]> {
+        const members: WikiIdolProfileMemberRecord[] = [];
+        for (const ref of refs) {
+            const rows = await queryAll<{
+                name: string;
+                agency_code: string;
+                color: string | null;
+            }>(
+                this.database,
+                `SELECT COALESCE(cp.name_cn, '') AS name, pr.code AS agency_code,
+                        cp.representative_color AS color
+                 FROM catalog_character_profile_pages pg
+                 JOIN catalog_character_project_profiles cp ON cp.id=pg.character_profile_id
+                 JOIN projects pr ON pr.id=cp.project_id
+                 WHERE pg.page_code=? AND pg.slug=? AND pg.is_visible`,
+                [ref.pageCode, ref.slug],
+            );
+            members.push(
+                ...rows.map((row) => ({
+                    name: row.name,
+                    agencyCode: row.agency_code,
+                    color: row.color,
+                })),
+            );
+        }
+        return members;
+    }
+
+    private async listGroupProfileMembers(
+        idolId: number,
+    ): Promise<WikiIdolProfileMemberRecord[]> {
+        const rows = await queryAll<{
+            name: string;
+            agency_code: string;
+            color: string | null;
+        }>(
+            this.database,
+            `SELECT COALESCE(cp.name_cn, '') AS name, pr.code AS agency_code,
+                    cp.representative_color AS color
+             FROM wiki_entries w
+             JOIN catalog_group_project_profiles gp ON gp.id=w.group_profile_id
+             JOIN catalog_group_members gm ON gm.group_id=gp.group_id
+             JOIN catalog_character_project_profiles cp
+               ON cp.character_id=gm.character_id AND cp.project_id=gp.project_id
+             JOIN projects pr ON pr.id=cp.project_id
+             WHERE w.id=? AND EXISTS (
+                 SELECT 1 FROM catalog_character_profile_pages pg
+                 WHERE pg.character_profile_id=cp.id AND pg.is_visible
+             )
+             ORDER BY gm.display_order, cp.id`,
+            [idolId],
+        );
+        return rows.map((row) => ({
+            name: row.name,
+            agencyCode: row.agency_code,
+            color: row.color,
+        }));
     }
 
     async listWikiGroups(agencyId?: number): Promise<WikiGroupRecord[]> {
