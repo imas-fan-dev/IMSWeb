@@ -211,7 +211,7 @@ test.describe('frontend routing', () => {
     });
 
     test('[FRT-02] real prerendered documents and selective SPA routes use build/client', async () => {
-        assert.equal(FRONTEND_PRERENDERED_ROUTES.length, 31);
+        assert.equal(FRONTEND_PRERENDERED_ROUTES.length, 32);
         for (const [route, asset] of FRONTEND_PRERENDERED_ROUTES) {
             if (route === '/') continue;
             await assertFileResponse(route, path.join(FRONTEND_ROOT, asset));
@@ -402,7 +402,7 @@ test.describe('frontend routing', () => {
 
     test('[FRT-06] build documents and generated prerenders own each other', async () => {
         const documents = frontendFileList.filter((file) => file.endsWith('/index.html'));
-        assert.equal(documents.length, 30);
+        assert.equal(documents.length, 31);
 
         for (const document of documents) {
             const route = `/${document.slice(0, -'/index.html'.length)}`;

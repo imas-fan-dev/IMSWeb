@@ -1,8 +1,8 @@
-import { render, screen, within } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { renderPage } from "@/tests/unit/support/harness"
 import { IdolColorsPage } from "~/pages/idol-colors/index"
 
 const sendBirthdays = vi.hoisted(() => vi.fn())
@@ -70,12 +70,8 @@ const sampleItems = [
   },
 ]
 
-function renderPage(initialEntry = "/idol-colors") {
-  return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <IdolColorsPage />
-    </MemoryRouter>
-  )
+function renderIdolColorsPage(route = "/idol-colors") {
+  return renderPage(<IdolColorsPage />, { route })
 }
 
 describe("IdolColorsPage", () => {
@@ -89,7 +85,7 @@ describe("IdolColorsPage", () => {
 
   it("supports character -> color lookup and exact HEX color -> character lookup without color picker", async () => {
     const user = userEvent.setup()
-    renderPage()
+    renderIdolColorsPage()
 
     expect(await screen.findByText("天海春香")).toBeVisible()
     expect(screen.getByRole("img", { name: "天海春香" })).toHaveAttribute(
@@ -120,7 +116,7 @@ describe("IdolColorsPage", () => {
 
   it("supports preset color family fuzzy filtering and HEX/RGB similarity ranking", async () => {
     const user = userEvent.setup()
-    renderPage()
+    renderIdolColorsPage()
 
     await screen.findByText("天海春香")
 
@@ -164,7 +160,7 @@ describe("IdolColorsPage", () => {
     })
     const user = userEvent.setup()
 
-    renderPage()
+    renderIdolColorsPage()
 
     expect(await screen.findByText("角色应援色数据暂时无法加载")).toBeVisible()
     await user.click(screen.getByRole("button", { name: /重新加载/ }))
