@@ -67,11 +67,11 @@ describe("app target routes", () => {
     const { default: routes } = await import("~/routes")
     const leaves = routeLeaves(routes)
 
-    expect(leaves).toHaveLength(35)
+    expect(leaves).toHaveLength(36)
     expect(sortedLeaves(leaves)).toEqual(
       sortedLeaves(routeDescriptorsForTarget("app").map(descriptorLeaf))
     )
-    expect(prerenderRoutesForTarget("app")).toHaveLength(28)
+    expect(prerenderRoutesForTarget("app")).toHaveLength(29)
     expect(routeFile(routes, "apps")).toBe("pages/apps/index.tsx")
     expect(routeFile(routes, "app")).toBeUndefined()
     expect(routeFile(routes, "account/me/:section")).toBe(
@@ -85,7 +85,7 @@ describe("app target routes", () => {
 
   it("resolves every App target route inside the back tree", () => {
     const descriptors = routeDescriptorsForTarget("app")
-    expect(descriptors).toHaveLength(35)
+    expect(descriptors).toHaveLength(36)
     for (const descriptor of descriptors) {
       // The catch-all renders the not-found page for any unmatched address and
       // is deliberately outside the page tree.

@@ -72,5 +72,7 @@ export interface BirthdayProfileRecord {
     birthDay: number | null;
     category: string;
     isFallback: boolean;
+    avatarObjectKey?: string | null;
+    imageTransform?: CatalogBirthdays['items'][number]['imageTransform'];
     story: CatalogBirthdays['items'][number]['story'];
 }

@@ -60,6 +60,9 @@ export class SqlCatalogRepository implements CatalogRepository {
                 c.default_profile_id AS "defaultProfileId",p.name_cn AS name,a.name_cn AS agency,
                 COALESCE(p.representative_color,a.color) AS color,p.birth_month AS "birthMonth",p.birth_day AS "birthDay",
                 p.category,p.is_fallback AS "isFallback",
+                p.avatar_object_key AS "avatarObjectKey",
+                json_build_object('fit',p.avatar_fit,'focalX',p.avatar_focal_x,'focalY',p.avatar_focal_y,
+                    'zoom',p.avatar_zoom,'rotation',p.avatar_rotation) AS "imageTransform",
                 CASE WHEN entry.id IS NOT NULL AND settings.is_enabled
                     THEN json_build_object('agency',a.code,'idol',p.name_cn)
                     ELSE NULL END AS story
