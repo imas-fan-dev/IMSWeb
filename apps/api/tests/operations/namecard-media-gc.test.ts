@@ -11,6 +11,10 @@ import {
     type NamecardMediaGcReferenceContext,
     type NamecardMediaGcSqlRunner
 } from '@/operations/namecard-media-gc';
+import {
+    cardPageCacheObjectKey,
+    CARD_PAGE_DERIVATIVE_REVISION
+} from '@/utils/storage/business-object-keys';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-11-12T00:00:00.000Z');
@@ -142,7 +146,13 @@ const pageKey = (cardId: string, queue: string, pageId: string, version: string)
 describe('classifyNamecardMediaObject', () => {
     test('keeps referenced page keys and their sized cache keys', () => {
         const page = pageKey(CARD_A, 'live', PAGE_A, VERSION_1);
-        const cacheKey = `community/fudaba/cards/${CARD_A}/live/cache/${PAGE_A}.${VERSION_1}.400.webp`;
+        const cacheKey = cardPageCacheObjectKey(
+            CARD_A,
+            'live',
+            PAGE_A,
+            VERSION_1,
+            400
+        );
         const context = emptyContext({
             referencedKeys: new Set([page, cacheKey]),
             liveCardIds: new Set([CARD_A])
@@ -175,6 +185,10 @@ describe('classifyNamecardMediaObject', () => {
             ],
             [
                 `community/fudaba/cards/${CARD_A}/pending/cache/${PAGE_A}.${VERSION_2}.160.webp`,
+                'orphan-cache'
+            ],
+            [
+                `community/fudaba/cards/${CARD_A}/live/cache/${CARD_PAGE_DERIVATIVE_REVISION}/${PAGE_A}.${VERSION_2}.400.webp`,
                 'orphan-cache'
             ],
             [
@@ -338,7 +352,13 @@ describe('runNamecardMediaGc', () => {
         const objects = new Map<string, Date>();
         const oldDate = new Date(NOW.getTime() - 30 * DAY);
         const referenced = pageKey(CARD_A, 'live', PAGE_A, VERSION_1);
-        const referencedCache = `community/fudaba/cards/${CARD_A}/live/cache/${PAGE_A}.${VERSION_1}.400.webp`;
+        const referencedCache = cardPageCacheObjectKey(
+            CARD_A,
+            'live',
+            PAGE_A,
+            VERSION_1,
+            400
+        );
         objects.set(referenced, oldDate);
         objects.set(referencedCache, oldDate);
         objects.set(`community/fudaba/cards/${CARD_A}/front.webp`, oldDate);

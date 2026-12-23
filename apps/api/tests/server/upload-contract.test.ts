@@ -428,6 +428,63 @@ test.describe('upload contract', () => {
         );
     });
 
+    test("Sharp image processor preserves animation frames when converting and resizing", async () => {
+        const processor = new SharpImageProcessor();
+        const animatedGif = Buffer.from(
+            "R0lGODlhCAAEAPAAAP8AAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAACAAEAAACBYSPqYsFACH5BAAUAAAALAAAAAAIAAQAgAAA/wAAAAIFhI+piwUAOw==",
+            "base64",
+        );
+        const animatedWebp = await sharp(animatedGif, { animated: true })
+            .webp({ quality: 80 })
+            .toBuffer();
+        for (const source of [animatedGif, animatedWebp]) {
+            const converted = await sharp(await processor.toWebp(source, 82)).metadata();
+            assert.deepEqual(
+                {
+                    format: converted.format,
+                    width: converted.width,
+                    height: converted.height,
+                    pages: converted.pages,
+                },
+                { format: "webp", width: 8, height: 4, pages: 2 },
+            );
+            const bounded = await sharp(
+                await processor.toWebp(source, 82, {
+                    maxInputPixels: 64,
+                    maxOutputPixels: 8,
+                }),
+            ).metadata();
+            assert.deepEqual(
+                {
+                    format: bounded.format,
+                    width: bounded.width,
+                    height: bounded.height,
+                    pages: bounded.pages,
+                },
+                { format: "webp", width: 4, height: 2, pages: 2 },
+            );
+            const resizeWebp = processor.resizeWebp;
+            assert.ok(resizeWebp);
+            const resized = await sharp(
+                await resizeWebp.call(processor, source, 4),
+            ).metadata();
+            assert.deepEqual(
+                {
+                    format: resized.format,
+                    width: resized.width,
+                    height: resized.height,
+                    pages: resized.pages,
+                },
+                { format: "webp", width: 4, height: 2, pages: 2 },
+            );
+        }
+        await assert.rejects(
+            processor.toWebp(animatedGif, 82, { maxInputPixels: 63 }),
+            (error: unknown) =>
+                error instanceof ImagePixelLimitError && error.maxPixels === 63,
+        );
+    });
+
     test("shared MD5 implementation matches RFC vectors and legacy Node hashes", () => {
         for (const value of ["", "a", "abc", "message digest", "IMS WebP bytes"]) {
             const bytes = new TextEncoder().encode(value);

@@ -49,7 +49,7 @@ const PAGE_OBJECT_KEY = new RegExp(
     `^${CARD_ROOT}([^/]+)/(live|pending)/(${PAGE_ID})\\.([0-9a-f-]{8,})\\.webp$`
 );
 const PAGE_CACHE_KEY = new RegExp(
-    `^${CARD_ROOT}([^/]+)/(live|pending)/cache/(${PAGE_ID})\\.([0-9a-f-]{8,})\\.(\\d+)\\.webp$`
+    `^${CARD_ROOT}([^/]+)/(live|pending)/cache/(?:r\\d+/)?(${PAGE_ID})\\.([0-9a-f-]{8,})\\.(\\d+)\\.webp$`
 );
 const LEGACY_ROOT_KEY = new RegExp(
     `^${CARD_ROOT}([^/]+)/(?:front|back|middle-\\d+)\\.${IMAGE_EXTENSION}$`

@@ -13,7 +13,7 @@ import { usesPlatformBearerAuth } from "../../platform-token-store"
  */
 const MEDIA_WIDTHS = new Set(["160", "400", "800", "1400"])
 const MEDIA_VERSION =
-  /^(?:\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
+  /^(?:\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:-r\d+)?$/i
 
 function isMediaSearch(search: string): boolean {
   // 服务端只生成裸值；百分号编码只可能来自手写或篡改。

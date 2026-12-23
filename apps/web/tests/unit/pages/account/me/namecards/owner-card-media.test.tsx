@@ -78,6 +78,9 @@ describe("owner media credential boundary", () => {
         "https://api.ims.test"
       )
     ).toContain("/media/middle-02")
+    const derived =
+      "/api/community/exchange/me/cards/card-1/media/page-dcd45349-1d86-4fd4-8c5c-ef4f3d32eeb4?w=400&v=8fe3a70b-d034-4878-950b-dc1aa822dd6c-r2"
+    expect(ownerCardMediaPath(derived, "https://api.ims.test")).toBe(derived)
   })
   it.each([
     "https://evil.test/api/community/exchange/me/cards/card-1/media/front",

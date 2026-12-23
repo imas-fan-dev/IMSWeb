@@ -233,6 +233,12 @@ export function cardPageObjectKey(
     );
 }
 
+/**
+ * 尺寸派生缓存格式版本：转码逻辑变化时递增。
+ * 同时用于缓存路径与媒体 URL 的 `v` 后缀，确保旧缓存和浏览器缓存一起失效。
+ */
+export const CARD_PAGE_DERIVATIVE_REVISION = 'r2';
+
 /** 按需生成的小图，与源对象同作用域；版本一换即失效。 */
 export function cardPageCacheObjectKey(
     cardId: string,
@@ -246,7 +252,7 @@ export function cardPageCacheObjectKey(
     }
     return (
         `community/fudaba/cards/${fudabaEntitySegment(cardId)}/${queue}/cache/` +
-        `${pageId}.${fudabaEntitySegment(version)}.${width}.webp`
+        `${CARD_PAGE_DERIVATIVE_REVISION}/${pageId}.${fudabaEntitySegment(version)}.${width}.webp`
     );
 }
 

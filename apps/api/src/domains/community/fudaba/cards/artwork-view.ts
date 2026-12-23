@@ -5,6 +5,7 @@ import {
     ownerCardPageMediaPath
 } from '@imsweb/contracts/paths';
 import type { FudabaCardPageRecord, FudabaCardRecord } from '@/ports/repositories';
+import { CARD_PAGE_DERIVATIVE_REVISION } from '@/utils/storage/business-object-keys';
 
 export type CardPageScope = 'public' | 'admin' | 'owner';
 
@@ -40,7 +41,10 @@ export function cardPageMediaUrl(input: {
     cardId: string;
     queue: 'live' | 'pending';
     pageId: string;
-    /** Object version; included in the URL to bust browser caches after rotation. */
+    /**
+     * Object version; included in the URL to bust browser caches after rotation.
+     * Sized URLs append the derivative revision so prior static variants are bypassed.
+     */
     version?: string;
     width?: number;
     /** 公开墙的地址族：交换墙按 UUID，名片墙按编号。 */
@@ -51,7 +55,12 @@ export function cardPageMediaUrl(input: {
     const page = encodeURIComponent(input.pageId);
     const params: string[] = [];
     if (!input.original) params.push(`w=${input.width ?? DEFAULT_WIDTH}`);
-    if (input.version) params.push(`v=${encodeURIComponent(input.version)}`);
+    if (input.version) {
+        const version = input.original
+            ? input.version
+            : `${input.version}-${CARD_PAGE_DERIVATIVE_REVISION}`;
+        params.push(`v=${encodeURIComponent(version)}`);
+    }
     if (input.scope === 'owner' && input.queue === 'pending') {
         params.push('draft=1');
     }

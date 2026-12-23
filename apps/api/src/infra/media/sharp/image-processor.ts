@@ -88,22 +88,29 @@ export class SharpImageProcessor implements ImageProcessor {
     ): Promise<Uint8Array> {
         const limit = maxInputPixels(options);
         try {
-            const image = sharp(body, inputOptions(limit));
+            const probe = sharp(body, inputOptions(limit));
+            const metadata = await probe.metadata();
+            const animated = (metadata.pages ?? 1) > 1;
+            const image = animated
+                ? sharp(body, { ...inputOptions(limit), animated: true })
+                : probe;
             let dimensions: { width: number; height: number } | null = null;
             if (options?.maxOutputPixels !== undefined) {
-                const metadata = await image.metadata();
                 dimensions = scaledDimensions(
                     metadata.autoOrient.width,
                     metadata.autoOrient.height,
                     options.maxOutputPixels
                 );
             }
+            // sharp refuses rotate() on multi-page images; autoOrient() applies
+            // the same EXIF orientation while keeping every animation frame.
+            const oriented = animated ? image.autoOrient() : image.rotate();
             const output = dimensions
-                ? image.rotate().resize(dimensions.width, dimensions.height, {
+                ? oriented.resize(dimensions.width, dimensions.height, {
                     fit: 'inside',
                     withoutEnlargement: true
                 })
-                : image.rotate();
+                : oriented;
             return new Uint8Array(await output.webp({ quality }).toBuffer());
         } catch (error) {
             throwImageError(error, limit);
@@ -142,7 +149,14 @@ export class SharpImageProcessor implements ImageProcessor {
         width: number,
         options?: ImageInputOptions
     ): Promise<Uint8Array> {
-        return new Uint8Array(await sharp(body, inputOptions(maxInputPixels(options)))
+        const limit = maxInputPixels(options);
+        const probe = sharp(body, inputOptions(limit));
+        const metadata = await probe.metadata();
+        const animated = (metadata.pages ?? 1) > 1;
+        const image = animated
+            ? sharp(body, { ...inputOptions(limit), animated: true })
+            : probe;
+        return new Uint8Array(await image
             .resize({ width, fit: 'inside', withoutEnlargement: true })
             .webp({ quality: 82 }).toBuffer());
     }
