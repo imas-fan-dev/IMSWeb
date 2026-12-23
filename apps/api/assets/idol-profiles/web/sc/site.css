@@ -1,0 +1,1797 @@
+:root {
+  color-scheme: light;
+  font-family: "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif SC", serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body,
+button {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.site-header {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.detail-loading,
+.detail-error {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  color: #143956;
+  text-align: center;
+}
+
+.detail-loading span {
+  width: 34px;
+  height: 34px;
+  margin: auto;
+  border: 2px solid rgba(20, 57, 86, 0.2);
+  border-top-color: #143956;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.detail-loading p,
+.detail-error span {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.detail-error h1 {
+  font-size: 44px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* SHINY COLORS official-style idol detail */
+.detail-page {
+  --sc-sky: #bff3ff;
+  --sc-navy: #143956;
+  --sc-pink: #f63aa6;
+  --sc-brand: #78c9e8;
+  --sc-brand-deep: #2b9ac8;
+  --sc-soft: rgba(255, 255, 255, 0.78);
+  color: var(--sc-navy);
+  background:
+    radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.9), transparent 13%),
+    radial-gradient(circle at 86% 26%, rgba(255, 255, 255, 0.62), transparent 16%),
+    linear-gradient(180deg, #c6f4ff 0%, #eafaff 44%, #d3f7ff 100%);
+  font-family: "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif SC", serif;
+}
+
+.detail-page::before,
+.detail-page::after {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.detail-page::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 24% 18%, rgba(255, 255, 255, 0.75), transparent 10%),
+    radial-gradient(ellipse at 74% 55%, rgba(255, 255, 255, 0.58), transparent 18%),
+    linear-gradient(120deg, transparent 0 18%, rgba(255, 255, 255, 0.52) 24%, transparent 33%);
+  opacity: 0.72;
+}
+
+.detail-page::after {
+  left: 12vw;
+  top: 14vh;
+  width: 230px;
+  height: 500px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  border-radius: 50%;
+  filter: blur(18px);
+  transform: rotate(28deg);
+  opacity: 0.55;
+}
+
+.detail-page .detail-header {
+  position: fixed;
+  z-index: 80;
+  padding: 28px 4.2vw;
+  color: var(--sc-navy);
+}
+
+.detail-page .brand {
+  align-items: flex-start;
+  gap: 8px;
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85);
+}
+
+.official-idol-detail {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.official-hero {
+  position: relative;
+  min-height: 1080px;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(186, 243, 255, 0.94), rgba(235, 252, 255, 0.9) 42%, rgba(255, 255, 255, 0.9) 43%, rgba(246, 253, 255, 0.96) 100%);
+}
+
+.official-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 56% 16%, rgba(255, 255, 255, 0.82), transparent 5%),
+    radial-gradient(circle at 92% 23%, rgba(255, 255, 255, 0.58), transparent 11%),
+    radial-gradient(circle at 18% 64%, rgba(255, 255, 255, 0.56), transparent 14%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.35), transparent 34%);
+}
+
+.official-sky__feather {
+  position: absolute;
+  width: 95px;
+  height: 280px;
+  border-radius: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0));
+  filter: blur(4px);
+  opacity: 0.65;
+  transform: rotate(34deg);
+}
+
+.official-sky__feather--a {
+  left: 17vw;
+  top: 16vh;
+}
+
+.official-sky__feather--b {
+  right: 8vw;
+  top: 42vh;
+  width: 70px;
+  height: 210px;
+  opacity: 0.35;
+}
+
+.official-title {
+  position: absolute;
+  z-index: 4;
+  top: 48px;
+  left: 50%;
+  width: 360px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.official-title h1 {
+  margin: 0;
+  font-size: clamp(62px, 5.5vw, 108px);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.18em;
+}
+
+.official-title h1::first-letter {
+  color: #00a9d5;
+}
+
+.official-title p {
+  margin: 24px 0 0;
+  font-size: 22px;
+  letter-spacing: 0.45em;
+}
+
+.official-hero__image {
+  position: absolute;
+  z-index: 5;
+  left: 5.6vw;
+  bottom: -3vh;
+  width: min(41vw, 820px);
+  height: 86vh;
+  min-height: 760px;
+}
+
+.official-serif {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 22%;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.official-serif span {
+  display: block;
+  min-height: 430px;
+  padding: 22px 12px;
+  color: #fff;
+  background: linear-gradient(180deg, #6cc4e6 0%, #4cb3dd 100%);
+  text-shadow: 0 1px 2px rgba(20, 57, 86, 0.16);
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: clamp(18px, 1.5vw, 30px);
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  white-space: pre-line;
+}
+
+.official-serif span:first-child {
+  opacity: 0.92;
+}
+
+.official-visual-change {
+  position: absolute;
+  z-index: 8;
+  top: 23%;
+  right: 12%;
+  display: grid;
+  width: 136px;
+  aspect-ratio: 1;
+  place-items: center;
+  color: var(--sc-navy);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--sc-navy);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.official-visual-change::before,
+.official-visual-change::after {
+  position: absolute;
+  left: 50%;
+  font-size: 31px;
+  transform: translateX(-50%);
+}
+
+.official-visual-change::before {
+  top: 18px;
+  content: "→";
+}
+
+.official-visual-change::after {
+  bottom: 18px;
+  content: "←";
+}
+
+.official-visual-change span {
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.18;
+}
+
+.official-profile {
+  position: absolute;
+  z-index: 6;
+  right: 1.4vw;
+  top: 31vh;
+  width: min(59vw, 1160px);
+  min-height: 560px;
+  padding: 0 5vw 42px 6vw;
+  pointer-events: none;
+}
+
+.official-profile::before {
+  position: absolute;
+  z-index: -2;
+  inset: 46px -12vw -16vh -2.5vw;
+  background: transparent;
+  content: "";
+}
+
+.official-profile__ghost {
+  position: absolute;
+  z-index: -1;
+  right: -10vw;
+  bottom: -14vh;
+  width: min(53vw, 1030px);
+  height: 94vh;
+  max-width: none;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0.08;
+  filter: grayscale(1);
+}
+
+.official-name {
+  margin-bottom: 34px;
+}
+
+.official-name__jp,
+.official-name h2 {
+  display: flex;
+  gap: 0.55em;
+  align-items: baseline;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.official-name__jp {
+  margin-bottom: 18px;
+  color: rgba(20, 57, 86, 0.72);
+  font-size: clamp(18px, 1.4vw, 28px);
+  letter-spacing: 0.16em;
+}
+
+.official-name h2 {
+  color: var(--sc-navy);
+  font-size: clamp(64px, 5.75vw, 118px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.official-cv {
+  display: flex;
+  gap: 22px;
+  align-items: baseline;
+  margin-bottom: 46px;
+  font-family: "Yu Mincho", "Noto Serif SC", serif;
+}
+
+.official-cv span {
+  font-size: 24px;
+  letter-spacing: 0.44em;
+}
+
+.official-cv strong {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+}
+
+.official-summary {
+  width: min(100%, 34em);
+  margin: 0 0 32px;
+  font-family: "PingFang SC", "Microsoft YaHei", "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: clamp(15px, 1.1vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.95;
+}
+
+.official-summary span {
+  display: block;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
+.official-summary span + span {
+  margin-top: 10px;
+}
+
+.official-profile__list {
+  display: grid;
+  width: min(100%, 790px);
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 76px;
+  list-style: none;
+}
+
+.official-profile__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: baseline;
+  min-width: 0;
+  font-family: "Yu Mincho", "Noto Serif SC", serif;
+  font-size: 18px;
+  line-height: 2.18;
+  white-space: nowrap;
+}
+
+.official-profile__item i {
+  height: 1px;
+  background: currentColor;
+}
+
+.official-profile__label {
+  font-weight: 700;
+}
+
+.official-profile__item strong {
+  font-weight: 500;
+}
+
+.official-links {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 34px;
+  pointer-events: auto;
+}
+
+.official-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 210px;
+  min-height: 48px;
+  padding: 0 28px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(20, 57, 86, 0.65);
+  font-family: "Yu Gothic", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.official-gallery {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  padding: 0 0 110px;
+  background:
+    linear-gradient(180deg, rgba(236, 252, 255, 0.96), rgba(202, 244, 255, 0.92));
+}
+
+.official-gallery h2 {
+  display: flex;
+  margin: 0 0 78px;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  font-size: clamp(28px, 2vw, 43px);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+}
+
+.official-gallery h2 span {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.official-gallery__carousel {
+  display: grid;
+  width: 100%;
+  margin: 0 auto;
+  grid-template-columns: minmax(64px, 1fr) min(70vw, 1360px) minmax(64px, 1fr);
+  gap: 26px;
+  align-items: center;
+}
+
+.official-gallery__track {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  overflow: visible;
+}
+
+.official-gallery__slide {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  transform: scale(0.74);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.official-gallery__slide.is-active {
+  z-index: 3;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.official-gallery__slide.is-prev {
+  z-index: 1;
+  opacity: 0.72;
+  pointer-events: auto;
+  transform: translateX(-74%) scale(0.74);
+}
+
+.official-gallery__slide.is-next {
+  z-index: 1;
+  opacity: 0.72;
+  pointer-events: auto;
+  transform: translateX(74%) scale(0.74);
+}
+
+.official-gallery__image {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: visible;
+  background: transparent;
+  box-shadow: 0 20px 60px rgba(20, 57, 86, 0.08);
+}
+
+.official-gallery__image img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+}
+
+.official-gallery__nav {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  color: var(--sc-navy);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(20, 57, 86, 0.62);
+  border-radius: 50%;
+  font-family: "Times New Roman", serif;
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.official-gallery__nav--prev {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.official-gallery__nav--next {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.official-gallery__nav:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.official-gallery__nav[hidden] {
+  display: none;
+}
+
+.official-preview[hidden] {
+  display: none;
+}
+
+.official-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+
+.official-preview__shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 34, 52, 0.78);
+  border: 0;
+}
+
+.official-preview__panel {
+  position: absolute;
+  inset: 5vh 5vw;
+  display: grid;
+  place-items: center;
+}
+
+.official-preview__panel img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 50px rgba(0, 0, 0, 0.22));
+}
+
+.official-preview__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  color: var(--sc-navy);
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+/* Narrow windows and tablets held upright. Landscape tablets (1000px+)
+   use the desktop stage below instead, so the portrait stays on screen. */
+@media (max-width: 999px), (max-width: 1180px) and (orientation: portrait) {
+  .official-title {
+    top: 86px;
+  }
+
+  .official-hero {
+    min-height: 1160px;
+    height: auto;
+  }
+
+  .official-hero__image {
+    left: 2vw;
+    top: 220px;
+    width: 56vw;
+    height: 720px;
+    min-height: 0;
+  }
+
+  .official-visual-change {
+    right: 10%;
+  }
+
+  .official-profile {
+    top: 430px;
+    right: 3vw;
+    width: 58vw;
+    padding: 56px 4vw 40px 7vw;
+  }
+
+  .official-name h2 {
+    font-size: 58px;
+  }
+
+  .official-serif span {
+    min-height: 340px;
+    font-size: 18px;
+  }
+
+  .official-profile__list {
+    column-gap: 32px;
+  }
+}
+
+@media (max-width: 820px) {
+  .detail-page .detail-header {
+    padding: 16px 18px;
+  }
+
+  .detail-page .brand strong {
+    font-size: 18px;
+  }
+
+  .official-hero {
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding-top: 188px;
+  }
+
+  /* Sit below the header logo instead of under it. */
+  .official-title {
+    top: 74px;
+    width: 100%;
+  }
+
+  .official-title h1 {
+    font-size: clamp(58px, 17vw, 82px);
+  }
+
+  .official-title p {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .official-hero__image {
+    position: relative;
+    z-index: 2;
+    top: auto;
+    left: 0;
+    width: 100vw;
+    height: min(720px, 142vw);
+    min-height: 590px;
+    margin: 0;
+  }
+
+  .official-serif {
+    left: 28px;
+    top: 8px;
+    gap: 7px;
+  }
+
+  .official-serif span {
+    min-height: min(300px, 58vw);
+    padding: 16px 8px;
+    font-size: clamp(15px, 4vw, 18px);
+  }
+
+  .official-visual-change {
+    top: 36px;
+    right: 28px;
+    width: 92px;
+  }
+
+  .official-visual-change span {
+    font-size: 12px;
+  }
+
+  .official-visual-change::before,
+  .official-visual-change::after {
+    font-size: 22px;
+  }
+
+  .official-visual-change::before {
+    top: 10px;
+  }
+
+  .official-visual-change::after {
+    bottom: 10px;
+  }
+
+  .official-profile {
+    position: relative;
+    z-index: 6;
+    isolation: isolate;
+    top: auto;
+    right: 0;
+    width: 100%;
+    min-height: 0;
+    margin-top: -64px;
+    padding: 76px 28px 92px;
+  }
+
+  .official-profile::before {
+    display: block;
+    z-index: -1;
+    inset: -92px 0 -42px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.08) 20%,
+        rgba(255, 255, 255, 0.42) 44%,
+        rgba(255, 255, 255, 0.86) 72%,
+        rgba(255, 255, 255, 0.99) 100%
+      );
+  }
+
+  .official-profile__ghost {
+    display: none;
+  }
+
+  .official-name__jp {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  .official-name h2 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: clamp(48px, 15vw, 72px);
+  }
+
+  .official-cv {
+    margin-bottom: 26px;
+  }
+
+  .official-cv span {
+    font-size: 17px;
+  }
+
+  .official-cv strong {
+    font-size: 20px;
+  }
+
+  .official-summary {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+  }
+
+  .official-profile__list {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+  }
+
+  .official-profile__item {
+    font-size: 15px;
+  }
+
+  .official-links {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 28px;
+  }
+
+  .official-gallery h2 {
+    margin-bottom: 42px;
+    gap: 18px;
+    font-size: 26px;
+  }
+
+  .official-gallery__carousel {
+    width: 100%;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .official-gallery__track {
+    grid-column: 2;
+  }
+
+  .official-gallery__nav {
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+  }
+}
+
+/* Official image asset pass */
+.detail-page .brand-logo {
+  width: clamp(150px, 11.4vw, 235px);
+  height: auto;
+  max-width: none;
+  filter: drop-shadow(0 8px 16px rgba(255, 255, 255, 0.75));
+}
+
+.official-main-list,
+.official-bg-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.official-main-list__item,
+.official-bg-list__item {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.official-main-list__item.is-current,
+.official-bg-list__item.is-current {
+  opacity: 1;
+}
+
+.official-main-list {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.official-main-list__item picture,
+.official-main-list__item img {
+  position: absolute;
+  display: block;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.official-main-list__item img {
+  position: static;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 20px 24px rgba(20, 57, 86, 0.16));
+}
+
+.official-bg-list {
+  position: absolute;
+  z-index: 2;
+  inset: 4vh -48vw -4vh 42vw;
+  pointer-events: none;
+}
+
+.official-bg-list__item img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+  opacity: 0.16;
+  filter: grayscale(1);
+}
+
+.official-sign {
+  position: absolute;
+  z-index: 9;
+  left: 36%;
+  bottom: 4%;
+  width: min(330px, 22vw);
+  margin: 0;
+}
+
+.official-sign img {
+  width: 100%;
+}
+
+.official-profile__ghost {
+  object-fit: cover;
+  opacity: 0.11;
+}
+
+.official-gallery__slide {
+  overflow: visible;
+}
+
+.official-gallery__image {
+  background: transparent;
+}
+
+.official-gallery__image img {
+  object-fit: contain;
+}
+
+/* Keep the desktop profile locked to one 16:9 design stage across monitors. */
+@media (min-width: 1181px), (min-width: 1000px) and (orientation: landscape) {
+  /* A 16:9 stage that never grows wider than the viewport. With
+     aspect-ratio plus min-height, short screens stretched the stage past the
+     viewport width and clipped the profile's right column and links. */
+  .official-hero {
+    width: 100%;
+    height: auto;
+    min-height: max(56.25vw, 1000px);
+    padding-top: max(13.5vw, 240px);
+    padding-bottom: calc(2vw + 16px);
+  }
+
+  .official-sky__feather--a {
+    left: 17%;
+    top: 16%;
+  }
+
+  .official-sky__feather--b {
+    right: 8%;
+    top: 42%;
+  }
+
+  .official-title {
+    top: 4.45%;
+  }
+
+  .official-hero__image {
+    left: 5.6%;
+    bottom: 0;
+    width: 41%;
+    height: 86%;
+    min-height: 0;
+  }
+
+  .official-visual-change {
+    right: 12%;
+  }
+
+  .official-profile {
+    position: relative;
+    inset: auto;
+    margin: 0 1.4% 0 auto;
+    width: 59%;
+    min-height: max(29.25vw, 520px);
+    padding-right: 5%;
+    padding-left: 6%;
+  }
+
+  .official-profile::before {
+    inset: 46px -12% -16% -2.5%;
+  }
+
+  .official-profile__ghost {
+    right: -10%;
+    bottom: -14%;
+    width: 90%;
+    height: 150%;
+  }
+
+  .official-bg-list {
+    inset: 4.6% -117% -4.6% 102%;
+  }
+
+  .official-sign {
+    left: 36%;
+    bottom: 4%;
+    width: 40%;
+    max-width: 330px;
+  }
+}
+
+@media (max-width: 820px) {
+  .detail-page .brand-logo {
+    width: 150px;
+  }
+
+  .official-bg-list {
+    inset: 0 -58vw 0 48vw;
+  }
+
+  .official-main-list__item picture {
+    left: 50%;
+    width: min(86vw, 430px);
+    transform: translateX(-50%);
+  }
+
+  .official-main-list {
+    z-index: 1;
+  }
+
+  .official-main-list__item img {
+    width: 100%;
+  }
+
+  .official-sign {
+    left: 50%;
+    bottom: 154px;
+    width: min(220px, 54vw);
+    transform: translateX(-8%);
+  }
+
+  .official-gallery__image img {
+    object-fit: contain;
+  }
+}
+
+/* ================================================================== */
+/* 2026-12 refinements: same layout, lighter and more polished.        */
+/* ================================================================== */
+
+/* 对照 / 中 / 日 switch */
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid rgba(20, 57, 86, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.lang-switch button {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sc-navy);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--sc-navy);
+  color: #fff;
+}
+
+body[data-lang="cn"] .serif-jp,
+body[data-lang="cn"] .summary-jp,
+body[data-lang="jp"] .serif-cn,
+body[data-lang="jp"] .summary-cn { display: none; }
+
+/* Pink vertical lines: columns sized from the text so they split evenly and
+   no column holds a lone character (--rows is set by app.js). */
+.official-serif span {
+  min-height: 0;
+  /* +1 row of slack: punctuation such as …… can run slightly long */
+  height: calc((var(--rows, 15) + 1) * 1.12em + 44px);
+  white-space: pre-line; /* explicit column breaks from app.js */
+}
+
+/* 对照: the Japanese original sits beside the Chinese, lighter. */
+.official-serif .serif-jp {
+  padding: 18px 9px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--sc-brand-deep);
+  text-shadow: none;
+  font-size: 0.78em;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(120, 201, 232, 0.55);
+}
+
+body[data-lang="jp"] .official-serif .serif-jp {
+  background: linear-gradient(180deg, #6cc4e6 0%, #4cb3dd 100%);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(20, 57, 86, 0.16);
+  font-size: 1em;
+  box-shadow: none;
+}
+
+.official-serif .serif-cn { box-shadow: 0 14px 24px -16px rgba(43, 154, 200, 0.55); }
+
+.official-summary .summary-jp {
+  color: rgba(20, 57, 86, 0.66);
+  font-size: 0.86em;
+}
+
+body[data-lang="jp"] .official-summary .summary-jp {
+  color: inherit;
+  font-size: 1em;
+}
+
+.official-summary span,
+.official-name h2 { text-wrap: pretty; }
+
+[lang="ja"] { word-break: auto-phrase; }
+
+/* Clouds drifting across the sky (cloud.svg). */
+.sky-cloud {
+  position: absolute;
+  width: 240px;
+  aspect-ratio: 2;
+  background: url("/web/sc/cloud.svg") center / contain no-repeat;
+  animation: sc-drift 110s linear infinite;
+}
+
+.sky-cloud--a { top: 12%; left: 0; }
+.sky-cloud--b { top: 46%; left: 0; width: 170px; opacity: 0.75; animation-duration: 140s; animation-delay: -60s; }
+.sky-cloud--c { top: 70%; left: 0; width: 300px; opacity: 0.6; animation-duration: 170s; animation-delay: -120s; }
+
+@keyframes sc-drift {
+  from { transform: translateX(-320px); }
+  to { transform: translateX(110vw); }
+}
+
+/* Outfit change: a soft cross-fade with a slight rise. */
+.official-main-list__item {
+  transform: translateY(8px);
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+
+.official-main-list__item.is-current { transform: none; }
+
+.official-visual-change {
+  transition: background 0.2s, transform 0.3s, box-shadow 0.2s;
+}
+
+.official-visual-change:hover {
+  background: #fff;
+  box-shadow: 0 10px 24px -14px rgba(20, 57, 86, 0.8);
+  transform: rotate(-8deg);
+}
+
+.official-link {
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.official-link:hover {
+  background: var(--sc-navy);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.official-gallery__nav { transition: background 0.2s, color 0.2s; }
+.official-gallery__nav:hover { background: var(--sc-navy); color: #fff; }
+
+:focus-visible { outline: 3px solid var(--sc-pink); outline-offset: 3px; }
+
+@media (max-width: 820px) {
+  .lang-switch button { min-width: 32px; padding: 0 8px; font-size: 13px; }
+
+  .official-serif span { height: calc((var(--rows, 15) + 1) * 1.12em + 32px); }
+
+  .sky-cloud--a { top: 6%; width: 160px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-cloud { animation: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Shiny Colors flavour: glitter, light, the idol's own colour.        */
+/* ------------------------------------------------------------------ */
+
+/* Glitter rising slowly through the sky. */
+.sky-glitter {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky-glitter i {
+  position: absolute;
+  bottom: -20px;
+  width: 10px;
+  height: 10px;
+  /* White core with a tint, so it shows against the pale sky. */
+  background: linear-gradient(135deg, #fff 30%, color-mix(in srgb, var(--idol-color, #f63aa6) 55%, #ffe9a6));
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--idol-color, #f63aa6) 60%, transparent));
+  opacity: 0;
+  animation: sc-rise 14s linear infinite;
+}
+
+.sky-glitter i:nth-child(4n + 2) { width: 6px; height: 6px; }
+.sky-glitter i:nth-child(5n + 3) { width: 14px; height: 14px; background: linear-gradient(135deg, #fff 30%, #ffd86b); }
+.sky-glitter i:nth-child(6n + 1) { width: 12px; height: 12px; }
+
+.sky-glitter i:nth-child(1) { left: 6%; animation-delay: 0s; }
+.sky-glitter i:nth-child(2) { left: 13%; animation-delay: -3s; animation-duration: 18s; }
+.sky-glitter i:nth-child(3) { left: 21%; animation-delay: -7s; }
+.sky-glitter i:nth-child(4) { left: 28%; animation-delay: -11s; animation-duration: 20s; }
+.sky-glitter i:nth-child(5) { left: 34%; animation-delay: -5s; }
+.sky-glitter i:nth-child(6) { left: 41%; animation-delay: -13s; animation-duration: 17s; }
+.sky-glitter i:nth-child(7) { left: 49%; animation-delay: -2s; }
+.sky-glitter i:nth-child(8) { left: 56%; animation-delay: -9s; animation-duration: 19s; }
+.sky-glitter i:nth-child(9) { left: 62%; animation-delay: -6s; }
+.sky-glitter i:nth-child(10) { left: 69%; animation-delay: -12s; animation-duration: 16s; }
+.sky-glitter i:nth-child(11) { left: 75%; animation-delay: -1s; }
+.sky-glitter i:nth-child(12) { left: 81%; animation-delay: -8s; animation-duration: 21s; }
+.sky-glitter i:nth-child(13) { left: 87%; animation-delay: -4s; }
+.sky-glitter i:nth-child(14) { left: 92%; animation-delay: -10s; animation-duration: 18s; }
+.sky-glitter i:nth-child(15) { left: 17%; animation-delay: -15s; }
+.sky-glitter i:nth-child(16) { left: 66%; animation-delay: -16s; animation-duration: 22s; }
+
+@keyframes sc-rise {
+  0% { transform: translateY(0) rotate(0deg) scale(0.6); opacity: 0; }
+  15% { opacity: 0.95; }
+  50% { transform: translateY(-45vh) translateX(14px) rotate(90deg) scale(1); opacity: 0.8; }
+  85% { opacity: 0.6; }
+  100% { transform: translateY(-95vh) translateX(-10px) rotate(180deg) scale(0.7); opacity: 0; }
+}
+
+/* A soft beam of light passing over the sky now and then. */
+.sky-beam {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 26vw;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-40vw) rotate(18deg);
+  animation: sc-beam 16s ease-in-out infinite;
+}
+
+@keyframes sc-beam {
+  0%, 55% { transform: translateX(-40vw) rotate(18deg); opacity: 0; }
+  62% { opacity: 1; }
+  90% { opacity: 0.6; }
+  100% { transform: translateX(120vw) rotate(18deg); opacity: 0; }
+}
+
+/* Feathers: a little clearer, drifting. */
+.official-sky__feather {
+  opacity: 0.85;
+  animation: sc-feather 9s ease-in-out infinite alternate;
+}
+
+.official-sky__feather--b { animation-delay: -4s; }
+
+@keyframes sc-feather {
+  from { transform: rotate(34deg) translateY(0); }
+  to { transform: rotate(28deg) translateY(-18px); }
+}
+
+/* The idol's colour glows softly behind her. */
+.official-hero__image::before {
+  content: "";
+  position: absolute;
+  inset: 10% 6% 4%;
+  z-index: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--idol-color, #f63aa6) 34%, transparent), transparent 80%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* Little sparkles by the name, in her colour. */
+.official-name h2 { position: relative; width: fit-content; max-width: 100%; }
+
+.official-name h2::after {
+  content: "";
+  position: absolute;
+  top: -0.18em;
+  right: -0.5em;
+  width: 0.34em;
+  height: 0.34em;
+  background: var(--idol-color, var(--sc-pink));
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  box-shadow: 0 0 0 0 transparent;
+  animation: sc-twinkle 3.4s ease-in-out infinite;
+}
+
+@keyframes sc-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(0.6) rotate(45deg); opacity: 0.6; }
+}
+
+/* Profile rules and labels pick up her colour. */
+.official-profile__item i {
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--idol-color, #143956) 70%, #143956), rgba(20, 57, 86, 0.25));
+}
+
+.official-cv span,
+.official-profile__label { color: color-mix(in srgb, var(--idol-color, #143956) 45%, #143956); }
+
+/* Gallery: drag affordance and a soft frame. */
+.official-gallery__track { cursor: grab; touch-action: pan-y; transition: transform 0.25s ease; }
+.official-gallery__track.is-dragging { cursor: grabbing; transition: none; }
+.official-gallery__image img { -webkit-user-drag: none; user-select: none; }
+
+.official-gallery__slide.is-active .official-gallery__image {
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.85), 0 26px 60px -20px rgba(20, 57, 86, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-glitter,
+  .sky-beam { display: none; }
+
+  .official-sky__feather,
+  .official-name h2::after { animation: none; }
+}
+
+/* ================================================================== */
+/* Bold take: "prism". A rainbow light band crosses the sky, a ring in */
+/* the idol's colour frames her, the title and buttons shimmer like    */
+/* hologram foil, and a tilted ribbon marquee opens the gallery.       */
+/* ================================================================== */
+
+@property --sc-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.sc-prism {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sc-prism__band {
+  position: absolute;
+  top: 34%;
+  left: -40vw;
+  width: 180vw;
+  height: 300px;
+  background: linear-gradient(180deg,
+    transparent 0%,
+    rgba(255, 128, 190, 0.5) 18%,
+    rgba(255, 214, 110, 0.5) 34%,
+    rgba(150, 240, 190, 0.5) 50%,
+    rgba(110, 200, 255, 0.5) 66%,
+    rgba(190, 140, 255, 0.5) 82%,
+    transparent 100%);
+  filter: blur(26px);
+  opacity: 0.75;
+  transform: rotate(-24deg);
+  animation: sc-band 12s ease-in-out infinite alternate;
+}
+
+@keyframes sc-band {
+  from { transform: rotate(-24deg) translateY(-30px); opacity: 0.55; }
+  to { transform: rotate(-22deg) translateY(30px); opacity: 0.85; }
+}
+
+
+/* Lens flare along the light's path. */
+.sc-prism__flare {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%);
+  mix-blend-mode: screen;
+}
+
+.sc-prism__flare--a { top: 6%; right: 14%; width: 180px; height: 180px; }
+
+.sc-prism__flare--b {
+  top: 22%;
+  right: 30%;
+  width: 70px;
+  height: 70px;
+  background: radial-gradient(circle, transparent 40%, rgba(255, 170, 220, 0.6) 55%, rgba(150, 220, 255, 0.5) 65%, transparent 72%);
+}
+
+.sc-prism__flare--c {
+  top: 36%;
+  right: 42%;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle, rgba(255, 230, 140, 0.8), transparent 70%);
+}
+
+/* Title in hologram foil. */
+.official-title h1,
+.official-title h1::first-letter {
+  color: transparent;
+}
+
+.official-title h1 {
+  background: linear-gradient(100deg, #00a9d5 0%, var(--idol-color, #f63aa6) 22%, #ffc36b 40%, #6fd8ff 60%, #b98cff 80%, #00a9d5 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 14px rgba(255, 255, 255, 0.9));
+  animation: sc-holo 10s linear infinite;
+}
+
+@keyframes sc-holo { to { background-position: 300% 0; } }
+
+/* Name: a prism swash under the given name. */
+.official-name h2::before {
+  content: "";
+  position: absolute;
+  left: -0.1em;
+  right: -0.2em;
+  bottom: 0.02em;
+  z-index: -1;
+  height: 0.26em;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--idol-color, #f63aa6) 55%, transparent), rgba(255, 214, 110, 0.5), rgba(110, 200, 255, 0.45), transparent);
+  border-radius: 999px;
+  transform: skewX(-18deg);
+}
+
+/* Buttons with a running hologram edge; her colour fills them on hover. */
+.official-link {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)) padding-box,
+    conic-gradient(from var(--sc-angle), var(--idol-color, #f63aa6), #ffc36b, #8ff0c0, #6fd8ff, #b98cff, var(--idol-color, #f63aa6)) border-box;
+  border-radius: 999px;
+  animation: sc-edge 6s linear infinite;
+}
+
+@keyframes sc-edge { to { --sc-angle: 1turn; } }
+
+.official-link:hover {
+  color: #fff;
+  background:
+    linear-gradient(120deg, var(--idol-color, #f63aa6), color-mix(in srgb, var(--idol-color, #f63aa6) 50%, #6fd8ff)) padding-box,
+    conic-gradient(from var(--sc-angle), #fff, #ffc36b, #fff, #6fd8ff, #fff) border-box;
+  box-shadow: 0 12px 26px -12px var(--idol-color, #f63aa6);
+}
+
+/* VISUAL CHANGE: a foil disc. */
+.official-visual-change {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)) padding-box,
+    conic-gradient(from var(--sc-angle), var(--idol-color, #f63aa6), #ffc36b, #8ff0c0, #6fd8ff, #b98cff, var(--idol-color, #f63aa6)) border-box;
+  animation: sc-edge 8s linear infinite;
+}
+
+/* Ribbon marquee opening the gallery. */
+.official-gallery { position: relative; z-index: 7; overflow: clip visible; }
+
+.sc-ribbon {
+  position: relative;
+  z-index: 3;
+  width: 106vw;
+  margin: -26px 0 34px -3vw;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, var(--idol-color, #f63aa6) 0 6px, transparent 6px calc(100% - 6px), var(--idol-color, #f63aa6) 0) border-box,
+    linear-gradient(90deg, var(--sc-navy), color-mix(in srgb, var(--idol-color, #f63aa6) 35%, var(--sc-navy)) 50%, var(--sc-navy));
+  border-block: 3px solid var(--idol-color, #f63aa6);
+  box-shadow: 0 14px 30px -16px var(--idol-color, #f63aa6);
+  transform: rotate(-1.1deg);
+}
+
+.sc-ribbon p {
+  display: flex;
+  width: max-content;
+  gap: 26px;
+  margin: 0;
+  padding: 12px 0;
+  color: #fff;
+  font: 700 18px/1 "Yu Gothic", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+  animation: sc-marquee 40s linear infinite;
+}
+
+.sc-ribbon b { color: var(--idol-color, #f63aa6); }
+
+@keyframes sc-marquee { to { transform: translateX(-50%); } }
+
+/* Gallery: faint diagonal stripes in her colour; the active card wears a
+   coloured frame. */
+.official-gallery {
+  background:
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--idol-color, #f63aa6) 7%, transparent) 0 18px, transparent 18px 36px);
+}
+
+.official-gallery h2 {
+  background: linear-gradient(100deg, var(--sc-navy) 0%, color-mix(in srgb, var(--idol-color, #f63aa6) 35%, var(--sc-navy)) 50%, var(--sc-navy) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.official-gallery__slide.is-active .official-gallery__image {
+  box-shadow:
+    0 0 0 6px #fff,
+    0 0 0 10px color-mix(in srgb, var(--idol-color, #f63aa6) 75%, #fff),
+    0 30px 70px -20px var(--idol-color, #f63aa6);
+}
+
+@media (max-width: 820px) {
+  .sc-prism__band { height: 200px; }
+  .sc-ribbon p { font-size: 14px; padding: 10px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-prism__band,
+  .official-title h1,
+  .official-link,
+  .official-visual-change,
+  .sc-ribbon p { animation: none; }
+}
+
+/* Phones: the portrait's legs fade out and settle into a bank of clouds,
+   and the profile continues on plain white below it. (The white wash
+   that used to lie over the legs greyed them, and the rainbow band
+   showed through it in patches.) */
+@media (max-width: 820px) {
+  .sc-prism__band { display: none; }
+
+  .official-main-list {
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 95%);
+    mask-image: linear-gradient(180deg, #000 70%, transparent 95%);
+  }
+
+  .official-hero__image::after {
+    content: "";
+    position: absolute;
+    z-index: 8;
+    left: -8vw;
+    right: -8vw;
+    bottom: -2px;
+    height: 200px;
+    background:
+      radial-gradient(circle at 3% 96%, #fff 0 56px, rgba(255, 255, 255, 0) 61px),
+      radial-gradient(circle at 17% 84%, #fff 0 66px, rgba(255, 255, 255, 0) 71px),
+      radial-gradient(circle at 33% 94%, #fff 0 58px, rgba(255, 255, 255, 0) 63px),
+      radial-gradient(circle at 50% 80%, #fff 0 72px, rgba(255, 255, 255, 0) 77px),
+      radial-gradient(circle at 66% 92%, #fff 0 60px, rgba(255, 255, 255, 0) 65px),
+      radial-gradient(circle at 82% 82%, #fff 0 68px, rgba(255, 255, 255, 0) 73px),
+      radial-gradient(circle at 98% 92%, #fff 0 58px, rgba(255, 255, 255, 0) 63px),
+      radial-gradient(circle at 9% 68%, rgba(255, 255, 255, 0.72) 0 52px, rgba(255, 255, 255, 0) 57px),
+      radial-gradient(circle at 26% 62%, rgba(255, 255, 255, 0.72) 0 62px, rgba(255, 255, 255, 0) 67px),
+      radial-gradient(circle at 43% 58%, rgba(255, 255, 255, 0.72) 0 56px, rgba(255, 255, 255, 0) 61px),
+      radial-gradient(circle at 58% 62%, rgba(255, 255, 255, 0.72) 0 64px, rgba(255, 255, 255, 0) 69px),
+      radial-gradient(circle at 74% 56%, rgba(255, 255, 255, 0.72) 0 58px, rgba(255, 255, 255, 0) 63px),
+      radial-gradient(circle at 91% 64%, rgba(255, 255, 255, 0.72) 0 54px, rgba(255, 255, 255, 0) 59px),
+      linear-gradient(180deg, transparent 72%, #fff 72%);
+    filter: drop-shadow(0 -4px 12px rgba(140, 205, 240, 0.4));
+    pointer-events: none;
+  }
+
+  .official-profile { margin-top: -12px; padding-top: 36px; }
+
+  .official-profile::before {
+    inset: 0 0 -42px;
+    background: #fff;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Unit: the official logo and slogan above the name; the gallery sits */
+/* on the unit's concert stage, softened so the cards stay clear.      */
+/* ------------------------------------------------------------------ */
+
+.sc-unit {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 18px;
+}
+
+.sc-unit__logo {
+  width: auto;
+  height: clamp(54px, 4.6vw, 84px);
+  max-width: 46%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(255, 255, 255, 0.9));
+}
+
+.sc-unit__copy {
+  width: auto;
+  height: clamp(18px, 1.5vw, 26px);
+  max-width: 50%;
+  object-fit: contain;
+}
+
+.official-gallery.has-unit-stage {
+  background:
+    linear-gradient(180deg, rgba(236, 252, 255, 0.95) 0%, rgba(236, 252, 255, 0.55) 22%, rgba(236, 252, 255, 0.35) 60%, rgba(236, 252, 255, 0.9) 100%),
+    var(--unit-stage) center / cover no-repeat,
+    #0d1430;
+}
+
+.official-gallery.has-unit-stage h2 {
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 2px 14px rgba(10, 20, 60, 0.6);
+}
+
+@media (max-width: 820px) {
+  .sc-unit { gap: 12px; margin-bottom: 12px; }
+  .sc-unit__logo { height: 48px; }
+  .sc-unit__copy { height: 16px; }
+}
+
+/* The gallery cuts across the portrait along the marquee's top edge. */
+@media (min-width: 821px) {
+  .official-gallery {
+    --ribbon-rise: calc(100vw * tan(1.1deg));
+    margin-top: calc(0px - var(--ribbon-rise));
+    padding-top: calc(var(--ribbon-rise) + 60px);
+    clip-path: polygon(0 var(--ribbon-rise), 100% 0, 100% 100%, 0 100%);
+  }
+  .sc-ribbon {
+    position: absolute;
+    top: var(--ribbon-rise);
+    left: -1px;
+    margin: 0;
+    transform-origin: left top;
+  }
+}
+@media (min-width: 821px) and (max-width: 999px), (min-width: 821px) and (max-width: 1180px) and (orientation: portrait) {
+  .official-hero { padding-bottom: calc(2vw + 32px); }
+  .official-profile { position: relative; inset: auto; margin: 400px 3vw 0 auto; }
+  .official-hero__image { bottom: 0; height: auto; }
+  .official-main-list { top: auto; height: 720px; }
+  .official-visual-change { top: 95px; right: 20%; }
+}
+
+/* Birthday: a hologram-edged pill under the name. */
+.sc-birthday {
+  width: fit-content;
+  margin: 12px 0 0;
+  padding: 4px 16px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--sc-angle), var(--idol-color, #f63aa6), #ffc36b, #8ff0c0, #6fd8ff, #b98cff, var(--idol-color, #f63aa6)) border-box;
+  color: var(--sc-navy);
+  font-family: "Yu Gothic", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  animation: sc-edge 6s linear infinite;
+}
+
+.sc-birthday::before { content: "✦ "; color: var(--idol-color, #f63aa6); }
+
+/* Feathers and glints released by a tap on the sky: they fly out, then
+   drift down. */
+.burst-feather,
+.burst-glint {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.burst-feather {
+  width: 16px;
+  height: 34px;
+  margin: -17px 0 0 -8px;
+  border-radius: 100% 0;
+  background: linear-gradient(135deg, #fff 30%, color-mix(in srgb, var(--idol-color, #f63aa6) 45%, #fff));
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+  animation: sc-feather-burst var(--dur, 2s) cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
+.burst-glint {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: linear-gradient(135deg, #fff 30%, var(--idol-color, #f63aa6));
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px var(--idol-color, #f63aa6));
+  animation: sc-feather-burst var(--dur, 1.6s) ease-out forwards;
+}
+
+@keyframes sc-feather-burst {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 0; }
+  12% { opacity: 1; }
+  45% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(1); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.2), calc(var(--dy) + 140px)) rotate(calc(var(--spin) * 2)) scale(0.9); opacity: 0; }
+}
+
+/* Center vertical CJK punctuation along the column axis. */
+.official-serif .vp-sideways {
+  font-style: normal;
+  font-family: "Yu Gothic", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+  text-orientation: sideways;
+  letter-spacing: 0;
+}
+
+.official-serif .vp-punct {
+  font-style: normal;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  text-orientation: upright;
+  font-feature-settings: "vert" 0;
+  letter-spacing: 0;
+}
+
+.official-serif .vp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: horizontal-tb;
+  width: 1em;
+  height: 1em;
+  font-style: normal;
+  font-family: "Microsoft YaHei", "PingFang SC", "Yu Gothic", "Noto Sans SC", sans-serif;
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.official-serif .vp-mark--pair {
+  font-size: 0.88em;
+  letter-spacing: -0.06em;
+}
+
+.official-serif .vp-bracket {
+  font-style: normal;
+  font-family: "Yu Gothic", "Microsoft JhengHei", "Hiragino Kaku Gothic ProN", sans-serif;
+  text-orientation: mixed;
+  letter-spacing: 0;
+}

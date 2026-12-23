@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 140" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="velvet" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#7a0010"/>
+      <stop offset="1" stop-color="#c8000a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" x2="0" y1="41" y2="137" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#be6e2b"/>
+      <stop offset=".55" stop-color="#edd09b"/>
+      <stop offset=".83" stop-color="#fcf3de"/>
+      <stop offset="1" stop-color="#be6e2b"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#velvet)" d="M0 0H1200V40a100 96 0 0 1-200 0 100 96 0 0 1-200 0 100 96 0 0 1-200 0 100 96 0 0 1-200 0 100 96 0 0 1-200 0 100 96 0 0 1-200 0Z"/>
+  <path fill="none" stroke="#fff" stroke-width="1.25" opacity=".17" d="M196 0Q197 25 198 43M204 0Q203 24 202 36M396 0Q397 25 398 43M404 0Q403 24 402 36M596 0Q597 25 598 43M604 0Q603 24 602 36M796 0Q797 25 798 43M804 0Q803 24 802 36M996 0Q997 25 998 43M1004 0Q1003 24 1002 36"/>
+  <path fill="none" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round" d="M0 40a100 96 0 0 0 200 0 100 96 0 0 0 200 0 100 96 0 0 0 200 0 100 96 0 0 0 200 0 100 96 0 0 0 200 0 100 96 0 0 0 200 0"/>
+</svg>

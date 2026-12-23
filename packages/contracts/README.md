@@ -19,6 +19,8 @@ src/
   paths.ts               # API 与公开 delivery URL 前缀及路径拼接器
   index.ts               # 根导出：按业务命名空间聚合（非扁平 re-export）
   wiki.ts                # 单文件域：平铺（含偶像媒体目录管理）
+  idol-profiles.ts       # 偶像个人介绍（/idols）页面、字段、素材枚举与详情/列表契约
+  idol-profiles-runtime.ts # 偶像个人介绍纯常量与类型（zod-free）
   catalog.ts             # 统一人物／组合企划档案与 Wiki 绑定管理
   namecards.ts           # 名片公开/投稿/管理员队列
   admin.ts               # 后台会话与管理员账号
@@ -113,6 +115,8 @@ the committed map).
 | --- | --- | --- |
 | `@imsweb/contracts` | - | schema |
 | `@imsweb/contracts/wiki` | `wiki` | schema |
+| `@imsweb/contracts/idol-profiles` | `idolProfiles` | schema |
+| `@imsweb/contracts/idol-profiles/runtime` | `idolProfilesRuntime` | zod-free |
 | `@imsweb/contracts/platform` | `platform` | schema |
 | `@imsweb/contracts/namecards` | `namecards` | schema |
 | `@imsweb/contracts/namecards/runtime` | `namecardsRuntime` | zod-free |

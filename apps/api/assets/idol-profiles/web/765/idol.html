@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b98a55">
+  <meta name="description" content="765 PRODUCTION 所属偶像">
+  <title>IDOL | 765 PRODUCTION</title>
+  <link rel="preload" as="image" href="/images/765/common/cork.webp">
+  <link rel="stylesheet" href="/web/765/site.css?v=20261207-fx3">
+  <link rel="stylesheet" href="/web/common/profile-navigation.css?v=1">
+  <script src="/web/common/profile-navigation.js?v=1" defer></script>
+  <script src="/web/common/archive.js?v=20261214c" defer></script>
+  <script src="/web/765/app.js?v=20261214b" defer></script>
+</head>
+<body>
+  <!-- The producer's cork board in the 765 PRODUCTION office. On a desktop the
+       whole board is one 1920×1080 composition scaled to the window. -->
+  <main class="board" id="page" aria-busy="true">
+    <div class="stage">
+      <header class="top">
+        <a class="brand" href="/" data-info-home-link title="返回交流站主页">
+          <img src="/images/765/common/logo-imas.webp" alt="アイドルマスター" width="683" height="88">
+        </a>
+        <div class="lang-switch" role="group" aria-label="显示语言">
+          <button type="button" data-lang="both" title="中日对照">对照</button>
+          <button type="button" data-lang="cn" title="只看中文">中</button>
+          <button type="button" data-lang="jp" title="日本語（原文）">日</button>
+        </div>
+      </header>
+
+      <!-- Her colour, as a sheet of paper taped to the board behind her. -->
+      <div class="poster" aria-hidden="true">
+        <i class="tape tape--poster"></i>
+        <p class="poster__romaji" id="posterRomaji"></p>
+      </div>
+
+      <figure class="figure">
+        <img class="figure__img" id="portrait" alt="" decoding="async" fetchpriority="high">
+      </figure>
+
+      <!-- Her name card. -->
+      <section class="namecard" aria-labelledby="nameMain">
+        <i class="pin pin--card pin--pink" aria-hidden="true"></i>
+        <header class="namecard__head">
+          <img class="namecard__icon" id="icon" alt="" width="128" height="128">
+          <p class="namecard__label">765 PRODUCTION<b>所属アイドル</b></p>
+          <p class="namecard__no" id="idNo"></p>
+        </header>
+        <div class="namecard__body">
+          <p class="namecard__read" id="nameRead"></p>
+          <h1 class="namecard__name" id="nameMain"></h1>
+          <p class="namecard__romaji" id="nameRomaji"></p>
+          <p class="namecard__cv"><b>CV</b><span id="cvText"></span></p>
+          <p class="colour">
+            <span class="colour__swatch" aria-hidden="true"></span>
+            <span class="colour__label">IMAGE COLOR</span>
+            <b class="colour__hex" id="colourHex"></b>
+          </p>
+        </div>
+        <p class="birthday" id="birthday" hidden></p>
+      </section>
+
+      <!-- Her chibi from the game's loading screen, sitting on the card: she
+           greets you by the time of day; poke her for her other two frames. -->
+      <button type="button" class="chibi" id="chibi" title="戳一下">
+        <span class="chibi__say" id="chibiSay" role="status"></span>
+      </button>
+
+      <figure class="photo">
+        <i class="pin pin--photo pin--blue" aria-hidden="true"></i>
+        <img class="photo__img" id="photo" alt="" decoding="async">
+      </figure>
+
+      <!-- The TV anime character sheet, taped up. -->
+      <button type="button" class="sheet" id="sheetButton" title="点击放大">
+        <i class="tape tape--sheet-l" aria-hidden="true"></i>
+        <i class="tape tape--sheet-r" aria-hidden="true"></i>
+        <img class="sheet__img" id="sheet" alt="" decoding="async">
+        <span class="sheet__caption">TV 动画《偶像大师》角色设定 <em>点击放大</em></span>
+      </button>
+
+      <!-- A fan letter. The game's texture holds both sides: the back (flap
+           and seal) above, the front (stamp and address) below. Shown as a
+           card that turns over when hovered while the letter slides out.
+           Opens her full profile. -->
+      <a class="letter" id="mlLink" href="#">
+        <span class="letter__paper" aria-hidden="true"><b>PROFILE</b><i></i><i></i><i></i></span>
+        <span class="letter__card" id="letterCard" aria-hidden="true">
+          <span class="letter__face letter__face--front"></span>
+          <span class="letter__face letter__face--back"></span>
+        </span>
+        <span class="letter__note">
+          <i class="pin pin--note pin--orange" aria-hidden="true"></i>
+          <small>年龄、身高、生日、台词……</small>
+          完整个人资料 →
+          <small>百万现场个人页</small>
+        </span>
+      </a>
+
+      <nav class="memos" aria-label="相关链接">
+        <a class="memo memo--1" id="homeStoryLink" href="#" hidden>本家剧情</a>
+        <a class="memo memo--4" id="mlStoryLink" href="#" hidden>百万剧情</a>
+        <a class="memo memo--2" id="moegirlLink" href="#" target="_blank" rel="noopener noreferrer" hidden>萌娘百科</a>
+        <a class="memo memo--3" id="infoHomeLink">返回资讯站</a>
+      </nav>
+    </div>
+  </main>
+
+  <div class="viewer" id="viewer" hidden>
+    <button type="button" class="viewer__close" id="viewerClose" aria-label="关闭">×</button>
+    <img class="viewer__img" id="viewerImg" alt="">
+  </div>
+
+  <p class="status-line" id="loading" role="status">LOADING</p>
+</body>
+</html>

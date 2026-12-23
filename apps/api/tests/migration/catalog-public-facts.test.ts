@@ -126,6 +126,7 @@ test.skipIf(!postgresIntegrationEnabled())(
                 '20261125120000_namecard_guest_submission_settings',
                 '20261201120000_namecard_match_key_whitespace',
                 '20261206120000_wiki_gk_hif_stories',
+                '20261218120000_catalog_character_profile_tables',
             ]);
             const seeded = (
                 await client.query(

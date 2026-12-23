@@ -285,6 +285,8 @@ function storyResponse(
     idol,
     relatedEntries: [],
     categories,
+    hasIdolProfile: false,
+    idolProfileMembers: [],
   }
 }
 

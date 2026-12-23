@@ -24,6 +24,7 @@ export const SITES_PATH_PREFIX = "/sites" as const
 export const IMAGE_PATH_PREFIX = "/image" as const
 export const ICON_PATH_PREFIX = "/icon" as const
 export const CSS_PATH_PREFIX = "/css" as const
+export const IDOL_PROFILE_PATH_PREFIX = "/idols" as const
 
 function appendPath(prefix: string, suffix = ""): string {
   const normalizedSuffix = suffix.replace(/^\/+/, "")
@@ -41,6 +42,10 @@ export const iconPath = (suffix = ""): string =>
 
 export const cssPath = (suffix = ""): string =>
   appendPath(CSS_PATH_PREFIX, suffix)
+
+export function idolProfilePath(suffix = ""): string {
+  return appendPath(IDOL_PROFILE_PATH_PREFIX, suffix)
+}
 
 /** One public card by its wall number; used by deep links and the random picker. */
 export function namecardPath(cardNumber: string | number): string {

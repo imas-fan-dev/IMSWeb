@@ -35,6 +35,8 @@ const storyPayload = {
   },
   relatedEntries: [],
   categories: [],
+  hasIdolProfile: false,
+  idolProfileMembers: [],
 }
 
 describe("StoryPage App layout", () => {

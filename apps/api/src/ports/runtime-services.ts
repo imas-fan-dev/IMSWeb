@@ -13,6 +13,7 @@ import type { ObjectStorageServices } from "@/ports/object-storage";
 import type { NamecardNotificationEvents } from "@/ports/namecard-notification-events";
 import type { OAuthServices } from "@/ports/oauth";
 import type { RepositoryServices } from "@/ports/repositories";
+import type { IdolProfileTemplateServices } from "@/ports/idol-profile-templates";
 import type { StationMessageDispatchRunner } from "@/ports/station-message-dispatch";
 import type { SecurityServices } from "@/ports/security";
 
@@ -21,6 +22,15 @@ export interface FudabaGeocodingRuntimeConfig {
     endpoint: string;
     userAgent: string;
     countryCodes: string;
+}
+
+/** 偶像个人介绍（/idols）的同域配置；由 runtime 从环境变量解析。 */
+export interface IdolProfileRuntimeConfig {
+    infoHomeUrl: string;
+    storyDetailBaseUrl: string;
+    disableOutboundNavigation: boolean;
+    /** 含 `{catalog_id}` 的名片墙地址模板；空字符串表示不输出 namecard_url。 */
+    namecardWallUrlTemplate: string;
 }
 
 export interface NodeRuntimeConfig {
@@ -35,6 +45,7 @@ export interface NodeRuntimeConfig {
     /** Explicit provider configurations used to bootstrap the managed collection. */
     fudabaMapSources: FudabaMapProviderConfig[];
     fudabaGeocoding: FudabaGeocodingRuntimeConfig;
+    idolProfile: IdolProfileRuntimeConfig;
 }
 
 export interface RuntimeHealth {
@@ -45,6 +56,7 @@ export interface RuntimeServices
     extends Partial<CacheServices>,
         Partial<EmailServices>,
         Partial<HttpServices>,
+        Partial<IdolProfileTemplateServices>,
         Partial<MediaServices>,
         Partial<ObjectStorageServices>,
         Partial<OAuthServices>,
@@ -65,6 +77,7 @@ export interface NodeRuntimeServices
     extends CacheServices,
         EmailServices,
         HttpServices,
+        IdolProfileTemplateServices,
         MediaServices,
         ObjectStorageServices,
         OAuthServices,

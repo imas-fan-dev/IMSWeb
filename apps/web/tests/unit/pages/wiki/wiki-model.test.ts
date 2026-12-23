@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  makeNamecardCharacterCatalog,
-  makeNamecardCharacterCatalogAgency,
-  makeNamecardCharacterCatalogEntry,
-  makeNamecardCharacterCatalogUnit,
-} from "@/mocks/data/characters"
 import { makeWikiPublicStoryCard } from "@/mocks/data/wiki"
 import {
   contrastingWikiText,
@@ -13,15 +7,14 @@ import {
   hasStorySource,
   idolProfileUrl,
   isPortraitStoryCategory,
+  isSideMStoryUnit,
   partitionStoryLinks,
   readableWikiAccent,
-  sideMStoryUnitMembers,
   storyCardAccessibleLabel,
   storyCardAspectRatio,
   storyCardColumns,
   storyCardSourceSummary,
   storyCategoryAnchorId,
-  storyPageGuestProfiles,
 } from "~/pages/wiki/wiki-model"
 
 function storyLink(contentType: string, url = "https://example.com/story") {
@@ -171,7 +164,13 @@ describe("Wiki story source state", () => {
 })
 
 describe("Idol profile links", () => {
-  it("builds lookup links for covered projects and people", () => {
+  it("builds same-origin /idols lookup links by default and supports origin overrides", () => {
+    expect(idolProfileUrl(undefined, "ml", "idol", "春日未来")).toBe(
+      "/idols/profile?agency=ml&idol=%E6%98%A5%E6%97%A5%E6%9C%AA%E6%9D%A5"
+    )
+    expect(idolProfileUrl("  ", "ml", "idol", "春日未来")).toBe(
+      "/idols/profile?agency=ml&idol=%E6%98%A5%E6%97%A5%E6%9C%AA%E6%9D%A5"
+    )
     expect(
       idolProfileUrl("https://profile.example.test/", "765", "idol", "天海春香")
     ).toBe(
@@ -181,57 +180,27 @@ describe("Idol profile links", () => {
     expect(idolProfileUrl("/idols/", "765", "other", "玲音")).toBe(
       "/idols/profile?agency=765&idol=%E7%8E%B2%E9%9F%B3"
     )
+    // Availability for individual pages is gated by backend hasIdolProfile, not a frontend blacklist.
+    expect(idolProfileUrl("/", "765", "other", "音无小鸟")).toBe(
+      "/profile?agency=765&idol=%E9%9F%B3%E6%97%A0%E5%B0%8F%E9%B8%9F"
+    )
   })
 
-  it("hides the link when unconfigured, unsafe or out of scope", () => {
-    expect(idolProfileUrl(undefined, "ml", "idol", "春日未来")).toBeNull()
-    expect(idolProfileUrl("  ", "ml", "idol", "春日未来")).toBeNull()
+  it("hides the link when unsafe, empty, or out of scope", () => {
     expect(idolProfileUrl("javascript:alert(1)", "ml", "idol", "x")).toBeNull()
     expect(idolProfileUrl("//evil.example", "ml", "idol", "x")).toBeNull()
-    expect(idolProfileUrl("/", "765", "other", "音无小鸟")).toBeNull()
+    expect(idolProfileUrl(undefined, "765", "idol", "  ")).toBeNull()
     expect(idolProfileUrl("/", "other", "idol", "春日未来")).toBeNull()
     expect(idolProfileUrl("/", "ml", "story", "主线剧情")).toBeNull()
     expect(idolProfileUrl("/", "sidem", "unit", "W")).toBeNull()
   })
 })
 
-describe("SideM story unit members", () => {
-  it("matches the SideM roster by localized unit name and keeps member order", () => {
-    const catalog = makeNamecardCharacterCatalog({
-      agencies: [makeNamecardCharacterCatalogAgency({ id: 5, code: "sidem" })],
-      units: [
-        makeNamecardCharacterCatalogUnit({
-          nameCn: "Café Parade",
-          agencyIds: [2],
-        }),
-        makeNamecardCharacterCatalogUnit({
-          id: 2,
-          nameCn: "CafeParade",
-          agencyIds: [5],
-          memberIds: [5, 3],
-        }),
-      ],
-      characters: [
-        makeNamecardCharacterCatalogEntry({ id: 3, nameCn: "水嶋咲" }),
-        makeNamecardCharacterCatalogEntry({ id: 5, nameCn: "神谷幸广" }),
-      ],
-    })
-
-    expect(
-      sideMStoryUnitMembers(catalog, "Café Parade").map(({ nameCn }) => nameCn)
-    ).toEqual(["神谷幸广", "水嶋咲"])
-    expect(sideMStoryUnitMembers(catalog, "朗读剧")).toEqual([])
-  })
-
-  it("lists the guest characters of a collaboration page", () => {
-    expect(
-      storyPageGuestProfiles("ml", "346").map(
-        ({ agencyCode, name }) => `${agencyCode}:${name}`
-      )
-    ).toEqual(["cg:一之濑志希", "cg:宫本芙蕾德莉卡"])
-    expect(storyPageGuestProfiles("ml", "春日未来")).toEqual([])
-    // The page itself still has no profile link of its own.
-    expect(idolProfileUrl("/", "ml", "other", "346")).toBeNull()
+describe("SideM story unit detection", () => {
+  it("identifies SideM unit pages for member link labels", () => {
+    expect(isSideMStoryUnit("sidem", "unit")).toBe(true)
+    expect(isSideMStoryUnit("sidem", "idol")).toBe(false)
+    expect(isSideMStoryUnit("ml", "unit")).toBe(false)
   })
 })
 

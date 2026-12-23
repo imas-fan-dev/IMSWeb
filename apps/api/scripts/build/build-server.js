@@ -68,8 +68,28 @@ if (compilation.error || compilation.status !== 0) {
     process.exit(compilation.status ?? 1);
 }
 
+function copyIdolProfileTemplates() {
+    const sourceRoot = path.join(projectRoot, 'assets', 'idol-profiles', 'web');
+    if (!fs.existsSync(sourceRoot)) {
+        throw new Error(`Missing idol profile templates directory: ${sourceRoot}`);
+    }
+    const targetRoot = path.join(stagingOutput, 'assets', 'idol-profiles', 'web');
+    fs.cpSync(sourceRoot, targetRoot, {
+        recursive: true,
+        filter: (src) => {
+            const rel = path.relative(sourceRoot, src).split(path.sep).join('/');
+            if (!rel) return true;
+            const base = path.basename(src);
+            if (base.endsWith('.json')) return false;
+            if (rel === '876/data.js' || rel === '961/data.js') return false;
+            return true;
+        },
+    });
+}
+
 try {
     rewriteSourceAliases();
+    copyIdolProfileTemplates();
 } catch (error) {
     fs.rmSync(stagingOutput, { recursive: true, force: true });
     throw error;
