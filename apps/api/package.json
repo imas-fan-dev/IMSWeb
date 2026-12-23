@@ -70,7 +70,7 @@
         "bcrypt": "^6.0.0",
         "bcryptjs": "3.0.2",
         "busboy": "1.6.0",
-        "hono": "4.13.16",
+        "hono": "4.13.26",
         "jaconv": "^1.1.2",
         "nodemailer": "10.1.4",
         "parse5": "8.0.1",
