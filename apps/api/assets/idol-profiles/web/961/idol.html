@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a10">
+  <meta name="description" content="961 PRODUCTION / 星耀季节 偶像资料">
+  <title>IDOL PROFILE | 961 PRODUCTION</title>
+  <link rel="stylesheet" href="/web/961/site.css?v=20261206-layout1">
+  <link rel="stylesheet" href="/web/common/profile-navigation.css?v=1">
+  <script src="/web/common/profile-navigation.js?v=1" defer></script>
+  <script src="/web/common/archive.js?v=20261214c" defer></script>
+  <script src="/web/961/app.js?v=20261214b" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="top__brand" href="/" data-info-home-link title="返回交流站主页">
+      <img class="top__logo-961" id="logo961" src="/images/961/common/logo-961.webp" alt="961 PRODUCTION" width="248" height="278">
+      <img class="top__logo-starlit" src="/images/961/common/logo-starlit.webp" alt="THE IDOLM@STER STARLIT SEASON" width="271" height="75">
+    </a>
+    <div class="lang-switch" role="group" aria-label="显示语言">
+      <button type="button" data-lang="both" title="中日对照">对照</button>
+      <button type="button" data-lang="cn" title="只看中文">中</button>
+      <button type="button" data-lang="jp" title="日本語（原文）">日</button>
+    </div>
+  </header>
+
+  <main class="page" id="page" aria-busy="true">
+    <!-- The stage stays in place while the column on the right scrolls. -->
+    <aside class="stage" aria-label="立绘">
+      <p class="stage__romaji" id="stageRomaji" aria-hidden="true"></p>
+      <span class="stage__gem" aria-hidden="true"></span>
+      <span class="glints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <figure class="stage__figure">
+        <img class="stage__portrait" id="portrait" alt="" decoding="async" fetchpriority="high">
+      </figure>
+      <span class="stage__floor" aria-hidden="true"></span>
+    </aside>
+
+    <div class="column">
+      <header class="headline">
+        <p class="unit">
+          <span class="unit__name" id="unitName"></span>
+          <span class="unit__agency" id="unitAgency"></span>
+        </p>
+        <p class="read" id="nameRead"></p>
+        <h1 class="name" id="nameMain"></h1>
+        <p class="birthday" id="birthday" hidden></p>
+        <p class="romaji" id="nameRomaji"></p>
+        <p class="cv"><b>CV</b><span id="cvText"></span></p>
+      </header>
+
+      <blockquote class="quote" id="quote"></blockquote>
+      <p class="intro" id="intro" hidden></p>
+
+      <nav class="links" aria-label="相关链接">
+        <a class="link" id="storyLink" hidden>偶像剧情</a>
+        <a class="link" id="moegirlLink" href="#" target="_blank" rel="noopener noreferrer">萌娘百科个人页</a>
+        <a class="link" id="infoHomeLink">返回资讯站主页</a>
+      </nav>
+
+      <section class="chapter" aria-labelledby="chProfile">
+        <h2 class="chapter__title" id="chProfile"><b></b><span>PROFILE</span><small>个人资料</small></h2>
+        <dl class="profile" id="profile"></dl>
+      </section>
+
+      <section class="chapter" aria-labelledby="chVisual">
+        <h2 class="chapter__title" id="chVisual"><b></b><span>OFFICIAL VISUAL</span><small>官方主视觉</small></h2>
+        <button class="visual" type="button" id="visual" aria-label="查看大图">
+          <img id="visualImg" alt="" loading="lazy" decoding="async">
+        </button>
+        <p class="visual__credit">出处：偶像大师官方网站「偶像名鉴」</p>
+      </section>
+
+      <section class="chapter" aria-labelledby="chAppear">
+        <h2 class="chapter__title" id="chAppear"><b></b><span>APPEARANCES</span><small>登场作品</small></h2>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+    </div>
+  </main>
+
+  <p class="status" id="status" role="status">LOADING</p>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看大图" hidden>
+    <img id="lightboxImg" alt="">
+    <button class="lightbox__btn is-close" type="button" id="lightboxClose" aria-label="关闭大图">×</button>
+    <button class="lightbox__btn is-prev" type="button" id="lightboxPrev" aria-label="上一张">‹</button>
+    <button class="lightbox__btn is-next" type="button" id="lightboxNext" aria-label="下一张">›</button>
+    <p class="lightbox__count" id="lightboxCount"></p>
+  </div>
+</body>
+</html>

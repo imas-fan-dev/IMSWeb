@@ -41,11 +41,12 @@ export function createHandleListPublicWikiStories<E extends Env>(
       idolName,
     );
     if (!idolRecord?.wiki_enabled) return wikiJson(wikiErrorBody("找不到该内容页"), 404);
-    const [storyRows, cardRows, categoryRows, relatedRows] = await Promise.all([
+    const [storyRows, cardRows, categoryRows, relatedRows, profileAvailability] = await Promise.all([
       services.story!.listStories(agency.code, idolRecord.id),
       services.story!.listStoryCards(agency.code, idolRecord.id),
       services.story!.listWikiCategories(agency.id, idolRecord.id),
       services.story!.listRelatedCharacterEntries(idolRecord.id),
+      services.story!.findIdolProfileAvailability(idolRecord.id),
     ]);
     const idol = toWikiIdolFromRecord(agency, idolRecord);
     const categories = aggregateStories(
@@ -118,6 +119,8 @@ export function createHandleListPublicWikiStories<E extends Env>(
         },
       })),
       categories: publicCategories,
+      hasIdolProfile: profileAvailability.hasIdolProfile,
+      idolProfileMembers: profileAvailability.members,
     });
   };
 }

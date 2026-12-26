@@ -119,7 +119,7 @@ export function StoryPage() {
       return cards.length ? [{ ...category, cards }] : []
     })
   }, [deferredQuery, selectedCast, showsCastFilter, stories])
-  const profileUrl = stories
+  const profileUrl = stories?.hasIdolProfile
     ? idolProfileUrl(
         import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN,
         stories.agency.code,

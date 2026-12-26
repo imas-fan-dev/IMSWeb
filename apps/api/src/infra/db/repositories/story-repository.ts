@@ -35,6 +35,7 @@ import type {
     WikiGroupDeleteResult,
     WikiGroupRecord,
     WikiIdolDeleteResult,
+    WikiIdolProfileAvailabilityRecord,
     WikiEntityMediaSaveResult,
     WikiLayoutInput,
     WikiLayoutSaveResult,
@@ -141,6 +142,12 @@ export class SqlStoryRepository implements StoryRepository {
 
     listRelatedCharacterEntries(idolId: number): Promise<IdolWithAgencyRecord[]> {
         return this.entities.listRelatedCharacterEntries(idolId);
+    }
+
+    findIdolProfileAvailability(
+        idolId: number,
+    ): Promise<WikiIdolProfileAvailabilityRecord> {
+        return this.entities.findIdolProfileAvailability(idolId);
     }
 
     createWikiAgency(input: CreateWikiAgencyInput): Promise<AgencyRecord> {

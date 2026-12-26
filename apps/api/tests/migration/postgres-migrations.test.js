@@ -186,7 +186,8 @@ test.describe('PostgreSQL migration', () => {
                 { version: '20261123120000_namecard_notification_events', phase: 'post-data' },
                 { version: '20261125120000_namecard_guest_submission_settings', phase: 'post-data' },
                 { version: '20261201120000_namecard_match_key_whitespace', phase: 'pre-data' },
-                { version: '20261206120000_wiki_gk_hif_stories', phase: 'post-data' }
+                { version: '20261206120000_wiki_gk_hif_stories', phase: 'post-data' },
+                { version: '20261218120000_catalog_character_profile_tables', phase: 'post-data' }
             ]
         );
         for (const migration of migrations) assert.match(migration.checksum, /^[a-f0-9]{64}$/);
@@ -745,11 +746,11 @@ test.describe('PostgreSQL migration', () => {
 
     test('catalog is available without a database connection', () => {
         const catalog = migrationCatalog();
-        assert.equal(catalog.count, 119);
+        assert.equal(catalog.count, 120);
         assert.equal(catalog.migrations[0].version, '0001_initial_compatibility');
         assert.equal(
             catalog.migrations.at(-1).version,
-            '20261206120000_wiki_gk_hif_stories'
+            '20261218120000_catalog_character_profile_tables'
         );
         assert.match(catalog.migrations[0].checksum, /^[a-f0-9]{64}$/);
     });
@@ -1148,7 +1149,8 @@ test.describe('PostgreSQL migration', () => {
             '20261123120000_namecard_notification_events',
             '20261125120000_namecard_guest_submission_settings',
             '20261201120000_namecard_match_key_whitespace',
-            '20261206120000_wiki_gk_hif_stories'
+            '20261206120000_wiki_gk_hif_stories',
+            '20261218120000_catalog_character_profile_tables'
             ]);
             const second = await applyMigrations(client, { migrations });
             assert.deepEqual(second.executed, []);

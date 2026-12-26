@@ -22,8 +22,10 @@ import type { NamecardUnitRepository } from "@/ports/repositories/namecard-units
 import type { StationMessageRepository } from "@/ports/repositories/station-messages";
 import type { StoryRepository } from "@/ports/repositories/wiki";
 import type { CatalogRepository } from "@/ports/repositories/catalog";
+import type { IdolProfileRepository } from "@/ports/repositories/idol-profiles";
 
 export interface RepositoryServices {
+    idolProfiles: IdolProfileRepository;
     catalog: CatalogRepository;
     backofficeAuth: BackofficeAuthRepository;
     adminAccounts: AdminAccountRepository;
@@ -56,3 +58,4 @@ export * from "@/ports/repositories/namecard-units";
 export * from "@/ports/repositories/station-messages";
 export * from "@/ports/repositories/wiki";
 export * from "@/ports/repositories/catalog";
+export * from "@/ports/repositories/idol-profiles";

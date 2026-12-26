@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8e0009">
+<title>偶像介绍 ｜ 百万现场 剧场时光</title>
+<meta name="description" content="偶像大师 百万现场 剧场时光 偶像个人介绍。">
+<link rel="stylesheet" href="/web/ml/site.css?v=20261207-fx3">
+<link rel="stylesheet" href="/web/common/profile-navigation.css?v=1">
+<script src="/web/common/profile-navigation.js?v=1" defer></script>
+<script src="/web/common/archive.js?v=20261214c" defer></script>
+<script src="/web/ml/app.js?v=20261214b" defer></script>
+</head>
+<body>
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="curtain__panel"></div>
+  <div class="curtain__panel"></div>
+  <p class="curtain__status" id="curtainStatus">NOW LOADING</p>
+</div>
+
+<header class="site-header">
+  <a href="/" data-info-home-link title="返回交流站主页"><img src="/images/ml/site/official/logo-official.webp" alt="THE IDOLM@STER MILLION LIVE! THEATER DAYS" width="300" height="90"></a>
+</header>
+<div class="lang-switch" role="group" aria-label="显示语言">
+  <button type="button" data-lang="both" title="中日对照">对照</button>
+  <button type="button" data-lang="cn" title="只看中文">中</button>
+  <button type="button" data-lang="jp" title="日本語（原文）">日</button>
+</div>
+<div class="valance" aria-hidden="true"></div>
+
+<div class="marquee">
+  <div class="marquee__sign">
+    <p class="marquee__title">IDOL</p>
+    <p class="marquee__sub">THEATER PROFILE</p>
+  </div>
+</div>
+
+<main class="stage" id="stage">
+  <div class="stage__left">
+    <div class="stage__light" aria-hidden="true"></div>
+    <div class="stage__floor" aria-hidden="true"></div>
+    <figure class="idol-figure">
+      <img id="mainImg" alt="" width="750" height="1600" decoding="async" fetchpriority="high">
+    </figure>
+    <div class="serif-banner" id="serifText" hidden>
+      <p class="serif-banner__text" lang="zh-CN"></p>
+      <p class="serif-banner__text" lang="ja"></p>
+      <button class="serif-banner__toggle" type="button" aria-label="切换为日语标语" aria-pressed="false" hidden></button>
+    </div>
+    <button class="view-toggle" type="button" id="viewToggle" aria-pressed="false" hidden>全身</button>
+  </div>
+
+  <div class="stage__right">
+    <article class="ticket" aria-labelledby="nameMain">
+      <div class="ticket__main">
+        <p class="ticket__kicker">
+          <span>MILLION LIVE! THEATER</span>
+          <span class="attr-badge" id="attrBadge" hidden></span>
+        </p>
+        <p class="copy" id="copyText" hidden></p>
+        <p class="name-read" id="nameRead"></p>
+        <h1 class="name" id="nameMain"></h1>
+        <p class="name-romaji" id="nameRomaji"></p>
+        <p class="birthday-badge" id="birthdayBadge" hidden></p>
+        <p class="cv" id="cvText" hidden><b>CV</b><span></span></p>
+      </div>
+      <div class="ticket__stub" aria-hidden="true">
+        <p class="ticket__admit">ADMIT ONE</p>
+        <p class="ticket__no">No.<strong id="idolNumber">--</strong></p>
+        <span class="ticket__bars"></span>
+      </div>
+    </article>
+
+    <section class="playbill" aria-labelledby="profileTitle">
+      <h2 class="sec-title" id="profileTitle">PROFILE <small>个人资料</small></h2>
+      <dl class="profile-grid" id="profileGrid"></dl>
+    </section>
+
+    <nav class="links" aria-label="相关链接">
+      <a class="link is-primary" id="storyLink">偶像剧情</a>
+      <a class="link is-primary" id="homeStoryLink" hidden>本家剧情</a>
+      <a class="link" id="homeProfileLink" hidden>本家个人介绍</a>
+      <a class="link" id="moegirlLink" href="#" target="_blank" rel="noopener noreferrer" hidden>萌娘百科个人页</a>
+      <a class="link" id="infoHomeLink">返回资讯站主页</a>
+    </nav>
+
+    <section aria-labelledby="galleryTitle" id="gallery" hidden>
+      <h2 class="sec-title" id="galleryTitle">STAGE GALLERY <small>卡面</small></h2>
+      <div class="screen">
+        <div class="screen__viewport">
+          <div class="screen__track" id="screenTrack"></div>
+        </div>
+        <button class="screen__nav is-prev" type="button" id="screenPrev" aria-label="上一张卡面">‹</button>
+        <button class="screen__nav is-next" type="button" id="screenNext" aria-label="下一张卡面">›</button>
+      </div>
+      <div class="screen__dots" id="screenDots"></div>
+    </section>
+
+  </div>
+</main>
+
+<div class="audience" aria-hidden="true"></div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看大图" hidden>
+  <img id="lightboxImg" alt="">
+  <button class="lightbox__btn is-close" type="button" id="lightboxClose" aria-label="关闭大图">×</button>
+  <button class="lightbox__btn is-prev" type="button" id="lightboxPrev" aria-label="上一张">‹</button>
+  <button class="lightbox__btn is-next" type="button" id="lightboxNext" aria-label="下一张">›</button>
+  <p class="lightbox__count" id="lightboxCount"></p>
+</div>
+</body>
+</html>

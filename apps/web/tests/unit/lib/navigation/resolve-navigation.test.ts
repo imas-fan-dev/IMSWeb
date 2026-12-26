@@ -50,6 +50,28 @@ describe("resolveNavigation", () => {
     })
   })
 
+  it("opens idol profile pages as documents on Web and system URLs in App", () => {
+    const profilePath =
+      "/idols/profile?agency=sc&idol=%E6%A8%B1%E6%9C%A8%E7%9C%9F%E4%B9%83"
+
+    expect(resolveNavigation(profilePath, webRuntime)).toEqual({
+      kind: "document",
+      href: profilePath,
+    })
+    expect(resolveNavigation(profilePath, appRuntime)).toEqual({
+      kind: "system",
+      href: `https://www.example.test${profilePath}`,
+    })
+    expect(resolveNavigation("/idols", webRuntime)).toEqual({
+      kind: "document",
+      href: "/idols",
+    })
+    expect(resolveNavigation("/idols", appRuntime)).toEqual({
+      kind: "system",
+      href: "https://www.example.test/idols",
+    })
+  })
+
   it("routes API-owned documents to the configured API origin in App", () => {
     const path = "/api/platform/auth/oauth/github/start?returnPath=%2F"
 

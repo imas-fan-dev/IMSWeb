@@ -3,7 +3,7 @@
   "generation": {
     "command": "node scripts/contracts/compile-route-inventory.mjs --write",
     "reportCommand": "node scripts/contracts/compile-route-inventory.mjs --report",
-    "semanticDigest": "0b15f3d87692ac6d4d6487f9a99a95f93a29d731a105faf3f7014650ceaea29d",
+    "semanticDigest": "da570642227022ed662bed66d4e8187adcd44ff99f8d1effe1592db8a755ba05",
     "entry": "apps/api/src/app.ts",
     "entrySymbol": "createHonoApp"
   },
@@ -16,20 +16,20 @@
     "nonObjectApplicable": 84
   },
   "counts": {
-    "mountedRegistrations": 458,
-    "mountedMethodPaths": 352,
-    "noInputRoutes": 106,
-    "requestCarriers": 467,
+    "mountedRegistrations": 468,
+    "mountedMethodPaths": 359,
+    "noInputRoutes": 109,
+    "requestCarriers": 475,
     "policies": {
-      "reject": 130,
-      "accept-and-project": 223,
+      "reject": 133,
+      "accept-and-project": 226,
       "passthrough": 17,
-      "non-object-applicable": 97
+      "non-object-applicable": 99
     },
     "responses": {
-      "total": 901,
-      "json": 831,
-      "nonJson": 70
+      "total": 929,
+      "json": 837,
+      "nonJson": 92
     },
     "unresolved": 0
   },
@@ -759,6 +759,86 @@
         "actualCarriers": 1
       },
       {
+        "module": "@imsweb/contracts/idol-profiles",
+        "symbol": "idolProfileLookupQuerySchema",
+        "kind": "query",
+        "method": "GET",
+        "path": "/idols/api/registry",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/idol-profiles",
+        "symbol": "idolProfileLookupQuerySchema",
+        "kind": "query",
+        "method": "GET",
+        "path": "/idols/profile",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/idol-profiles",
+        "symbol": "idolProfilePageParamSchema",
+        "kind": "param",
+        "method": "GET",
+        "path": "/idols/:page/api/idol",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/idol-profiles",
+        "symbol": "idolProfileDetailQuerySchema",
+        "kind": "query",
+        "method": "GET",
+        "path": "/idols/:page/api/idol",
+        "carriers": 1,
+        "policy": "reject",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/idol-profiles",
+        "symbol": "idolProfilePageParamSchema",
+        "kind": "param",
+        "method": "GET",
+        "path": "/idols/:page/idol",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/idol-profiles",
+        "symbol": "idolProfilePageParamSchema",
+        "kind": "param",
+        "method": "GET",
+        "path": "/idols/:page/idol.html",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": null,
+        "symbol": null,
+        "kind": "param",
+        "method": "GET",
+        "path": "/idols/web/*",
+        "carriers": 1,
+        "policy": "non-object-applicable",
+        "actualCarriers": 1
+      },
+      {
+        "module": null,
+        "symbol": null,
+        "kind": "param",
+        "method": "GET",
+        "path": "/idols/images/*",
+        "carriers": 1,
+        "policy": "non-object-applicable",
+        "actualCarriers": 1
+      },
+      {
         "module": "@imsweb/contracts/namecards",
         "symbol": "namecardScanTokenParamsSchema",
         "kind": "param",
@@ -816,6 +896,12 @@
       "/icon/*": 2,
       "/icon/agencies": 2,
       "/icon/wiki-groups": 2,
+      "/idols": 2,
+      "/idols/:page": 3,
+      "/idols/api": 2,
+      "/idols/images": 1,
+      "/idols/profile": 1,
+      "/idols/web": 1,
       "/image/:agency": 2,
       "/information/:id": 1,
       "/root": 2,
@@ -8139,7 +8225,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:04d0a7fc65699b39:75c9f5f2:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:d49708ece01a712c:75c9f5f2:0",
       "carriers": [
         {
           "kind": "query",
@@ -8769,6 +8855,407 @@
         }
       ],
       "responses": []
+    },
+    {
+      "method": "GET",
+      "path": "/idols",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:530ebfd8:0",
+      "carriers": [
+        {
+          "kind": "no-input",
+          "source": "handler-analysis",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+          "kind": "non-json",
+          "expression": "profileLandingHtml ( )"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+          "kind": "non-json",
+          "expression": "settings . infoHomeUrl"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:c20f6f29:0",
+      "carriers": [
+        {
+          "kind": "no-input",
+          "source": "handler-analysis",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+          "kind": "non-json",
+          "expression": "profileLandingHtml ( )"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+          "kind": "non-json",
+          "expression": "settings . infoHomeUrl"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/api/idol",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts#anonymous:5cc8d51bfbd3f46b:eb0ff0a0:0",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": "idolProfilePageParamSchema",
+          "schemaModule": "@imsweb/contracts/idol-profiles",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        },
+        {
+          "kind": "query",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": "idolProfileDetailQuerySchema",
+          "schemaModule": "@imsweb/contracts/idol-profiles",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts",
+          "kind": "json",
+          "expression": "{ error : \"Idol not found\" } satisfies ErrorResponse"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts",
+          "kind": "json",
+          "expression": "detail satisfies IdolProfileDetailResponse"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": "idolProfilePageParamSchema",
+          "schemaModule": "@imsweb/contracts/idol-profiles",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+          "kind": "non-json",
+          "expression": "\"Not Found\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+          "kind": "non-json",
+          "expression": "html"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol.html",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": "idolProfilePageParamSchema",
+          "schemaModule": "@imsweb/contracts/idol-profiles",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+          "kind": "non-json",
+          "expression": "\"Not Found\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+          "kind": "non-json",
+          "expression": "html"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/api/idols",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/list-idols.ts#anonymous:8fc4ed4bed6e1fb5:dcb036ba:0",
+      "carriers": [
+        {
+          "kind": "no-input",
+          "source": "handler-analysis",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/list-idols.ts",
+          "kind": "json",
+          "expression": "payload satisfies IdolProfileListResponse"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/api/registry",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts#anonymous:c283cd90503a9d93:7c5d811b:0",
+      "carriers": [
+        {
+          "kind": "query",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": "idolProfileLookupQuerySchema",
+          "schemaModule": "@imsweb/contracts/idol-profiles",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts",
+          "kind": "json",
+          "expression": "payload"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts",
+          "kind": "json",
+          "expression": "{ error : \"Idol not found\" } satisfies ErrorResponse"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts",
+          "kind": "json",
+          "expression": "payload"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "raw-param",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/request-input.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable",
+          "syntaxPolicy": null
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+          "kind": "non-json",
+          "expression": "\"Forbidden\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+          "kind": "non-json",
+          "expression": "\"Not Found\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+          "kind": "non-json",
+          "expression": "\"Not Found\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+          "kind": "non-json",
+          "expression": "null"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+          "kind": "non-json",
+          "expression": "toArrayBuffer ( object . body )"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+          "kind": "non-json",
+          "expression": "\"Not Found\""
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/profile",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "carriers": [
+        {
+          "kind": "query",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "schemaSymbol": "idolProfileLookupQuerySchema",
+          "schemaModule": "@imsweb/contracts/idol-profiles",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+          },
+          "policy": "reject",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts",
+          "kind": "non-json",
+          "expression": "detailPath ( target . pageCode , target . slug )"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts",
+          "kind": "non-json",
+          "expression": "profileNotFoundHtml ( requested , idolProfileSettings ( services ) )"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "registration": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "raw-param",
+          "location": {
+            "file": "apps/api/src/domains/content/idol-profiles/request-input.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable",
+          "syntaxPolicy": null
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+          "kind": "non-json",
+          "expression": "\"Forbidden\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+          "kind": "non-json",
+          "expression": "\"Not Found\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+          "kind": "non-json",
+          "expression": "\"Not Found\""
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+          "kind": "non-json",
+          "expression": "new TextEncoder ( ) . encode ( html ) . buffer as ArrayBuffer"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+          "kind": "non-json",
+          "expression": "new TextEncoder ( ) . encode ( css ) . buffer as ArrayBuffer"
+        },
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+          "kind": "non-json",
+          "expression": "toArrayBuffer ( file . body )"
+        }
+      ]
     },
     {
       "method": "GET",
@@ -21361,7 +21848,7 @@
     {
       "method": "GET",
       "path": "/api/wiki/stories",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:04d0a7fc65699b39:75c9f5f2:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-public-stories.ts#anonymous:d49708ece01a712c:75c9f5f2:0",
       "kind": "query",
       "source": "validated",
       "location": {
@@ -21506,6 +21993,138 @@
       },
       "policy": "accept-and-project",
       "syntaxPolicy": "accept-and-project"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/api/idol",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts#anonymous:5cc8d51bfbd3f46b:eb0ff0a0:0",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "schemaSymbol": "idolProfilePageParamSchema",
+      "schemaModule": "@imsweb/contracts/idol-profiles",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/api/idol",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts#anonymous:5cc8d51bfbd3f46b:eb0ff0a0:0",
+      "kind": "query",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "schemaSymbol": "idolProfileDetailQuerySchema",
+      "schemaModule": "@imsweb/contracts/idol-profiles",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "policy": "reject",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "schemaSymbol": "idolProfilePageParamSchema",
+      "schemaModule": "@imsweb/contracts/idol-profiles",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol.html",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "schemaSymbol": "idolProfilePageParamSchema",
+      "schemaModule": "@imsweb/contracts/idol-profiles",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/api/registry",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts#anonymous:c283cd90503a9d93:7c5d811b:0",
+      "kind": "query",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "schemaSymbol": "idolProfileLookupQuerySchema",
+      "schemaModule": "@imsweb/contracts/idol-profiles",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "policy": "reject",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "kind": "param",
+      "source": "raw-param",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/request-input.ts"
+      },
+      "schemaSymbol": null,
+      "schemaModule": null,
+      "schemaLocation": null,
+      "policy": "non-object-applicable",
+      "syntaxPolicy": null
+    },
+    {
+      "method": "GET",
+      "path": "/idols/profile",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "kind": "query",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "schemaSymbol": "idolProfileLookupQuerySchema",
+      "schemaModule": "@imsweb/contracts/idol-profiles",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
+      },
+      "policy": "reject",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "kind": "param",
+      "source": "raw-param",
+      "location": {
+        "file": "apps/api/src/domains/content/idol-profiles/request-input.ts"
+      },
+      "schemaSymbol": null,
+      "schemaModule": null,
+      "schemaLocation": null,
+      "policy": "non-object-applicable",
+      "syntaxPolicy": null
     },
     {
       "method": "GET",
@@ -29319,6 +29938,230 @@
       "file": "apps/api/src/domains/community/namecards/exchange/handlers/share-page-html.ts",
       "kind": "non-json",
       "expression": "injectShareMeta ( shell , meta )"
+    },
+    {
+      "method": "GET",
+      "path": "/idols",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:530ebfd8:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+      "kind": "non-json",
+      "expression": "profileLandingHtml ( )"
+    },
+    {
+      "method": "GET",
+      "path": "/idols",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:530ebfd8:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+      "kind": "non-json",
+      "expression": "settings . infoHomeUrl"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:c20f6f29:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+      "kind": "non-json",
+      "expression": "profileLandingHtml ( )"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:c20f6f29:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+      "kind": "non-json",
+      "expression": "settings . infoHomeUrl"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/api/idol",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts#anonymous:5cc8d51bfbd3f46b:eb0ff0a0:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts",
+      "kind": "json",
+      "expression": "{ error : \"Idol not found\" } satisfies ErrorResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/api/idol",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts#anonymous:5cc8d51bfbd3f46b:eb0ff0a0:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-detail.ts",
+      "kind": "json",
+      "expression": "detail satisfies IdolProfileDetailResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+      "kind": "non-json",
+      "expression": "\"Not Found\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+      "kind": "non-json",
+      "expression": "html"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol.html",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+      "kind": "non-json",
+      "expression": "\"Not Found\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/:page/idol.html",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+      "kind": "non-json",
+      "expression": "html"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/api/idols",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/list-idols.ts#anonymous:8fc4ed4bed6e1fb5:dcb036ba:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/list-idols.ts",
+      "kind": "json",
+      "expression": "payload satisfies IdolProfileListResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/api/registry",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts#anonymous:c283cd90503a9d93:7c5d811b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts",
+      "kind": "json",
+      "expression": "payload"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/api/registry",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts#anonymous:c283cd90503a9d93:7c5d811b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts",
+      "kind": "json",
+      "expression": "{ error : \"Idol not found\" } satisfies ErrorResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/api/registry",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts#anonymous:c283cd90503a9d93:7c5d811b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/get-idol-registry.ts",
+      "kind": "json",
+      "expression": "payload"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+      "kind": "non-json",
+      "expression": "\"Forbidden\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+      "kind": "non-json",
+      "expression": "\"Not Found\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+      "kind": "non-json",
+      "expression": "\"Not Found\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+      "kind": "non-json",
+      "expression": "null"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+      "kind": "non-json",
+      "expression": "toArrayBuffer ( object . body )"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/images/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+      "kind": "non-json",
+      "expression": "\"Not Found\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/profile",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts",
+      "kind": "non-json",
+      "expression": "detailPath ( target . pageCode , target . slug )"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/profile",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts",
+      "kind": "non-json",
+      "expression": "profileNotFoundHtml ( requested , idolProfileSettings ( services ) )"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+      "kind": "non-json",
+      "expression": "\"Forbidden\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+      "kind": "non-json",
+      "expression": "\"Not Found\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+      "kind": "non-json",
+      "expression": "\"Not Found\""
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+      "kind": "non-json",
+      "expression": "new TextEncoder ( ) . encode ( html ) . buffer as ArrayBuffer"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+      "kind": "non-json",
+      "expression": "new TextEncoder ( ) . encode ( css ) . buffer as ArrayBuffer"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/web/*",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+      "kind": "non-json",
+      "expression": "toArrayBuffer ( file . body )"
     },
     {
       "method": "GET",

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+  <head>
+    <meta charset="UTF-8">
+<meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="THE IDOLM@STER SideM 偶像资料。"
+    >
+    <title>SideM Idol Profile</title>
+    <link rel="stylesheet" href="/web/sdm/site.css?v=20261207-fx4">
+    <link rel="stylesheet" href="/web/common/profile-navigation.css?v=1">
+    <script src="/web/common/profile-navigation.js?v=1" defer></script>
+    <script src="/web/common/archive.js?v=20261214c" defer></script>
+    <script src="/web/sdm/app.js?v=20261214b" defer></script>
+  </head>
+  <body class="detail-page">
+    <header class="detail-nav">
+      <a class="detail-nav-list" href="/" data-info-home-link title="返回交流站主页">
+        <span>315</span>
+        <strong>HOME</strong>
+      </a>
+      <div class="lang-switch" role="group" aria-label="显示语言">
+        <button type="button" data-lang="both" title="中日对照">对照</button>
+        <button type="button" data-lang="cn" title="只看中文">中</button>
+        <button type="button" data-lang="jp" title="日本語（原文）">日</button>
+      </div>
+    </header>
+
+    <div class="sdm-decor" aria-hidden="true"><span class="sdm-decor__glow"></span><span class="sdm-decor__band"></span><span class="sdm-decor__mark">315</span></div>
+    <main class="idol-detail" id="idol-detail">
+      <p class="back-name" aria-hidden="true">
+        <img id="name-background" src="" alt="">
+      </p>
+
+      <div class="fixed-visual">
+        <picture class="character character-close is-visible">
+          <source id="character-mobile" media="(max-width: 766px)" srcset="">
+          <img id="character-pc" src="" alt="" decoding="async" fetchpriority="high">
+        </picture>
+
+        <p class="character character-full">
+          <span class="full-art"><img id="character-full" alt="" decoding="async"></span>
+        </p>
+
+        <p class="catch-copy catch-copy-text">
+          <span class="catch-copy-cn" id="catch-copy-cn"></span>
+          <span class="catch-copy-jp" id="catch-copy-jp" lang="ja"></span>
+        </p>
+
+        <button
+          class="view-toggle"
+          type="button"
+          aria-label="切换为全身立绘"
+          aria-pressed="false"
+        >
+          <img
+            class="view-toggle-close"
+            src="/images/sdm/official/view-close.png"
+            alt=""
+          >
+          <img
+            class="view-toggle-full"
+            src="/images/sdm/official/view-full.png"
+            alt=""
+          >
+        </button>
+      </div>
+
+      <div class="detail-wrapper">
+        <div class="detail-column">
+          <header class="idol-heading">
+            <div class="file-tags">
+              <span class="file-tag file-tag--bday" id="idol-bday" hidden></span>
+              <span class="file-tag file-tag--type" id="idol-type" hidden></span>
+              <span class="file-tag file-tag--unit" id="idol-unit" hidden><small>UNIT</small><b></b></span>
+            </div>
+            <section class="career-card" aria-label="转职经历">
+              <p class="career-card__label">CAREER CHANGE<small>转职档案</small></p>
+              <div class="career-flow" id="career-flow" hidden></div>
+              <p class="career">
+                <span class="career-jp" id="idol-introduction-jp" lang="ja"></span>
+                <span class="career-cn" id="idol-introduction-cn"></span>
+              </p>
+            </section>
+            <div class="name-block">
+              <p class="name-ghost" id="name-ghost" lang="en"></p>
+              <p class="reading" id="idol-reading"></p>
+              <h1 id="idol-name"></h1>
+              <p class="cv"><span>CV.</span><b id="idol-cv"></b></p>
+            </div>
+          </header>
+          <div class="detail-actions">
+            <a class="moegirl-link" id="story-link">偶像剧情</a>
+            <a class="moegirl-link" id="info-home-link">返回资讯站主页</a>
+            <a class="moegirl-link" id="moegirl-link" href="#" target="_blank" rel="noopener noreferrer">
+              萌娘百科个人页
+            </a>
+          </div>
+
+          <section class="detail-box profile-box">
+            <h2>个人资料<small>PROFILE · 315 PRODUCTION</small></h2>
+            <span class="profile-seal" aria-hidden="true"><b>採用</b><i>315</i></span>
+            <div class="box-inner profile-inner">
+              <div class="profile-pair">
+                <div class="profile-item">
+                  <div class="profile-label"><span>年龄</span><i></i></div>
+                  <p id="idol-age"></p>
+                </div>
+                <div class="profile-item">
+                  <div class="profile-label"><span>血型</span><i></i></div>
+                  <p id="idol-blood"></p>
+                </div>
+              </div>
+
+              <div class="profile-pair">
+                <div class="profile-item">
+                  <div class="profile-label"><span>生日</span><i></i></div>
+                  <p id="idol-birthday"></p>
+                </div>
+                <div class="profile-item">
+                  <div class="profile-label"><span>星座</span><i></i></div>
+                  <p id="idol-zodiac"></p>
+                </div>
+              </div>
+
+              <div class="profile-pair">
+                <div class="profile-item">
+                  <div class="profile-label"><span>身高</span><i></i></div>
+                  <p id="idol-height"></p>
+                </div>
+                <div class="profile-item">
+                  <div class="profile-label"><span>体重</span><i></i></div>
+                  <p id="idol-weight"></p>
+                </div>
+              </div>
+
+              <div class="profile-item profile-wide">
+                <div class="profile-label"><span>出生地</span><i></i></div>
+                <p id="idol-birthplace"></p>
+              </div>
+              <div class="profile-item profile-wide">
+                <div class="profile-label"><span>特长</span><i></i></div>
+                <p id="idol-skill"></p>
+              </div>
+              <div class="profile-item profile-wide">
+                <div class="profile-label"><span>兴趣</span><i></i></div>
+                <p id="idol-hobby"></p>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <p class="detail-error" id="detail-error" hidden>
+      偶像资料读取失败。
+    </p>
+
+  </body>
+</html>

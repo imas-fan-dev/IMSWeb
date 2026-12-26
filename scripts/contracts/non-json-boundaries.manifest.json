@@ -594,6 +594,103 @@
         "file": "apps/api/tests/server/handler.test.ts",
         "symbol": "the moderator artwork route reads both variants through the repository"
       }
+    },
+    {
+      "id": "IDOL-PROFILE-HOME-01",
+      "sourceFile": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+      "symbol": "createHandleRedirectToHome",
+      "responseKind": "redirect",
+      "reason": "Idol profile root redirects to the configured info home or serves an HTML landing page when outbound navigation is disabled.",
+      "jsonErrorSchema": {
+        "sourceFile": "packages/contracts/src/idol-profiles.ts",
+        "symbol": "idolProfileErrorResponseSchema"
+      },
+      "test": {
+        "file": "apps/api/tests/server/idol-profiles.test.ts",
+        "symbol": "GET /idols and /idols/ redirect to infoHomeUrl or render landing HTML when outbound navigation is disabled"
+      }
+    },
+    {
+      "id": "IDOL-PROFILE-LOOKUP-01",
+      "sourceFile": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts",
+      "symbol": "createHandleLookupProfile",
+      "responseKind": "redirect",
+      "reason": "Idol profile reverse lookup redirects matched entries to their archive page or renders a localized 404 HTML page.",
+      "jsonErrorSchema": {
+        "sourceFile": "packages/contracts/src/idol-profiles.ts",
+        "symbol": "idolProfileErrorResponseSchema"
+      },
+      "test": {
+        "file": "apps/api/tests/server/idol-profiles.test.ts",
+        "symbol": "GET /idols/profile resolves agency+idol, key, and catalog_id redirects and renders 404 HTML on miss"
+      }
+    },
+    {
+      "id": "IDOL-PROFILE-PAGE-01",
+      "sourceFile": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
+      "symbol": "createHandleServeProfilePage",
+      "responseKind": "html",
+      "reason": "Idol profile page routes serve rewritten archive HTML documents.",
+      "compatibilityTextError": {
+        "body": "Not Found",
+        "status": 404,
+        "contentType": "text/plain; charset=UTF-8",
+        "justification": "C5 preserves plain-text not-found responses when idol profile HTML templates are missing."
+      },
+      "test": {
+        "file": "apps/api/tests/server/idol-profiles.test.ts",
+        "symbol": "GET /idols/:page/idol and idol.html rewrite static paths and return 404 when template is missing"
+      }
+    },
+    {
+      "id": "IDOL-PROFILE-WEB-ASSET-01",
+      "sourceFile": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
+      "symbol": "createHandleServeWebAsset",
+      "responseKind": "binary",
+      "reason": "Idol profile static web templates and stylesheets rewrite archive URLs and serve allowed asset bytes.",
+      "compatibilityTextErrors": [
+        {
+          "body": "Not Found",
+          "status": 404,
+          "contentType": "text/plain; charset=UTF-8",
+          "justification": "C5 preserves plain-text 404 responses for missing or disallowed idol profile web assets."
+        },
+        {
+          "body": "Forbidden",
+          "status": 403,
+          "contentType": "text/plain; charset=UTF-8",
+          "justification": "C5 preserves plain-text 403 responses for idol profile web asset path traversal."
+        }
+      ],
+      "test": {
+        "file": "apps/api/tests/server/idol-profiles.test.ts",
+        "symbol": "GET /idols/web assets rewrite CSS url() and reject traversal, null bytes, .json, data.js, and non-whitelisted suffixes"
+      }
+    },
+    {
+      "id": "IDOL-PROFILE-IMAGE-01",
+      "sourceFile": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
+      "symbol": "createHandleServeProfileImage",
+      "responseKind": "binary",
+      "reason": "Idol profile image delivery streams object-storage bytes with raster .webp fallback and ETag revalidation.",
+      "compatibilityTextErrors": [
+        {
+          "body": "Not Found",
+          "status": 404,
+          "contentType": "text/plain; charset=UTF-8",
+          "justification": "C5 preserves plain-text 404 responses for missing idol profile images."
+        },
+        {
+          "body": "Forbidden",
+          "status": 403,
+          "contentType": "text/plain; charset=UTF-8",
+          "justification": "C5 preserves plain-text 403 responses for idol profile image path traversal."
+        }
+      ],
+      "test": {
+        "file": "apps/api/tests/server/idol-profiles.test.ts",
+        "symbol": "GET /idols/images routes serve object storage bytes, fall back to .webp, support 304 and .svg, and reject traversal"
+      }
     }
   ]
 }

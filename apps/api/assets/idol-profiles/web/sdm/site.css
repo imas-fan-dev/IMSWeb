@@ -1,0 +1,1395 @@
+:root {
+  --navy: #192658;
+  --paper: #ffffff;
+  --soft-paper: #f5f8f5;
+  --unit-color: #338033;
+  --unit-accent: #338033;
+  --unit-text: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--navy);
+  background: var(--paper);
+  font-family: "Noto Sans JP", "Yu Gothic", "Hiragino Kaku Gothic ProN",
+    "Microsoft YaHei", sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+a {
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Idol detail */
+
+.detail-page {
+  --detail-header-height: 62px;
+}
+
+.detail-nav {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--detail-header-height);
+  padding: 0 max(3vw, 18px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(25, 38, 88, 0.1);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.detail-nav-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  font-weight: 900;
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.detail-nav-list:hover {
+  opacity: 0.82;
+  transform: translateY(-1px);
+}
+
+.detail-nav-list > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: #fff;
+  background: #167f49;
+  font-size: 13px;
+  transform: rotate(-3deg);
+}
+
+.idol-detail {
+  position: relative;
+  min-height: 100vh;
+  padding: calc(var(--detail-header-height) + 20px) 0 0;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.back-name {
+  position: fixed;
+  z-index: 1;
+  top: min(12.8571428571vw, 180px);
+  left: 0;
+  width: min(22.9285714286vw, 321px);
+  margin: 0;
+}
+
+.fixed-visual {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: min(100vw, 1400px);
+  height: 100vh;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.character {
+  opacity: 0;
+  transform: translateY(20%);
+  transition:
+    opacity 500ms cubic-bezier(0.4, -0.01, 0.63, 0.98),
+    transform 500ms cubic-bezier(0.4, -0.01, 0.63, 0.98);
+}
+
+.character.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.character-close {
+  position: relative;
+  z-index: 10;
+  display: block;
+  width: min(119.6428571429vw, 1675px);
+  margin-top: max(-0.7142857143vw, -10px);
+  margin-left: max(-21.4285714286vw, -300px);
+}
+
+.character-full {
+  position: absolute;
+  z-index: 11;
+  inset: calc(var(--detail-header-height) + 8px) 55% 12px 10%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  margin: 0;
+}
+
+.catch-copy {
+  position: absolute;
+  z-index: 12;
+  top: min(17.1428571429vw, 240px);
+  left: min(1.4285714286vw, 20px);
+  width: min(7.9285714286vw, 111px);
+  margin: 0;
+}
+
+.catch-copy-text {
+  display: flex;
+  align-items: flex-start;
+  gap: min(0.5714285714vw, 8px);
+  width: auto;
+  max-width: min(17.1428571429vw, 240px);
+}
+
+.catch-copy-text span {
+  display: block;
+  flex: 0 0 auto;
+  height: min(27.1428571429vw, 380px);
+  padding: min(0.7142857143vw, 10px) min(0.5714285714vw, 8px);
+  overflow: hidden;
+  background: var(--unit-color);
+  color: var(--unit-text);
+  font-size: min(1.2857142857vw, 18px);
+  font-weight: 800;
+  line-height: 1.65;
+  text-orientation: upright;
+  writing-mode: vertical-rl;
+}
+
+.catch-copy-jp {
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+}
+
+.view-toggle {
+  position: absolute;
+  z-index: 15;
+  top: min(17.1428571429vw, 240px);
+  left: min(40.7142857143vw, 570px);
+  width: min(5.7142857143vw, 80px);
+  aspect-ratio: 1;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.view-toggle:hover {
+  opacity: 0.78;
+}
+
+.view-toggle img {
+  position: absolute;
+  inset: 0;
+  transition: opacity 200ms ease;
+}
+
+.view-toggle-full {
+  opacity: 0;
+}
+
+.view-toggle[aria-pressed="true"] .view-toggle-close {
+  opacity: 0;
+}
+
+.view-toggle[aria-pressed="true"] .view-toggle-full {
+  opacity: 1;
+}
+
+.detail-wrapper {
+  position: relative;
+  z-index: 11;
+  width: min(85.7142857143vw, 1200px);
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.detail-column {
+  width: min(42.8571428571vw, 600px);
+  padding-bottom: min(7.1428571429vw, 100px);
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.idol-heading {
+  padding-top: min(6.4285714286vw, 90px);
+}
+
+.career {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: min(0.2857142857vw, 4px);
+  margin: 0;
+  color: var(--unit-accent);
+  font-weight: 700;
+}
+
+.career span {
+  display: block;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.career-jp {
+  font-size: min(0.8571428571vw, 12px);
+}
+
+.career-cn {
+  padding-bottom: min(0.3571428571vw, 5px);
+  border-bottom: 2px solid var(--unit-accent);
+  font-size: min(1.1428571429vw, 16px);
+}
+
+.reading {
+  margin: min(2.1428571429vw, 30px) 0 0;
+  font-size: min(0.8571428571vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.idol-heading h1 {
+  margin: min(1.0714285714vw, 15px) 0 0;
+  font-size: min(4.2857142857vw, 60px);
+  line-height: 1;
+}
+
+.cv {
+  margin: min(1.7857142857vw, 25px) 0 0;
+  font-size: min(1.4285714286vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.cv span {
+  display: inline-block;
+  margin-right: min(0.3571428571vw, 5px);
+  font-size: min(1vw, 14px);
+  font-weight: 400;
+}
+
+.cv b {
+  font: inherit;
+}
+
+.detail-actions {
+  display: grid;
+  width: min(21.4285714286vw, 300px);
+  gap: min(0.8571428571vw, 12px);
+  margin-top: min(2.1428571429vw, 30px);
+}
+
+.moegirl-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: min(3.5714285714vw, 50px);
+  padding: 0 min(1.7142857143vw, 24px);
+  color: var(--unit-accent);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--unit-accent);
+  border-radius: 999px;
+  font-size: min(1vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+.moegirl-link::after {
+  content: "→";
+  margin-left: min(1.0714285714vw, 15px);
+}
+
+.moegirl-link[hidden] {
+  display: none;
+}
+
+.detail-box {
+  width: 100%;
+  margin-top: min(4.2857142857vw, 60px);
+  color: var(--unit-text);
+  background-color: color-mix(in srgb, var(--unit-color) 95%, transparent);
+  background-image: url("/images/sdm/official/panel-pattern.png");
+  background-repeat: repeat-x;
+  background-position: bottom;
+  background-size: min(21.4285714286vw, 300px);
+}
+
+.detail-box h2 {
+  height: min(4.2857142857vw, 60px);
+  padding: min(1.3571428571vw, 19px) 0 0 min(5.3571428571vw, 75px);
+  margin: 0;
+  background-image: url("/images/sdm/official/detail-head-pc.png");
+  background-size: cover;
+  font-size: min(1.4285714286vw, 20px);
+  line-height: 1;
+}
+
+.box-inner {
+  padding: min(3.5714285714vw, 50px);
+}
+
+.profile-pair {
+  display: flex;
+}
+
+.profile-pair + .profile-pair {
+  margin-top: min(1.4285714286vw, 20px);
+}
+
+.profile-item {
+  display: flex;
+  align-items: flex-start;
+  width: 50%;
+  font-size: min(1vw, 14px);
+}
+
+.profile-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(9.6428571429vw, 135px);
+  line-height: 1.5;
+}
+
+.profile-label span {
+  flex: 2 1;
+  white-space: nowrap;
+}
+
+.profile-label i {
+  width: min(5vw, 70px);
+  height: 1px;
+  margin-top: min(0.1428571429vw, 2px);
+  background: var(--unit-text);
+}
+
+.profile-item:nth-child(odd) .profile-label i,
+.profile-wide .profile-label i {
+  width: min(6.0714285714vw, 85px);
+}
+
+.profile-item > p {
+  flex: 1 1;
+  margin: 0 0 0 min(1.4285714286vw, 20px);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.profile-wide > p {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.profile-wide {
+  width: 100%;
+  margin-top: min(1.4285714286vw, 20px);
+}
+
+.detail-error {
+  width: min(600px, calc(100% - 48px));
+  margin: 160px auto;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 766px) {
+  .detail-page {
+    --detail-header-height: 60px;
+  }
+
+  .detail-nav {
+    padding: 0 12px;
+  }
+
+  .idol-detail {
+    padding-top: calc(var(--detail-header-height) + 10px);
+  }
+
+  .back-name {
+    top: calc(var(--detail-header-height) + 22vw);
+    width: 36vw;
+  }
+
+  .fixed-visual {
+    top: var(--detail-header-height);
+    left: 0;
+    width: 100%;
+    height: calc(100vh - var(--detail-header-height));
+    transform: none;
+  }
+
+  .character-close {
+    width: 100%;
+    margin: 0;
+  }
+
+  .character-full {
+    inset: 4px 5% auto 27%;
+    height: min(106vw, calc(100svh - var(--detail-header-height) - 12px));
+  }
+
+  .catch-copy {
+    top: 35.3333333333vw;
+    right: auto;
+    left: 8vw;
+    width: auto;
+  }
+
+  .catch-copy-text {
+    gap: 1.3333333333vw;
+    width: auto;
+    max-width: 44vw;
+  }
+
+  .catch-copy-text span {
+    height: 78vw;
+    padding: 1.6vw 1.2vw;
+    font-size: 3.0666666667vw;
+    line-height: 1.4;
+  }
+
+  .view-toggle {
+    top: min(90vw, calc(100svh - var(--detail-header-height) - 18vw));
+    left: 80vw;
+    width: 16vw;
+  }
+
+  .detail-wrapper {
+    width: auto;
+    padding: 0 5.3333333333vw;
+    margin-top: 106.6666666667vw;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 22px 24px rgba(255, 255, 255, 0.9);
+  }
+
+  .detail-column {
+    width: 100%;
+    padding-bottom: 13.3333333333vw;
+  }
+
+  .idol-heading {
+    padding-top: 0;
+  }
+
+  .career {
+    gap: 0.8vw;
+  }
+
+  .career-jp {
+    font-size: 3.2vw;
+  }
+
+  .career-cn {
+    padding-bottom: 0.6666666667vw;
+    font-size: 4.2666666667vw;
+  }
+
+  .reading {
+    margin-top: 5.3333333333vw;
+    font-size: 2.8vw;
+  }
+
+  .idol-heading h1 {
+    margin-top: 4vw;
+    font-size: 13.3333333333vw;
+  }
+
+  .cv {
+    margin-top: 5.3333333333vw;
+    font-size: 4.6666666667vw;
+  }
+
+  .cv span {
+    margin-right: 1.3333333333vw;
+    font-size: 3.2vw;
+  }
+
+  .moegirl-link {
+    width: 100%;
+    min-height: 12vw;
+    padding: 0 5.3333333333vw;
+    font-size: 3.4666666667vw;
+  }
+
+  .detail-actions {
+    width: 64vw;
+    gap: 2.6666666667vw;
+    margin-top: 6.6666666667vw;
+  }
+
+  .detail-box {
+    margin-top: 14.6666666667vw;
+    background-size: 40vw;
+  }
+
+  .detail-box h2 {
+    height: 12vw;
+    padding: 3.6vw 0 0 10.6666666667vw;
+    background-image: url("/images/sdm/official/detail-head.png");
+    font-size: 4.2666666667vw;
+  }
+
+  .box-inner {
+    padding: 5.3333333333vw;
+  }
+
+  .profile-pair {
+    display: block;
+  }
+
+  .profile-pair + .profile-pair {
+    margin-top: 4vw;
+  }
+
+  .profile-item {
+    width: 100%;
+    font-size: 3.2vw;
+  }
+
+  .profile-item + .profile-item {
+    margin-top: 4vw;
+  }
+
+  .profile-label {
+    width: 36.4vw;
+  }
+
+  .profile-label i,
+  .profile-item:nth-child(odd) .profile-label i,
+  .profile-wide .profile-label i {
+    width: 24vw;
+  }
+
+  .profile-item > p {
+    margin-left: 2.6666666667vw;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .profile-wide {
+    margin-top: 4vw;
+  }
+
+  .profile-wide > p {
+    white-space: normal;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ================================================================== */
+/* 2026-12 refinements: same layout, lighter and more polished.        */
+/* ================================================================== */
+
+/* 对照 / 中 / 日 switch, in the header */
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid rgba(22, 127, 73, 0.45);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.lang-switch button {
+  min-width: 34px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #167f49;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: #167f49;
+  color: #fff;
+}
+
+body[data-lang="cn"] .catch-copy-jp,
+body[data-lang="cn"] .career-jp,
+body[data-lang="jp"] .catch-copy-cn,
+body[data-lang="jp"] .career-cn { display: none; }
+
+body[data-lang="jp"] .career-jp {
+  padding-bottom: min(0.3571428571vw, 5px);
+  border-bottom: 2px solid var(--unit-accent);
+  font-size: min(1.1428571429vw, 16px);
+}
+
+/* Vertical lines: explicit, punctuation-aware column breaks from app.js. */
+.catch-copy-text span {
+  white-space: pre-line;
+  box-shadow: 0 14px 26px -16px rgba(20, 60, 30, 0.75);
+}
+
+/* 对照: the Japanese line is a lighter box beside the Chinese one. */
+.catch-copy-text .catch-copy-jp {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--unit-accent);
+  font-size: min(1.1vw, 15px);
+  box-shadow: inset 0 0 0 1px var(--unit-accent), 0 14px 26px -18px rgba(20, 60, 30, 0.6);
+}
+
+body[data-lang="jp"] .catch-copy-text .catch-copy-jp {
+  background: var(--unit-color);
+  color: var(--unit-text);
+  font-size: min(1.2857142857vw, 18px);
+  box-shadow: 0 14px 26px -16px rgba(20, 60, 30, 0.75);
+}
+
+[lang="ja"] { word-break: auto-phrase; }
+
+/* Heading: the name slides in with an accent bar. */
+.idol-heading h1 {
+  position: relative;
+  padding-left: 0.32em;
+  animation: sdm-in 0.6s ease both;
+}
+
+.idol-heading h1::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.08em;
+  bottom: 0.08em;
+  width: 0.1em;
+  background: var(--unit-accent);
+}
+
+@keyframes sdm-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Links fill with the unit colour on hover. */
+.moegirl-link {
+  transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.moegirl-link:hover {
+  background: var(--unit-accent);
+  color: #fff;
+  transform: translateX(4px);
+  box-shadow: 0 12px 22px -14px rgba(20, 60, 30, 0.8);
+}
+
+.view-toggle { transition: opacity 200ms ease, transform 300ms ease; }
+.view-toggle:hover { opacity: 1; transform: rotate(-10deg) scale(1.06); }
+
+:focus-visible { outline: 3px solid var(--unit-accent); outline-offset: 3px; }
+
+@media (max-width: 766px) {
+  .lang-switch button { min-width: 30px; padding: 0 8px; font-size: 12px; }
+
+  .catch-copy-text .catch-copy-jp { font-size: 2.7vw; }
+
+  body[data-lang="jp"] .catch-copy-text .catch-copy-jp { font-size: 3.0666666667vw; }
+
+  body[data-lang="jp"] .career-jp { font-size: 4.2666666667vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idol-heading h1 { animation: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Portrait never shows its cut edge                                   */
+/* ------------------------------------------------------------------ */
+
+/* At least a screen tall (sides trimmed if needed), so the bottom of the
+   bust is always below the fold on tall or very wide screens. */
+.character-close img {
+  width: 100%;
+  min-height: calc(100vh + 40px);
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* …and a soft fade into the page, in case any edge comes near. */
+.fixed-visual::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  height: 16vh;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 92%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Career change: before → after, SideM's signature                     */
+/* ------------------------------------------------------------------ */
+
+.career-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 min(1vw, 14px);
+  font-size: min(1.05vw, 14px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* ------------------------------------------------------------------ */
+/* Background: green glow, a diagonal band, a faint 315                 */
+/* ------------------------------------------------------------------ */
+
+.sdm-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sdm-decor__glow {
+  position: absolute;
+  left: -10vw;
+  top: 10vh;
+  width: 70vw;
+  height: 90vh;
+  background: radial-gradient(closest-side, rgba(51, 128, 51, 0.12), transparent 75%);
+}
+
+.sdm-decor__band {
+  position: absolute;
+  top: -20vh;
+  right: 8vw;
+  width: 18vw;
+  height: 150vh;
+  background: repeating-linear-gradient(135deg, rgba(51, 128, 51, 0.07) 0 2px, transparent 2px 14px);
+  transform: rotate(18deg);
+}
+
+.sdm-decor__mark {
+  position: absolute;
+  right: -2vw;
+  bottom: -6vh;
+  color: rgba(51, 128, 51, 0.06);
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-size: min(30vw, 420px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.idol-detail { z-index: 1; }
+
+/* Content arrives gently. */
+.detail-column > * { animation: sdm-in 0.6s ease both; }
+.detail-column > *:nth-child(2) { animation-delay: 0.08s; }
+.detail-column > *:nth-child(3) { animation-delay: 0.16s; }
+
+@media (max-width: 766px) {
+  .career-flow { font-size: 3.3vw; margin-bottom: 2.4vw; }
+
+  .fixed-visual::after { height: 22vh; }
+
+  .sdm-decor__band { width: 30vw; right: -6vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-column > * { animation: none; }
+}
+
+/* ================================================================== */
+/* Rework: "315 career file". The fixed portrait layout stays; behind  */
+/* her/him a slanted panel in the 315 green, and the column reads like */
+/* a personnel file: type and unit tags, a BEFORE → NOW career card,   */
+/* the name over its romaji, and a résumé-form profile with a stamp.   */
+/* ================================================================== */
+
+.detail-page {
+  --navy: #1b2754;
+  --type-color: var(--unit-accent);
+}
+
+/* Background panel behind the portrait. */
+.sdm-decor__band {
+  top: 0;
+  right: auto;
+  left: -14vw;
+  width: 60vw;
+  height: 100vh;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--unit-color) 18%, #fff) 0%, color-mix(in srgb, var(--unit-color) 7%, #fff) 70%);
+  transform: skewX(-11deg);
+  transform-origin: top left;
+}
+
+.sdm-decor__band::before,
+.sdm-decor__band::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.sdm-decor__band::before { right: 0; width: 16px; background: var(--unit-color); }
+.sdm-decor__band::after { right: 26px; width: 3px; background: var(--navy); opacity: 0.85; }
+
+/* Halftone dots at the foot of the panel. */
+.sdm-decor__glow {
+  left: 0;
+  top: auto;
+  bottom: 0;
+  width: 60vw;
+  height: 45vh;
+  background: radial-gradient(circle, color-mix(in srgb, var(--unit-color) 35%, transparent) 1.6px, transparent 2.2px) 0 0 / 14px 14px;
+  -webkit-mask: linear-gradient(20deg, #000 10%, transparent 65%);
+  mask: linear-gradient(20deg, #000 10%, transparent 65%);
+}
+
+.sdm-decor__mark {
+  right: 2vw;
+  bottom: -4vh;
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--unit-color) 22%, transparent);
+  font-style: italic;
+}
+
+/* Column: a little wider, starting closer to the top. */
+.detail-column { width: min(44vw, 640px); }
+.idol-heading { padding-top: min(3.6vw, 52px); }
+
+/* Type and unit tags. */
+.file-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.file-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.file-tag[hidden] { display: none; }
+
+.file-tag--type {
+  background: var(--type-color);
+  color: #fff;
+  box-shadow: 0 8px 16px -10px var(--type-color);
+}
+
+.file-tag--type[data-type="physical"] { --type-color: #e5484d; }
+.file-tag--type[data-type="intelligent"] { --type-color: #2f7fd6; }
+.file-tag--type[data-type="mental"] { --type-color: #e3a00f; }
+
+.file-tag--unit {
+  border: 1.5px solid var(--navy);
+  color: var(--navy);
+  background: #fff;
+}
+
+.file-tag--unit small {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: #fff;
+  font: 800 10px/1.2 Arial, sans-serif;
+  letter-spacing: 0.14em;
+}
+
+.file-tag--unit b { font-family: Arial, "Noto Sans SC", sans-serif; letter-spacing: 0.06em; }
+
+/* Career card: BEFORE → NOW. */
+.career-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: 16px;
+  padding: 20px 22px 18px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(27, 39, 84, 0.08), 0 22px 36px -26px rgba(27, 39, 84, 0.6);
+}
+
+.career-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, var(--unit-color), color-mix(in srgb, var(--unit-color) 40%, var(--navy)));
+}
+
+.career-card__label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--unit-accent);
+  font: 900 12px/1 Arial, sans-serif;
+  letter-spacing: 0.26em;
+}
+
+.career-card__label small {
+  color: rgba(27, 39, 84, 0.55);
+  font: 700 12px/1 "Noto Sans SC", sans-serif;
+  letter-spacing: 0.12em;
+}
+
+.career-card .career-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin: 0 0 14px;
+}
+
+.career-card .career-flow[hidden] { display: none; }
+
+.cf-side {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px 14px;
+  border-radius: 12px;
+}
+
+.cf-side small {
+  font: 900 10px/1 Arial, sans-serif;
+  letter-spacing: 0.24em;
+  opacity: 0.75;
+}
+
+.cf-side b {
+  font-size: min(1.8vw, 24px);
+  font-weight: 900;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cf-before {
+  background: #f1f2f6;
+  color: #5b6280;
+}
+
+.cf-before b {
+  text-decoration: line-through;
+  text-decoration-color: rgba(214, 48, 49, 0.75);
+  text-decoration-thickness: 2px;
+}
+
+.cf-after {
+  background: linear-gradient(135deg, var(--unit-accent), color-mix(in srgb, var(--unit-accent) 70%, var(--navy)));
+  color: #fff;
+  box-shadow: 0 14px 24px -14px var(--unit-accent);
+}
+
+.cf-arrow {
+  align-self: center;
+  justify-self: center;
+  width: 30px;
+  height: 34px;
+  background: var(--unit-accent);
+  clip-path: polygon(0 0, 55% 0, 100% 50%, 55% 100%, 0 100%, 45% 50%);
+}
+
+.career-card .career-cn {
+  padding: 0;
+  border: 0;
+  color: var(--navy);
+}
+
+.career-card .career-jp { color: rgba(27, 39, 84, 0.6); }
+
+/* Name over its romaji. */
+.name-block {
+  position: relative;
+  margin-top: min(2.6vw, 36px);
+  padding-top: min(1.4vw, 20px);
+}
+
+.name-ghost {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  z-index: -1;
+  margin: 0;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--unit-color) 35%, transparent);
+  font: italic 900 min(5.4vw, 76px)/1 "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.name-block .reading { margin-top: 0; color: var(--unit-accent); letter-spacing: 0.18em; }
+
+/* Links in one row. */
+.detail-actions {
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.detail-actions .moegirl-link {
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  font-size: min(1vw, 13px);
+  letter-spacing: 0.06em;
+}
+
+.detail-actions .moegirl-link:first-child {
+  background: var(--unit-accent);
+  color: #fff;
+}
+
+/* Profile as a résumé form. */
+.detail-box {
+  position: relative;
+  border: 2px solid var(--unit-color);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 24px 40px -30px rgba(27, 39, 84, 0.7);
+}
+
+.detail-box h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  height: auto;
+  padding: 14px 22px;
+  background: var(--unit-color);
+  color: #fff;
+}
+
+.detail-box h2 small {
+  font: 800 11px/1 Arial, sans-serif;
+  letter-spacing: 0.22em;
+  opacity: 0.8;
+}
+
+.box-inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+}
+
+.profile-pair { display: contents; }
+.profile-pair + .profile-pair { margin: 0; }
+
+.profile-item,
+.profile-wide {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  width: auto;
+  margin: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--unit-color) 25%, transparent);
+  font-size: min(1.05vw, 15px);
+}
+
+.profile-pair .profile-item:first-child { border-right: 1px solid color-mix(in srgb, var(--unit-color) 25%, transparent); }
+
+.profile-wide { grid-column: 1 / -1; }
+.profile-wide:last-child { border-bottom: 0; }
+
+.profile-label {
+  width: auto;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--unit-color) 9%, #fff);
+  color: var(--unit-accent);
+  font-weight: 800;
+}
+
+.profile-label i { display: none; }
+
+.profile-item > p {
+  margin: 0;
+  padding: 12px 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Hanko: 採用 — hired by 315 Production — on the blank end of the form. */
+.profile-seal {
+  position: absolute;
+  bottom: 22px;
+  right: 30px;
+  z-index: 2;
+  display: grid;
+  width: 82px;
+  height: 82px;
+  place-content: center;
+  justify-items: center;
+  color: #d0343a;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+.profile-seal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("/web/sdm/seal.svg") center / contain no-repeat;
+  mask: url("/web/sdm/seal.svg") center / contain no-repeat;
+}
+
+.profile-seal b {
+  font: 900 22px/1 "Yu Mincho", "Noto Serif CJK JP", serif;
+  letter-spacing: 0.04em;
+}
+
+.profile-seal i {
+  margin-top: 3px;
+  font: italic 900 11px/1 Arial, sans-serif;
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 766px) {
+  .sdm-decor__band { left: -30vw; width: 110vw; height: 120vw; }
+  .sdm-decor__glow { width: 100vw; height: 60vw; top: 70vw; bottom: auto; }
+
+  .detail-column { width: 100%; }
+
+  .cf-side { padding: 10px 10px 12px; }
+  .cf-side b { font-size: 5vw; }
+
+  .name-ghost { font-size: 14vw; }
+
+  .detail-actions { grid-template-columns: minmax(0, 1fr); width: 100%; }
+
+  .detail-actions .moegirl-link { font-size: 3.6vw; }
+
+  .detail-box h2 { padding: 3.6vw 4.4vw; background-image: none; }
+
+  .box-inner { grid-template-columns: minmax(0, 1fr); }
+
+  .profile-item,
+  .profile-wide { font-size: 3.6vw; }
+
+  .profile-pair .profile-item:first-child { border-right: 0; }
+
+  .profile-item + .profile-item { margin-top: 0; }
+
+  .profile-label { width: auto; }
+
+  .profile-item > p { margin-left: 0; }
+
+  .profile-seal { bottom: 12px; right: 12px; width: 62px; height: 62px; }
+  .profile-seal b { font-size: 18px; }
+}
+
+/* The white fade at the foot of the portrait spans the whole width, so
+   the green panel fades with it instead of ending in a square corner. */
+.fixed-visual::after {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  transform: translateX(-50%);
+}
+
+/* The outlined romaji is the reading now; the small duplicate goes. */
+.name-block .reading { display: none; }
+.name-block { padding-top: min(3vw, 42px); }
+.name-ghost { top: -4px; }
+
+/* Unit tag with the official unit logo. */
+.file-tag--unit.has-logo { padding: 4px 14px 4px 6px; }
+
+.file-tag__logo {
+  width: auto;
+  height: 30px;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+.file-tag--unit.has-logo b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 766px) {
+  .file-tag__logo { height: 26px; }
+}
+
+/* Size the visible figure within the same composition as the close-up. */
+.full-art {
+  --art-ratio: 0.824;
+  position: relative;
+  display: block;
+  width: min(100cqw, calc(100cqh * var(--art-ratio)));
+  aspect-ratio: var(--art-ratio);
+  overflow: hidden;
+}
+.full-art img { position: absolute; height: auto; max-width: none; }
+
+/* Both portraits share the space to the left of the dossier on wide screens. */
+@media (min-width: 1400px) {
+  .fixed-visual { width: 100%; }
+  .character-close {
+    width: min(119.64vw, 215vh);
+    margin-left: max(-21.43vw, -39vh);
+  }
+  .catch-copy { left: 1.43vw; }
+  .view-toggle { left: 40.71vw; }
+}
+
+/* Birthday: a gold tag in the personnel file. */
+.file-tag--bday {
+  background: linear-gradient(135deg, #ffe08a, #e0a920);
+  color: #4a3300;
+  box-shadow: 0 8px 16px -10px #e0a920;
+}
+
+/* Career change, played out: strike, slide, pop. */
+.career-card.will-animate .cf-before b {
+  position: relative;
+  text-decoration: none;
+}
+
+.career-card.will-animate .cf-before b::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 55%;
+  height: 2px;
+  background: rgba(214, 48, 49, 0.85);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s ease 0.3s;
+}
+
+.career-card.is-in .cf-before b::after { transform: scaleX(1); }
+
+.career-card.will-animate .cf-arrow {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.3s ease 0.7s, transform 0.35s ease 0.7s;
+}
+
+.career-card.is-in .cf-arrow { opacity: 1; transform: none; }
+
+.career-card.will-animate .cf-after {
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 0.3s ease 0.95s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.95s;
+}
+
+.career-card.is-in .cf-after { opacity: 1; transform: none; }
+
+/* 採用: the seal comes down hard onto the résumé. */
+.profile-box.will-animate .profile-seal {
+  opacity: 0;
+  transform: rotate(-14deg) scale(2.2);
+}
+
+.profile-box.is-in .profile-seal { animation: sdm-stamp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.35s forwards; }
+
+@keyframes sdm-stamp {
+  0% { opacity: 0; transform: rotate(-14deg) scale(2.2); }
+  70% { opacity: 1; transform: rotate(-14deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(-14deg) scale(1); }
+}
+
+/* 秋月涼: the link to his 876 PRODUCTION (Dearly Stars) page. */
+.detail-actions .era-link {
+  grid-column: 1 / -1;
+  border-color: #2fae4e;
+  color: #2fae4e;
+  background: linear-gradient(90deg, rgba(47, 174, 78, 0.08), transparent);
+}
+
+.detail-actions .era-link:hover { background: #2fae4e; color: #fff; }
+
+/* Center vertical CJK punctuation along the column axis. */
+.catch-copy .vp-sideways {
+  font-style: normal;
+  font-family: "Yu Gothic", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+  text-orientation: sideways;
+  letter-spacing: 0;
+}
+
+.catch-copy .vp-punct {
+  font-style: normal;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  text-orientation: upright;
+  font-feature-settings: "vert" 0;
+  letter-spacing: 0;
+}
+
+.catch-copy .vp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: horizontal-tb;
+  width: 1em;
+  height: 1em;
+  font-style: normal;
+  font-family: "Microsoft YaHei", "PingFang SC", "Yu Gothic", "Noto Sans SC", sans-serif;
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.catch-copy .vp-mark--pair {
+  font-size: 0.88em;
+  letter-spacing: -0.06em;
+}
+
+.catch-copy .vp-bracket {
+  font-style: normal;
+  font-family: "Yu Gothic", "Microsoft JhengHei", "Hiragino Kaku Gothic ProN", sans-serif;
+  text-orientation: mixed;
+  letter-spacing: 0;
+}

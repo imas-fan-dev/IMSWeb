@@ -1,0 +1,27 @@
+.profile-back-top {
+  position: fixed;
+  z-index: 40;
+  right: max(16px, calc(env(safe-area-inset-right) + 12px));
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #b9d1e9;
+  border-radius: 50%;
+  color: #123e70;
+  background: #f4f9ff;
+  box-shadow: 0 4px 16px rgb(10 29 61 / 24%);
+  font: 700 26px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.profile-back-top:hover { background: #e4f0fe; }
+.profile-back-top:focus-visible { outline: 2px solid #4392da; outline-offset: 3px; }
+.profile-back-top[hidden] { display: none; }
+
+/* vα-liv already has a TOP link in its desktop rail. */
+@media (min-width: 1051px) {
+  .idol-page .profile-back-top { display: none; }
+}

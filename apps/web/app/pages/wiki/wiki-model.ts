@@ -1,5 +1,5 @@
+import { IDOL_PROFILE_PATH_PREFIX } from "@imsweb/contracts/paths"
 import type {
-  NamecardCharacterCatalog,
   WikiPublicCatalog,
   WikiPublicStories,
   WikiPublicStoryCard,
@@ -224,33 +224,23 @@ export function safeExternalStoryUrl(value: string) {
   }
 }
 
-/** Projects whose people the standalone idol profile site covers. */
+/** Projects whose people the idol profile pages cover. */
 const IDOL_PROFILE_AGENCY_CODES = new Set([
   "765",
   "876",
+  "961",
   "cg",
   "ml",
   "sc",
   "sidem",
   "gk",
+  "va",
 ])
 
 /**
- * Story-site pages the profile site has no profile for (checked against the
- * profile site's `/profile` lookup on 2026-12-09), as `<project>:<page>`.
- * Their link would only open a "no profile yet" page, so it is hidden.
- */
-const PAGES_WITHOUT_IDOL_PROFILE = new Set([
-  "765:音无小鸟",
-  "ml:346",
-  "sc:七草叶月",
-  "gk:根绪亚纱里",
-])
-
-/**
- * Link to the idol profile site's lookup for one content page, or `null`
- * when the site is not configured or does not cover that page. The profile
- * site resolves the project code and name to its own detail page.
+ * Link to the idol profile lookup for one content page, or `null` when the
+ * origin is unsafe or the page is out of scope. Defaults to the same-origin
+ * profile prefix when `configuredOrigin` is unset.
  */
 export function idolProfileUrl(
   configuredOrigin: string | undefined,
@@ -258,18 +248,15 @@ export function idolProfileUrl(
   entryKind: string,
   idolName: string
 ) {
-  const origin = configuredOrigin?.trim() ?? ""
-  if (!origin || !idolName.trim()) return null
+  if (!idolName.trim()) return null
   if (!IDOL_PROFILE_AGENCY_CODES.has(agencyCode)) return null
   if (entryKind === "story" || entryKind === "unit") {
     return null
   }
-  if (PAGES_WITHOUT_IDOL_PROFILE.has(`${agencyCode}:${idolName.trim()}`)) {
-    return null
-  }
+  const origin = configuredOrigin?.trim() || IDOL_PROFILE_PATH_PREFIX
   let base: string
   if (origin.startsWith("/") && !origin.startsWith("//")) {
-    // Same host: "/" or a path prefix such as "/idols".
+    // Same host: "/" or a path prefix such as the profile prefix.
     base = origin.replace(/\/+$/, "")
   } else {
     const url = safeExternalStoryUrl(origin)
@@ -280,59 +267,8 @@ export function idolProfileUrl(
   return `${base}/profile?${query}`
 }
 
-/**
- * Story pages that gather guest characters from another project, keyed
- * `<project>:<page>`. Each lists the characters' own project and name so the
- * page can link to their profiles (the page itself has no profile).
- */
-const STORY_PAGE_GUEST_PROFILES: Readonly<
-  Record<string, readonly { agencyCode: string; name: string }[]>
-> = {
-  // MLTD x CG collaboration cards.
-  "ml:346": [
-    { agencyCode: "cg", name: "一之濑志希" },
-    { agencyCode: "cg", name: "宫本芙蕾德莉卡" },
-  ],
-}
-
-export function storyPageGuestProfiles(agencyCode: string, pageName: string) {
-  return STORY_PAGE_GUEST_PROFILES[`${agencyCode}:${pageName.trim()}`] ?? []
-}
-
 export function isSideMStoryUnit(agencyCode: string, entryKind: string) {
   return agencyCode === "sidem" && entryKind === "unit"
-}
-
-function normalizeUnitName(name: string | null) {
-  return (name ?? "")
-    .normalize("NFKD")
-    .replace(/[\p{M}\s]+/gu, "")
-    .toLowerCase()
-}
-
-export function sideMStoryUnitMembers(
-  catalog: NamecardCharacterCatalog,
-  unitName: string
-) {
-  const agency = catalog.agencies.find(({ code }) => code === "sidem")
-  if (!agency) return []
-  const wanted = normalizeUnitName(unitName)
-  if (!wanted) return []
-  const unit = catalog.units.find(
-    ({ agencyIds, nameCn, nameJa, nameEn, aliases }) =>
-      agencyIds.includes(agency.id) &&
-      [nameCn, nameJa, nameEn, ...(aliases?.split(/\r?\n/) ?? [])].some(
-        (name) => normalizeUnitName(name) === wanted
-      )
-  )
-  if (!unit) return []
-  const characters = new Map(
-    catalog.characters.map((entry) => [entry.id, entry])
-  )
-  return unit.memberIds.flatMap((id) => {
-    const member = characters.get(id)
-    return member ? [member] : []
-  })
 }
 
 /**
@@ -611,7 +547,8 @@ export function countStoryLinks(stories: WikiPublicStories | null) {
       (sum, category) =>
         sum +
         category.cards.reduce(
-          (count, card) => count + partitionStoryLinks(card.links).primary.length,
+          (count, card) =>
+            count + partitionStoryLinks(card.links).primary.length,
           0
         ),
       0

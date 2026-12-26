@@ -89,9 +89,20 @@ const EXPLICIT_MESSAGE_WALL_ADDITIONS = [
   { module: "@imsweb/contracts/fudaba", symbol: "fudabaCardOfficePlacementParamsSchema", kind: "param", method: "PUT", path: "/api/community/exchange/offices/:officeId/cards/:cardId/world-placement", carriers: 1, policy: "non-object-applicable" },
   { module: "@imsweb/contracts/fudaba/wall", symbol: "fudabaWorldPlacementRequestSchema", kind: "json", method: "PUT", path: "/api/community/exchange/offices/:officeId/cards/:cardId/world-placement", carriers: 1, policy: "reject" },
 ];
+const EXPLICIT_IDOL_PROFILE_ADDITIONS = [
+  { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfileLookupQuerySchema", kind: "query", method: "GET", path: "/idols/api/registry", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfileLookupQuerySchema", kind: "query", method: "GET", path: "/idols/profile", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfilePageParamSchema", kind: "param", method: "GET", path: "/idols/:page/api/idol", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfileDetailQuerySchema", kind: "query", method: "GET", path: "/idols/:page/api/idol", carriers: 1, policy: "reject" },
+  { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfilePageParamSchema", kind: "param", method: "GET", path: "/idols/:page/idol", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfilePageParamSchema", kind: "param", method: "GET", path: "/idols/:page/idol.html", carriers: 1, policy: "accept-and-project" },
+  { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/web/*", carriers: 1, policy: "non-object-applicable" },
+  { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/images/*", carriers: 1, policy: "non-object-applicable" },
+];
 const EXPLICIT_ROUTE_ADDITIONS = [
   ...EXPLICIT_ADMIN_ADDITIONS,
   ...EXPLICIT_MESSAGE_WALL_ADDITIONS,
+  ...EXPLICIT_IDOL_PROFILE_ADDITIONS,
   { module: "@imsweb/contracts/namecards", symbol: "namecardScanTokenParamsSchema", kind: "param", method: "GET", path: "/api/community/exchange/scan/sessions/:token/stream", carriers: 1, policy: "accept-and-project" },
   { module: "@imsweb/contracts/fudaba/characters", symbol: "namecardCharacterCandidatesQuerySchema", kind: "query", method: "GET", path: "/api/community/exchange/characters/candidates", carriers: 1, policy: "reject" },
 ];
@@ -99,7 +110,7 @@ const PATH_PREFIXES = {
   apiPath: "/api", adminApiPath: "/api/admin", platformApiPath: "/api/platform", platformAuthPath: "/api/platform/auth",
   platformAuthOAuthPath: "/api/platform/auth/oauth", adminPlatformAuthOAuthPath: "/api/admin/platform/auth/oauth",
   communityApiPath: "/api/community", exchangePath: "/api/community/exchange", adminExchangePath: "/api/admin/community/exchange",
-  wikiPath: "/api/wiki", adminWikiPath: "/api/admin/wiki", eventChroniclePath: "/eventchronicle", publicUploadsPath: "/uploads",
+  wikiPath: "/api/wiki", adminWikiPath: "/api/admin/wiki", idolProfilePath: "/idols", eventChroniclePath: "/eventchronicle", publicUploadsPath: "/uploads",
   publicAssetsPath: "/assets", mapsPath: "/maps", siteContentPath: "/site-content", sitesPath: "/sites", imagePath: "/image", iconPath: "/icon", cssPath: "/css",
 };
 

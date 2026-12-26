@@ -21,11 +21,11 @@ interface ImportMetaEnv {
    */
   readonly VITE_IMS_MAP_TRANSPORT_ORIGIN?: string
   /**
-   * Optional address of the standalone idol profile site. Story pages link to
+   * Optional origin override for the idol profile pages. Story pages link to
    * its `/profile?agency=<code>&idol=<name>` lookup, which redirects to the
    * matching profile. Use an absolute URL, or a path such as `/idols` when it
-   * shares this site's host. Unset hides the link. See
-   * `app/pages/wiki/wiki-model.ts`.
+   * shares this site's host. Defaults to the same-origin `/idols` prefix when
+   * unset. See `app/pages/wiki/wiki-model.ts`.
    */
   readonly VITE_IMS_IDOL_PROFILE_ORIGIN?: string
   /**

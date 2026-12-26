@@ -465,6 +465,17 @@ export type WikiIdolDeleteResult =
       }
     | { status: "conflict"; revision: number };
 
+export interface WikiIdolProfileMemberRecord {
+    name: string;
+    agencyCode: string;
+    color: string | null;
+}
+
+export interface WikiIdolProfileAvailabilityRecord {
+    hasIdolProfile: boolean;
+    members: WikiIdolProfileMemberRecord[];
+}
+
 export interface StoryRepository {
     listThemeColors(): Promise<Record<string, string>>;
     listAgencies(): Promise<AgencyRecord[]>;
@@ -525,6 +536,13 @@ export interface StoryRepository {
      * character, ordered by project then page display order.
      */
     listRelatedCharacterEntries(idolId: number): Promise<IdolWithAgencyRecord[]>;
+    /**
+     * Whether the content page has a visible personal profile, and the members
+     * with visible profiles for SideM group pages or cross-project guest pages.
+     */
+    findIdolProfileAvailability(
+        idolId: number,
+    ): Promise<WikiIdolProfileAvailabilityRecord>;
     createWikiAgency(input: CreateWikiAgencyInput): Promise<AgencyRecord>;
     updateWikiAgency(input: UpdateWikiAgencyInput): Promise<AgencyRecord>;
     createWikiGroup(input: CreateWikiGroupInput): Promise<WikiGroupRecord>;

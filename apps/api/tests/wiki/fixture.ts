@@ -34,6 +34,7 @@ import type {
     WikiGroupMemberRecord,
     WikiGroupRecord,
     WikiImageTransform,
+    WikiIdolProfileAvailabilityRecord,
     WikiLayoutInput,
     WikiStoryContentTypeInput,
     WikiStoryContentTypeRecord,
@@ -294,6 +295,9 @@ export class MemoryStoryRepository implements StoryRepository {
         )
             .sort((a, b) => order(a.agency_id) - order(b.agency_id) || a.id - b.id)
             .map((row) => ({ ...row }));
+    }
+    async findIdolProfileAvailability(_idolId: number): Promise<WikiIdolProfileAvailabilityRecord> {
+        return { hasIdolProfile: false, members: [] };
     }
     async createWikiAgency(input: CreateWikiAgencyInput) {
         if (this.agencies.some((row) => row.code === input.code || row.name_cn === input.name)) {

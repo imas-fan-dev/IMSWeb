@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+<meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe6">
+  <title>偶像介绍 | 学园偶像大师</title>
+  <meta name="description" content="学园偶像大师 偶像个人介绍。">
+  <link rel="stylesheet" href="/web/gk/site.css?v=20261207-fx2">
+  <link rel="stylesheet" href="/web/common/profile-navigation.css?v=1">
+  <script src="/web/common/profile-navigation.js?v=1" defer></script>
+  <script src="/web/common/archive.js?v=20261214c" defer></script>
+  <script src="/web/gk/app.js?v=20261214b" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="top__brand" href="/" data-info-home-link id="homeBrand" title="返回交流站主页">
+      <span class="top__mark" aria-hidden="true"></span>
+      <span>GAKUEN IDOLM@STER</span>
+    </a>
+    <div class="lang-switch" role="group" aria-label="显示语言">
+      <button type="button" data-lang="both" title="中日对照">对照</button>
+      <button type="button" data-lang="cn" title="只看中文">中</button>
+      <button type="button" data-lang="jp" title="日本語（原文）">日</button>
+    </div>
+  </header>
+
+  <main class="planner" id="planner" aria-busy="true">
+    <section class="page is-left" aria-label="照片与台词">
+      <figure class="snap">
+        <span class="tape is-tl" aria-hidden="true"></span>
+        <span class="tape is-br" aria-hidden="true"></span>
+        <button class="snap__photo" type="button" id="photoButton" aria-label="查看大图">
+          <img class="snap__bg" id="bgImg" alt="" width="690" height="947" decoding="async">
+          <img class="snap__idol" id="mainImg" alt="" width="690" height="947" decoding="async" fetchpriority="high">
+        </button>
+        <span class="sticker is-star" aria-hidden="true">★</span>
+        <span class="sticker is-heart" aria-hidden="true">♡ IDOL</span>
+        <figcaption class="snap__caption" id="snapCaption"></figcaption>
+      </figure>
+      <ul class="notes" id="notes" aria-label="台词"></ul>
+      <span class="sticker is-ok" aria-hidden="true">GOOD!</span>
+    </section>
+
+    <div class="spiral" aria-hidden="true"></div>
+    <span class="bookmark" aria-hidden="true"></span>
+    <span class="strap" aria-hidden="true"></span>
+
+    <section class="page is-right" aria-labelledby="idolName">
+      <article class="id-card">
+        <p class="id-card__school">HATSUBOSHI GAKUEN · STUDENT ID</p>
+        <div class="id-card__body">
+          <img class="id-card__photo" id="thumbImg" alt="" width="272" height="320" loading="lazy" decoding="async">
+          <div class="id-card__text">
+            <p class="id-card__eng" id="nameEng"></p>
+            <h1 class="id-card__name" id="idolName"></h1>
+            <p class="id-card__jp" id="nameJp" lang="ja"></p>
+            <p class="id-card__cv" id="cvText" hidden><b>CV</b><span></span></p>
+            <p class="id-card__bday" id="birthdayBadge" hidden></p>
+          </div>
+          <div class="id-card__marks">
+            <span class="stamp" aria-hidden="true"><b>初星学園</b><i>★</i></span>
+            <p class="id-card__no" id="studentNo"></p>
+          </div>
+        </div>
+      </article>
+
+      <h2 class="memo-title"><span>简介</span><small>PROFILE MEMO</small></h2>
+      <p class="memo" id="introText" hidden></p>
+
+      <h2 class="memo-title"><span>个人资料</span><small>DATA</small></h2>
+      <dl class="data" id="facts"></dl>
+
+      <nav class="tabs" aria-label="相关链接">
+        <a class="tab is-primary" id="storyLink">偶像剧情</a>
+        <a class="tab" id="moegirlLink" href="#" target="_blank" rel="noopener noreferrer" hidden>萌娘百科个人页</a>
+        <a class="tab" id="infoHomeLink">返回资讯站主页</a>
+      </nav>
+    </section>
+  </main>
+
+  <p class="status" id="status" role="status">正在翻开手账…</p>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看大图" hidden>
+    <img id="lightboxImg" alt="">
+    <button class="lightbox__btn is-close" type="button" id="lightboxClose" aria-label="关闭大图">×</button>
+    <button class="lightbox__btn is-prev" type="button" id="lightboxPrev" aria-label="上一张">‹</button>
+    <button class="lightbox__btn is-next" type="button" id="lightboxNext" aria-label="下一张">›</button>
+    <p class="lightbox__count" id="lightboxCount"></p>
+  </div>
+</body>
+</html>

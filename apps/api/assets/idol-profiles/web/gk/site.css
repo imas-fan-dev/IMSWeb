@@ -1,0 +1,875 @@
+/*
+ * Gakuen profile — "学园手账" (a school planner).
+ * An original take on the Gakuen look: notebook paper and a red accent,
+ * turned into a planner spread with washi tape, sticky notes and a student
+ * ID card. Everything here is CSS; no web fonts or decorative images.
+ */
+
+:root {
+  --red: #e30f25;
+  --ink: #2b2b33;
+  --muted: #6b6870;
+  --paper: #fffdf8;
+  --desk: #f1ece2;
+  --rule: rgba(65, 105, 170, 0.18);
+  --idol: #e30f25; /* the idol's colour, set by app.js */
+  --idol-soft: rgba(227, 15, 37, 0.14);
+  --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-jp: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", var(--font);
+  --font-hand: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", "Klee", var(--font);
+  --font-latin: "Avenir Next", "Futura", "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.7;
+  background:
+    radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    var(--desk);
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--idol); outline-offset: 3px; }
+
+[lang="ja"] { font-family: var(--font-jp); word-break: auto-phrase; }
+
+/* ------------------------------------------------------------------ */
+/* Top                                                                */
+/* ------------------------------------------------------------------ */
+
+.top {
+  --top-width: min(100vw, max(1300px, 88vw));
+  --top-padding: clamp(16px, 3vw, 32px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: var(--top-width);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 16px var(--top-padding);
+}
+
+.top__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-latin);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+}
+
+.top__mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--red);
+}
+
+.lang-switch {
+  position: fixed;
+  z-index: 40;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(env(safe-area-inset-right), calc((100vw - var(--top-width)) / 2 + var(--top-padding)));
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.lang-switch button {
+  white-space: nowrap;
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+/* ------------------------------------------------------------------ */
+/* Planner spread                                                     */
+/* ------------------------------------------------------------------ */
+
+.planner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
+  width: min(calc(100% - 48px), max(1240px, 86vw));
+  margin: 0 auto;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.04), 0 30px 50px -30px rgba(60, 40, 20, 0.45);
+}
+
+.page {
+  position: relative;
+  min-width: 0;
+  padding: clamp(28px, 4vw, 52px) clamp(20px, 3.4vw, 48px) 48px;
+  background:
+    linear-gradient(90deg, transparent 0 46px, rgba(227, 15, 37, 0.3) 46px 48px, transparent 48px) left / 100% 100% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px);
+}
+
+.page.is-left { border-radius: 10px 0 0 10px; }
+.page.is-right {
+  border-radius: 0 10px 10px 0;
+  background: none; /* its text blocks draw their own rules, aligned to their rows */
+}
+
+/* Ruled lines that belong to a block, so every 32px row sits on a line:
+   the rule is drawn 6px above the row's bottom, just under the text. */
+.memo,
+.data {
+  --row: 32px;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--row) - 4px), var(--rule) calc(var(--row) - 4px) calc(var(--row) - 3px), transparent calc(var(--row) - 3px) var(--row));
+}
+
+/* Spiral binding: rings punched down the middle. */
+.spiral {
+  background:
+    radial-gradient(circle at 50% 50%, #d8d2c6 0 5px, transparent 5.5px) center top / 34px 32px repeat-y,
+    linear-gradient(90deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.06));
+  position: relative;
+}
+
+.spiral::before {
+  content: "";
+  position: absolute;
+  inset: 0 6px;
+  background: radial-gradient(ellipse 13px 5px at 50% 50%, transparent 0 9px, #9d968a 9.5px 11px, transparent 11.5px) center 2px / 22px 32px repeat-y;
+}
+
+/* ------------------------------------------------------------------ */
+/* Photo with washi tape                                              */
+/* ------------------------------------------------------------------ */
+
+.snap {
+  position: relative;
+  width: min(90%, max(420px, 23vw));
+  margin: 0 auto;
+  padding: 12px 12px 46px;
+  background: #fff;
+  box-shadow: 0 16px 26px -18px rgba(60, 40, 20, 0.6);
+  transform: rotate(-2deg);
+}
+
+.tape {
+  position: absolute;
+  z-index: 2;
+  width: 120px;
+  height: 30px;
+  background: repeating-linear-gradient(45deg, var(--idol-soft) 0 8px, rgba(255, 255, 255, 0.55) 8px 16px), rgba(255, 255, 255, 0.4);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  opacity: 0.95;
+}
+
+.tape.is-tl { top: -12px; left: -28px; transform: rotate(-34deg); }
+.tape.is-br { right: -30px; bottom: 14px; transform: rotate(-30deg); }
+
+.snap__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 690 / 947;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #eee;
+  cursor: zoom-in;
+}
+
+.snap__bg,
+.snap__idol {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.snap__idol { opacity: 0; transition: opacity 0.45s ease; }
+.snap__idol.is-loaded { opacity: 1; }
+
+.snap__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 18px;
+  color: #5a5560;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sticky notes (lines)                                               */
+/* ------------------------------------------------------------------ */
+
+.notes {
+  display: grid;
+  gap: 16px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  justify-self: start;
+  max-width: 92%;
+  padding: 14px 18px 16px;
+  background: #fff4a8;
+  box-shadow: 0 10px 16px -12px rgba(60, 40, 20, 0.55);
+  font-family: var(--font-hand);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.note:nth-child(3n + 1) { transform: rotate(-1.6deg); margin-left: 8px; }
+.note:nth-child(3n + 2) { background: #ffd6de; transform: rotate(1.2deg); justify-self: end; }
+.note:nth-child(3n) { background: #d4ecff; transform: rotate(-0.6deg); margin-left: 34px; }
+
+.note > span { display: block; text-wrap: balance; }
+
+.note .t-sub {
+  margin-top: 4px;
+  color: rgba(43, 43, 51, 0.62);
+  font-family: var(--font-jp);
+  font-size: 0.66em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Student ID card                                                    */
+/* ------------------------------------------------------------------ */
+
+.id-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, var(--idol) 0 10px, transparent 10px),
+    linear-gradient(160deg, #ffffff, #f7f4ee);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 14px 24px -18px rgba(60, 40, 20, 0.6);
+  transform: rotate(0.8deg);
+}
+
+.id-card__school {
+  margin: 0;
+  padding: 10px 18px 10px 28px;
+  background: var(--idol);
+  color: #fff;
+  font-family: var(--font-latin);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+}
+
+.id-card__body {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 16px 18px 18px 28px;
+}
+
+.id-card__photo {
+  width: 96px;
+  height: 113px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 6px;
+  background: #eee;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(0, 0, 0, 0.08);
+}
+
+.id-card__eng {
+  margin: 0;
+  color: var(--idol);
+  font-family: var(--font-latin);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.id-card__name {
+  margin: 2px 0 0;
+  font-size: clamp(32px, 3.6vw, 46px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-wrap: balance;
+}
+
+.id-card__jp { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+.id-card__cv {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.id-card__cv b {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.id-card__no {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  margin: 0;
+  color: rgba(43, 43, 51, 0.35);
+  font-family: var(--font-latin);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Memo and data on ruled lines                                       */
+/* ------------------------------------------------------------------ */
+
+.memo-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 34px 0 8px;
+  font-size: 18px;
+  line-height: 32px;
+}
+
+.memo-title span {
+  padding: 0 8px;
+  background: linear-gradient(transparent 55%, var(--idol-soft) 55%);
+}
+
+.memo-title small {
+  color: var(--muted);
+  font-family: var(--font-latin);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+}
+
+/* Text sits on the page's 32px rules. */
+.memo {
+  max-width: 38em;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 16px;
+  line-height: var(--row);
+}
+
+.memo > span { display: block; text-wrap: pretty; }
+
+.memo .t-sub {
+  color: var(--muted);
+  font-family: var(--font-jp);
+  font-size: 13px;
+  line-height: var(--row);
+}
+
+.data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 26px;
+  margin: 0;
+}
+
+.datum {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: var(--row);
+  line-height: var(--row);
+}
+
+.datum.is-wide { grid-column: 1 / -1; }
+
+.datum dt {
+  flex-shrink: 0;
+  min-width: 3.5em;
+  color: var(--idol);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: var(--row);
+}
+
+.datum dd {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 17px;
+  line-height: var(--row); /* long answers wrap onto the next ruled line */
+  overflow-wrap: anywhere;
+}
+
+/* Index tabs */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px 10px 4px 4px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 6px 10px -8px rgba(60, 40, 20, 0.6);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 0.15s;
+}
+
+.tab:hover { transform: translateY(-2px); }
+
+.tab.is-primary { background: var(--idol); color: #fff; box-shadow: 0 6px 10px -8px rgba(60, 40, 20, 0.6); }
+
+.status { margin: 0; padding: 0 16px 24px; text-align: center; color: var(--muted); }
+
+
+/* ------------------------------------------------------------------ */
+/* Lightbox                                                           */
+/* ------------------------------------------------------------------ */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: 56px 64px;
+  background: rgba(30, 26, 22, 0.9);
+}
+
+.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; }
+
+.lightbox__btn {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox__btn.is-close { top: 16px; right: 16px; }
+.lightbox__btn.is-prev { left: 14px; top: 50%; transform: translateY(-50%); }
+.lightbox__btn.is-next { right: 14px; top: 50%; transform: translateY(-50%); }
+
+.lightbox__count {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones: one page after another                                     */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 860px) {
+  .planner { grid-template-columns: minmax(0, 1fr); width: calc(100% - 20px); }
+
+  .spiral {
+    height: 30px;
+    background:
+      radial-gradient(circle at 50% 50%, #d8d2c6 0 5px, transparent 5.5px) left center / 32px 30px repeat-x,
+      linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.06));
+  }
+
+  .spiral::before { display: none; }
+
+  .page.is-left { border-radius: 10px 10px 0 0; padding-left: 58px; padding-right: 18px; }
+  .page.is-right { border-radius: 0 0 10px 10px; padding: 26px 18px 40px; }
+
+  .snap { width: min(100%, 330px); }
+
+  .top__brand { max-width: calc(100% - 132px); font-size: 11px; letter-spacing: 0.14em; }
+  .top__mark { flex: 0 0 14px; }
+
+  .id-card__no { position: static; grid-column: 1 / -1; justify-self: end; margin: -6px 0 0; font-size: 22px; }
+
+  .data { grid-template-columns: minmax(0, 1fr); }
+
+  .lightbox { padding: 56px 8px 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after { transition: none !important; }
+}
+
+/* ================================================================== */
+/* Bold take: a decorated planner. Gingham desk, a cover in the idol's */
+/* colour with stitching, an elastic strap, index tabs, a bookmark     */
+/* ribbon, an ink stamp on the ID, pinned notes and stickers.          */
+/* ================================================================== */
+
+body {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--idol) 9%, transparent) 50%, transparent 50%) 0 0 / 44px 44px,
+    linear-gradient(0deg, color-mix(in srgb, var(--idol) 9%, transparent) 50%, transparent 50%) 0 0 / 44px 44px,
+    #fbf7f0;
+}
+
+/* The cover: the idol's colour around the pages, with a stitched edge. */
+.planner {
+  margin-top: 6px;
+  margin-bottom: 40px;
+  box-shadow:
+    0 0 0 12px color-mix(in srgb, var(--idol) 85%, #000),
+    0 0 0 13px rgba(0, 0, 0, 0.2),
+    0 40px 60px -26px rgba(60, 30, 20, 0.6);
+}
+
+.planner::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 0;
+  border: 2px dashed rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.page { z-index: 1; }
+
+/* Elastic strap over the right edge of the cover. */
+.strap {
+  position: absolute;
+  z-index: 4;
+  top: -14px;
+  bottom: -14px;
+  right: -17px;
+  width: 22px;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.25), transparent 40%, rgba(0, 0, 0, 0.18)),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--idol) 70%, #000) 0 2px, color-mix(in srgb, var(--idol) 85%, #000) 2px 5px);
+  box-shadow: -4px 0 10px -4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* Bookmark ribbon hanging out of the bottom. */
+.bookmark {
+  position: absolute;
+  z-index: 3;
+  top: -14px;
+  right: 30%;
+  width: 26px;
+  height: calc(100% + 90px);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--idol) 80%, #fff), var(--idol) 50%, color-mix(in srgb, var(--idol) 75%, #000));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 16px), 0 100%);
+  opacity: 0.92;
+  pointer-events: none;
+  mask: linear-gradient(180deg, #000 0 14px, transparent 14px calc(100% - 104px), #000 calc(100% - 104px));
+  -webkit-mask: linear-gradient(180deg, #000 0 14px, transparent 14px calc(100% - 104px), #000 calc(100% - 104px));
+}
+
+/* A second print under the photo, slightly askew. */
+.snap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff;
+  box-shadow: 0 10px 20px -14px rgba(60, 40, 20, 0.6);
+  transform: rotate(6deg) translate(14px, 6px);
+}
+
+/* Pins on the sticky notes. */
+.note { position: relative; }
+
+.note::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 2px, var(--idol) 3px 100%);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Stickers on the left page. */
+.page.is-left { overflow: visible; }
+
+.sticker {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-latin);
+  font-weight: 900;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.18));
+}
+
+.sticker.is-star {
+  top: 0;
+  right: -16px;
+  width: 64px;
+  height: 64px;
+  color: #fff;
+  font-size: 30px;
+  background: #f4b63f;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  transform: rotate(12deg);
+}
+
+.sticker.is-heart {
+  bottom: 14%;
+  left: -12px;
+  padding: 8px 14px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: var(--idol);
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  transform: rotate(-14deg);
+}
+
+.sticker.is-ok {
+  position: relative;
+  margin: 18px 0 0 auto;
+  width: 78px;
+  height: 78px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #4aa9d8;
+  color: #fff;
+  font-size: 15px;
+  transform: rotate(10deg);
+}
+
+/* Ink stamp on the student ID. */
+.id-card__body { position: relative; }
+
+.stamp {
+  position: absolute;
+  left: 84px;
+  bottom: 2px;
+  display: grid;
+  width: 78px;
+  height: 78px;
+  place-items: center;
+  border: 3px double rgba(214, 22, 40, 0.75);
+  border-radius: 50%;
+  color: rgba(214, 22, 40, 0.8);
+  font-family: var(--font-hand);
+  transform: rotate(-16deg);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.stamp b {
+  position: absolute;
+  top: 12px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.stamp i {
+  margin-top: 16px;
+  font-size: 22px;
+  font-style: normal;
+}
+
+/* Section titles: a bold marker stroke and a doodled star. */
+.memo-title span {
+  position: relative;
+  padding: 0 10px;
+  background: linear-gradient(100deg, transparent 2%, color-mix(in srgb, var(--idol) 30%, transparent) 4%, color-mix(in srgb, var(--idol) 26%, transparent) 94%, transparent 97%) 0 62% / 100% 52% no-repeat;
+}
+
+.memo-title span::after {
+  content: "✦";
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  color: #f4b63f;
+  font-size: 16px;
+}
+
+/* Primary tab looks like a sticker label. */
+.tab { border-radius: 999px; }
+.tab.is-primary { box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--idol), 0 8px 14px -8px rgba(60, 40, 20, 0.6); }
+
+@media (max-width: 860px) {
+  .planner { box-shadow: 0 0 0 8px color-mix(in srgb, var(--idol) 85%, #000), 0 30px 40px -26px rgba(60, 30, 20, 0.6); }
+  .planner::before { inset: -4px; }
+  .strap { right: -12px; width: 16px; }
+  .bookmark { right: 20%; width: 20px; }
+  .sticker.is-star { top: 18px; right: 14px; width: 48px; height: 48px; font-size: 22px; }
+  .sticker.is-heart { top: auto; bottom: 30px; left: 12px; }
+  .sticker.is-ok,
+  .sticker.is-heart { display: none; }
+  .stamp { left: 70px; bottom: 4px; width: 62px; height: 62px; }
+  .stamp b { top: 9px; font-size: 11px; }
+}
+
+/* Keep every data row exactly one ruled row tall: a 13px label with a
+   32px line box sits lower on the shared baseline and pushed each row to
+   34px, so the text drifted off the rules row by row. */
+.datum dt { position: relative; top: -2px; line-height: 26px; }
+
+.id-card__body { grid-template-columns: auto minmax(0, 1fr) auto; }
+.id-card__marks { display: grid; gap: 14px; justify-items: center; }
+.id-card__marks .stamp { position: relative; inset: auto; width: 62px; height: 62px; }
+.id-card__marks .id-card__no { position: static; margin: 0; }
+@media (max-width: 1100px) {
+  .id-card__body { grid-template-columns: auto minmax(0, 1fr); }
+  .id-card__marks { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+}
+@media (max-width: 860px) {
+  .planner { width: calc(100% - 40px); }
+  .snap { width: min(90%, 330px); }
+}
+@media (min-width: 1600px) {
+  .page { padding-inline: clamp(48px, 3vw, 104px); }
+  .memo, .data { --row: clamp(32px, 2vw, 60px); }
+  .memo, .datum dd { font-size: clamp(17px, 1.05vw, 32px); }
+  .memo .t-sub, .datum dt { font-size: clamp(13px, .85vw, 25px); }
+  .note { font-size: clamp(19px, 1.15vw, 34px); }
+  .id-card__photo { width: clamp(96px, 6vw, 180px); height: auto; }
+}
+
+/* Birthday: a red ink stamp line on the student ID. */
+.id-card__bday {
+  width: fit-content;
+  margin: 8px 0 0;
+  padding: 2px 10px;
+  border: 1.5px solid var(--idol);
+  border-radius: 4px;
+  color: var(--idol);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transform: rotate(-2deg);
+}
+
+/* Highlighter: the marker stroke is drawn across the title, left to right,
+   when it scrolls into view. */
+.memo-title.will-draw span {
+  background-size: 0% 52%;
+  transition: background-size 0.7s cubic-bezier(0.6, 0, 0.3, 1) 0.1s;
+}
+
+.memo-title.will-draw.is-drawn span { background-size: 100% 52%; }
+
+.memo-title.will-draw span::after {
+  opacity: 0;
+  transform: scale(0.4) rotate(-30deg);
+  transition: opacity 0.3s ease 0.7s, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.7s;
+}
+
+.memo-title.will-draw.is-drawn span::after { opacity: 1; transform: none; }
+
+/* Sticky notes lift off the page under the pointer. */
+.note {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.note:hover {
+  z-index: 2;
+  transform: rotate(0deg) translateY(-6px) scale(1.03);
+  box-shadow: 0 16px 24px -14px rgba(60, 40, 20, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note { transition: none; }
+}
+
+/* GOOD! sticker -> red Hanamaru stamp. */
+.sticker.is-ok.is-interactive {
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.18s ease;
+}
+
+.sticker.is-ok.is-interactive:hover {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.page.is-left {
+  position: relative;
+}
+
+.gk-hanamaru {
+  position: absolute;
+  z-index: 6;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(218, 46, 58, 0.84);
+  transform: translate(-50%, -50%) rotate(var(--h-rot, -10deg));
+  cursor: pointer;
+  animation: gk-stamp-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.gk-hanamaru svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gk-hanamaru span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+@keyframes gk-stamp-in {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(var(--h-rot, -10deg)) scale(1.7); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--h-rot, -10deg)) scale(1); }
+}

@@ -141,17 +141,17 @@ test.describe('route inventory compiler', () => {
     ));
 
     assert.deepEqual(current.counts, {
-      mountedRegistrations: 458,
-      mountedMethodPaths: 352,
-      noInputRoutes: 106,
-      requestCarriers: 467,
+      mountedRegistrations: 468,
+      mountedMethodPaths: 359,
+      noInputRoutes: 109,
+      requestCarriers: 475,
       policies: {
-        reject: 130,
-        "accept-and-project": 223,
+        reject: 133,
+        "accept-and-project": 226,
         passthrough: 17,
-        "non-object-applicable": 97,
+        "non-object-applicable": 99,
       },
-      responses: { total: 901, json: 831, nonJson: 70 },
+      responses: { total: 929, json: 837, nonJson: 92 },
       unresolved: 0,
     });
     assert.deepEqual(current.baseline, {
@@ -225,6 +225,14 @@ test.describe('route inventory compiler', () => {
       { module: "@imsweb/contracts/fudaba/messages", symbol: "fudabaMessagePlacementRequestSchema", kind: "json", method: "PUT", path: "/api/community/exchange/messages/:messageId/placement", carriers: 1, policy: "reject", actualCarriers: 1 },
       { module: "@imsweb/contracts/fudaba", symbol: "fudabaCardOfficePlacementParamsSchema", kind: "param", method: "PUT", path: "/api/community/exchange/offices/:officeId/cards/:cardId/world-placement", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
       { module: "@imsweb/contracts/fudaba/wall", symbol: "fudabaWorldPlacementRequestSchema", kind: "json", method: "PUT", path: "/api/community/exchange/offices/:officeId/cards/:cardId/world-placement", carriers: 1, policy: "reject", actualCarriers: 1 },
+      { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfileLookupQuerySchema", kind: "query", method: "GET", path: "/idols/api/registry", carriers: 1, policy: "reject", actualCarriers: 1 },
+      { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfileLookupQuerySchema", kind: "query", method: "GET", path: "/idols/profile", carriers: 1, policy: "reject", actualCarriers: 1 },
+      { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfilePageParamSchema", kind: "param", method: "GET", path: "/idols/:page/api/idol", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfileDetailQuerySchema", kind: "query", method: "GET", path: "/idols/:page/api/idol", carriers: 1, policy: "reject", actualCarriers: 1 },
+      { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfilePageParamSchema", kind: "param", method: "GET", path: "/idols/:page/idol", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/idol-profiles", symbol: "idolProfilePageParamSchema", kind: "param", method: "GET", path: "/idols/:page/idol.html", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/web/*", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
+      { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/images/*", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
       { module: "@imsweb/contracts/namecards", symbol: "namecardScanTokenParamsSchema", kind: "param", method: "GET", path: "/api/community/exchange/scan/sessions/:token/stream", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
       { module: "@imsweb/contracts/fudaba/characters", symbol: "namecardCharacterCandidatesQuerySchema", kind: "query", method: "GET", path: "/api/community/exchange/characters/candidates", carriers: 1, policy: "reject", actualCarriers: 1 },
     ]);

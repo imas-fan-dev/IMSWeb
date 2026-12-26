@@ -445,6 +445,13 @@ export const wikiPublicRelatedEntrySchema = exactJsonResponse({
   agency: wikiAgencySummarySchema,
 })
 
+/** SideM 组合页或跨企划客串页中，后端已核验存在可见个人介绍的成员。 */
+export const wikiPublicIdolProfileMemberSchema = exactJsonResponse({
+  name: z.string(),
+  agencyCode: z.string(),
+  color: z.string().nullable(),
+})
+
 export const wikiPublicStoriesSchema = exactJsonResponse({
   status: z.literal("success"),
   agency: wikiAgencySummarySchema,
@@ -456,6 +463,9 @@ export const wikiPublicStoriesSchema = exactJsonResponse({
       cards: z.array(wikiPublicStoryCardSchema),
     })
   ),
+  /** 当前页面是否有可见个人介绍（catalog_character_profile_pages.is_visible）。 */
+  hasIdolProfile: z.boolean(),
+  idolProfileMembers: z.array(wikiPublicIdolProfileMemberSchema),
 })
 
 export const wikiRandomBackgroundSchema = exactJsonResponse({
@@ -517,6 +527,7 @@ export type WikiPublicStories = z.infer<typeof wikiPublicStoriesSchema>
 export type WikiPublicStoryCategory = WikiPublicStories["categories"][number]
 export type WikiPublicStoryCard = WikiPublicStoryCategory["cards"][number]
 export type WikiPublicRelatedEntry = z.infer<typeof wikiPublicRelatedEntrySchema>
+export type WikiPublicIdolProfileMember = z.infer<typeof wikiPublicIdolProfileMemberSchema>
 export type WikiRandomBackground = z.infer<typeof wikiRandomBackgroundSchema>
 export type WikiRandomIdol = z.infer<typeof wikiRandomIdolSchema>
 
