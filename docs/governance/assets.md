@@ -229,8 +229,7 @@ SHA-256；[NOTICE.txt](../../apps/web/public/emoji/twemoji/NOTICE.txt) 和
 | `public/games/idol-match/content.js` | 9561 | `883c2e6c239cecc55ccf7a11f409aced6bcbe5348f6b4bcc4cfab412bf9e3848` |
 | `public/games/idol-match/audio.js` | 9101 | `c3b344d8076f3dbde5f4a5b77a965c2c793d107bf864e1c4388c2bb6e50db252` |
 | `public/games/idol-match/sw.js` | 2904 | `95eca3be917ee25eaa2fe7657ba368d92985332e8f3fb0384b3e88eee5d63555` |
-| `public/games/idol-match/manifest.webmanifest` | 751 | `4436f790268be629912df1ea7fb3822acd5350e9d468138847ede6a5254654fc` |
-| `app/pages/games/idol-match/game-document.html` | 11089 | `fd01325ace9b4509f6ec1866d328c0ae0192f6dce8ffc3843ea563c3ecc94084` |
+| `app/pages/games/idol-match/game-document.html` | 11033 | `f8344a1b6c898ebcf1d3356e6469de5071e201e9973926af967ae66c78cc9b9f` |
 | `public/games/idol-match/assets/fonts/geist-latin-wght-normal.woff2` | 29836 | `3e202996e48d06daec2a1e70414902897107df770d6330c4c599190fa3fa9831` |
 | `public/games/idol-match/assets/fonts/GEIST-LICENSE.txt` | 4388 | `6a873c900f584109b13ae0aaf81d6e3cf0a68751a216b03f7b6c68d547057bb4` |
 | `public/games/idol-match/assets/favicon.svg` | 1977 | `be1a6727838bb52bc3904c8b7393be023ea80f507e14808120ba798920ad55f9` |
