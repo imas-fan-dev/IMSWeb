@@ -179,7 +179,7 @@ React Router 当前拥有以下页面：
 - 预渲染公开页面：`/`、`/about`、`/events`、`/recommendations`、`/live`、
   `/community`、`/community/cards`、`/works`、`/works/:workSlug`
   的已登记专题、新版 `/wiki`、`/story` 及其 `/modern` 兼容入口、经典版
-  `/wiki/classic`、`/story/classic`、`/chronicle` 与独立小游戏 `/games/idol-match`
+  `/wiki/classic`、`/story/classic`、`/chronicle`
 - 动态前端页面：`/information/:contentId`、`/chronicle/:activityId`
 - 后台页面：`/admin`、`/admin/login`、`/admin/events`、`/admin/cards`、
   `/admin/chronicle` 与其他 `/admin/*` 业务页
@@ -200,7 +200,7 @@ React Router 当前拥有以下页面：
 ## 预渲染与 selective SPA fallback
 
 `react-router.config.ts` 预渲染公开入口、已登记的作品专题、现代 `/wiki`、`/story`
-与兼容旧模板交互的 `/wiki/classic`、`/story/classic`，以及独立小游戏 `/games/idol-match`。查询参数由浏览器端读取，
+与兼容旧模板交互的 `/wiki/classic`、`/story/classic`。查询参数由浏览器端读取，
 构建产物中的 `__spa-fallback.html` 仅用于无法预先枚举的前端路由：
 
 - 单段动态内容路由 `/information/:contentId`、`/chronicle/:activityId`
@@ -218,12 +218,6 @@ React Router 预渲染在引入 loader 后可能生成 `.data` 文件。部署�
 
 Web 不包含从私有 Legacy 仓库迁入的图片、字体、音视频或品牌标识。新增公开资产前必须完成
 [来源与许可登记](../../docs/governance/assets.md)。
-
-`app/pages/games/idol-match/` 是独立的三消小游戏页面：React 外壳用 `srcdoc` 嵌入
-[game-document.html](app/pages/games/idol-match/game-document.html)，游戏自身的 CSS、
-ES modules、角色 WebP、图标与字体位于 `public/games/idol-match/`。游戏不请求 IMSWeb API，
-存档只使用同源的本地 `localStorage`，内嵌时也不注册 Service Worker。页面职责与维护方式见
-[游戏页说明](app/pages/games/idol-match/README.md)，资产来源与摘要见资产登记。
 
 ## App icon
 

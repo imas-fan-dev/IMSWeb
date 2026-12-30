@@ -65,15 +65,15 @@ describe("Web route metadata", () => {
     )
 
     expect(manifest).toEqual(descriptors)
-    expect(manifest).toHaveLength(79)
+    expect(manifest).toHaveLength(78)
   })
 
-  it("registers every Web prerender and preserves the 33-document set", () => {
+  it("registers every Web prerender and preserves the 32-document set", () => {
     const prerenders = prerenderRoutesForTarget("web")
     const manifest = manifestLeaves(routes)
 
     expect(new Set(prerenders).size).toBe(prerenders.length)
-    expect(prerenders).toHaveLength(33)
+    expect(prerenders).toHaveLength(32)
     for (const prerender of prerenders) {
       const prerenderSegments = prerender.replace(/^\//, "").split("/")
       expect(

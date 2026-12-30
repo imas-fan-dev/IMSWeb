@@ -63,8 +63,7 @@ test.describe('client allowlist', () => {
         assert.ok(manifest.files.includes('index.html.gz'));
         for (const license of [
             'emoji/twemoji/LICENSE-GRAPHICS.txt',
-            'emoji/twemoji/NOTICE.txt',
-            'games/idol-match/assets/fonts/GEIST-LICENSE.txt'
+            'emoji/twemoji/NOTICE.txt'
         ]) {
             assert.ok(manifest.files.includes(license), `${license} must ship with the graphics`);
             assert.deepEqual(

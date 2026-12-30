@@ -316,17 +316,6 @@ export const routeDescriptors: readonly RouteDescriptor[] = Object.freeze([
       appNavigation: { tab: "resources", parent: "/apps" },
     }
   ),
-  // 星光消消乐：自带完整舞台页面的独立互动内容，Web 上不套站点页眉页脚。
-  route(
-    "games/idol-match",
-    "pages/games/idol-match/index.tsx",
-    "standalone",
-    WEB_TARGET,
-    "prerender",
-    {
-      prerender: ["/games/idol-match"],
-    }
-  ),
   route(
     "works",
     "pages/works/index.tsx",

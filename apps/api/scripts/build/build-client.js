@@ -23,8 +23,7 @@ const allowedExactAssets = new Set([
     'robots.txt',
     'sitemap.xml',
     'emoji/twemoji/LICENSE-GRAPHICS.txt',
-    'emoji/twemoji/NOTICE.txt',
-    'games/idol-match/assets/fonts/GEIST-LICENSE.txt'
+    'emoji/twemoji/NOTICE.txt'
 ]);
 const compressionThreshold = 1024;
 const forbiddenSegments = new Set([
