@@ -16,6 +16,13 @@ export function SiteFooter() {
           className="flex flex-wrap items-center gap-x-5 gap-y-3"
           aria-label={t("footer.navigationLabel")}
         >
+          <NavigationLink
+            to="/games/idol-match"
+            availability="web"
+            className="hover:text-foreground"
+          >
+            {t("footer.idolMatch")}
+          </NavigationLink>
           <NavigationLink to="/about" className="hover:text-foreground">
             {t("footer.about")}
           </NavigationLink>

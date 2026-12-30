@@ -18,6 +18,7 @@ export const FRONTEND_PRERENDERED_ROUTES = Object.freeze([
     Object.freeze(['/producer-map', 'producer-map/index.html'] as const),
     Object.freeze(['/tier-list', 'tier-list/index.html'] as const),
     Object.freeze(['/idol-colors', 'idol-colors/index.html'] as const),
+    Object.freeze(['/games/idol-match', 'games/idol-match/index.html'] as const),
     Object.freeze(['/works', 'works/index.html'] as const),
     Object.freeze(['/works/765', 'works/765/index.html'] as const),
     Object.freeze(['/works/cg', 'works/cg/index.html'] as const),
