@@ -196,6 +196,76 @@ SHA-256；[NOTICE.txt](../../apps/web/public/emoji/twemoji/NOTICE.txt) 和
 | `apps/web/app/pages/account/me/components/platform-icons/github.svg` | 823 | `4a6b3318b5e73d259e32696463dd7fd2039250b067201866324ed95f4a04775d` |
 | `apps/web/app/pages/account/me/components/platform-icons/x.svg` | 253 | `fce59f371b26e742ec6c76a5035b70923e05c75c5b098ea7064862dab591fd32` |
 
+## 星尘消消乐
+
+`/games/idolmatch` 是 IMSWeb 的独立三消小游戏页面。React 入口在
+[index.tsx](../../apps/web/app/pages/games/idolmatch/index.tsx)，完整游戏文档在
+[game-document.html](../../apps/web/app/pages/games/idolmatch/game-document.html)，
+运行时文件位于 `apps/web/public/games/idolmatch/`。代码、关卡、文案与图标由 IMSWeb
+贡献者为本项目编写，适用仓库 MIT 许可；第三方内容仍归原权利人，不在 MIT 授权范围内。
+
+### 来源与授权
+
+- **角色插画**：16 张角色图来自本次任务提供方交付的 16 张原始 PNG（原图不进入仓库）。
+  输出 WebP 由原图经 alpha 裁边、最近邻还原逻辑像素（40–81 px）及无损 WebP 编码得到，
+  未新增、重绘或重新上色。该任务提供方指定此素材用于本游戏并随 IMSWeb 公开发布；授权
+  范围仅限本页面，原画署名与其它权利仍归原权利人，不得视为进入 MIT 或可被单独再分发。
+- **游戏逻辑、界面与关卡**：原创源代码与文本，不请求外部 CDN、第三方接口、音频或图片；
+  账号登录使用同源 IMSWeb 平台账号接口 `/api/platform/auth/*`。图标、`og-cover.jpg` 由同一批
+  角色图、站内字形与原创 SVG/CSS 组成；图标经过调色板量化，封面由 1200×630 排版合成，
+  属于派生展示用途。
+- **账号与排行榜**：账号认证、会话 Cookie 与制作人名来自 IMSWeb 既有平台账号系统；游戏
+  不保存密码与 access / refresh token。本地进度、账号 / 游客成绩账本和排行榜保存在当前
+  浏览器的 localStorage，不是服务器公共排行榜，不包含独立游戏后端。
+- **Geist 字体**：`geist-latin-wght-normal.woff2` 来自 `@fontsource-variable/geist`，
+  按 SIL Open Font License 1.1 分发；许可全文随
+  `public/games/idolmatch/assets/fonts/GEIST-LICENSE.txt` 交付。中文回退到系统字体，
+  页面不携带中文字体文件。
+
+### 运行时文件
+
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `public/games/idolmatch/styles.css` | 117171 | `e2b531bf32347f8186c33997d8cc59831df462bfa29d88bba6e46c76950034d5` |
+| `public/games/idolmatch/app.js` | 123112 | `76e0018118c75045604b8a52f8e7589fd576bc7fb343471281152027d83eb8f2` |
+| `public/games/idolmatch/account.js` | 6082 | `962946e12d30b386d21afe40986d0382bc8802faacfcf859f652df3321e01904` |
+| `public/games/idolmatch/leaderboard.js` | 7011 | `ce41bdd184fb416481b531b7282a80492227e98d428533ebb612aaab43d3b473` |
+| `public/games/idolmatch/game-core.js` | 31022 | `6ef9a5012797adf4836e7b09bdeab50a6c69b3d12500402b6b2c2d67eb6fae1a` |
+| `public/games/idolmatch/levels.js` | 18766 | `f87e4c1bbe9f61d52f5fd6195b42f234edb6b3bcb54d6d1ef3231e464f7c1682` |
+| `public/games/idolmatch/content.js` | 16614 | `0a331b5746eb74df0fcc2bd1bc656191c0e33496e49e9503ee7db79f1618e4ff` |
+| `public/games/idolmatch/audio.js` | 9101 | `c3b344d8076f3dbde5f4a5b77a965c2c793d107bf864e1c4388c2bb6e50db252` |
+| `public/games/idolmatch/sw.js` | 3070 | `3f572d1c4d12c090d0408090f8e68698660cd2a08280c883504aef528dc2c50f` |
+| `public/games/idolmatch/assets/favicon.svg` | 1977 | `be1a6727838bb52bc3904c8b7393be023ea80f507e14808120ba798920ad55f9` |
+| `public/games/idolmatch/assets/fonts/GEIST-LICENSE.txt` | 4388 | `6a873c900f584109b13ae0aaf81d6e3cf0a68751a216b03f7b6c68d547057bb4` |
+| `public/games/idolmatch/assets/fonts/geist-latin-wght-normal.woff2` | 29836 | `3e202996e48d06daec2a1e70414902897107df770d6330c4c599190fa3fa9831` |
+| `public/games/idolmatch/assets/icon-180.png` | 4456 | `6161f63d94ad344366bb768611621f3009d56451c65d01169024a657f9569a77` |
+| `public/games/idolmatch/assets/icon-192.png` | 5050 | `5f01ec539212adb355abddece6b1a2937e4bc20fc393c9353433c48c6f5ac7a0` |
+| `public/games/idolmatch/assets/icon-512.png` | 22148 | `78faa37693373daab8c26a3513e3f31a7be16b57589d8a0c36a4e671cdd654b1` |
+| `public/games/idolmatch/assets/icon-maskable-512.png` | 23518 | `a0bccd946b45005466f517113c85aa627347ce5fd6ee40e0e2699d12cc7b7611` |
+| `public/games/idolmatch/assets/og-cover.jpg` | 133273 | `e02c40c519725778307fb9b50bdefcc30e6aa5e0181da3de460bfab8e55aa9ba` |
+| `app/pages/games/idolmatch/game-document.html` | 11122 | `f036f3b35a5944ca6bba763ded486eeeaf8e9b744252c79caf6fe2aa5d121123` |
+
+### 角色 WebP（16 张，共 9542 字节）
+
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `public/games/idolmatch/assets/characters/a.webp` | 538 | `6c8782d6010dd11cbffc42e453f3bce01a23cae48a33054e25361ff7f96f70f7` |
+| `public/games/idolmatch/assets/characters/b.webp` | 1094 | `1f14447af69be3f1b4a092cf8e62e3ade858440d83b3225697bfab2957113753` |
+| `public/games/idolmatch/assets/characters/c.webp` | 582 | `f6927a10609dddd295f1f521665f02572c975b3e80f9a825b2209e1389bfdd3f` |
+| `public/games/idolmatch/assets/characters/d.webp` | 434 | `14985dc541565e0690f890ba6cdcf74aa5736f6dc724bd3ecaf9a24f0d6c9cac` |
+| `public/games/idolmatch/assets/characters/e.webp` | 718 | `531bd679ab2a5dcb6032917e52f534c7e3f632d639ce0a0a28f02952bee3496d` |
+| `public/games/idolmatch/assets/characters/f.webp` | 558 | `14a88ee61e21bbb0c4e11cbabf7204cfe6e283633aac3a8f25d441c291049309` |
+| `public/games/idolmatch/assets/characters/g.webp` | 618 | `3f2b5cb7f48e44471b6062610c98c0e7f47dd936d3f0ec5f5bcdd9ac22e29c53` |
+| `public/games/idolmatch/assets/characters/h.webp` | 660 | `5e01fc4d4ebea1e2efa935a6afd6984bb3be363c3561bd7dc2209f7920b654a5` |
+| `public/games/idolmatch/assets/characters/i.webp` | 540 | `7a3812ca92cbc0bc195fc8678c7111636886acc0fecaeb18dabd8abecafbfab7` |
+| `public/games/idolmatch/assets/characters/j.webp` | 522 | `642cb6498bbe3cdb50f0d6527494afa2b02507d7cfbc4deb7da5ebefb9d6962b` |
+| `public/games/idolmatch/assets/characters/k.webp` | 488 | `ea7928a7b4b3fb422eaee24e3ddb887a1cd9511a2cf191c4ba1d59debbada3d5` |
+| `public/games/idolmatch/assets/characters/l.webp` | 680 | `2eb08a4aad5d3b21787bf697211827841b5abb63bbc4cdb64dbbf38dfc6a97dc` |
+| `public/games/idolmatch/assets/characters/m.webp` | 540 | `b317bcd4f76268b40e27a08efd31407fda9713ff8de80938a0a2c80c9ec0d148` |
+| `public/games/idolmatch/assets/characters/n.webp` | 490 | `8155356aca1496cf437d3dcc544af741290d0b008cd3d11ff2b9b00fe1ff1c0b` |
+| `public/games/idolmatch/assets/characters/o.webp` | 502 | `200ccba2f44136e56d0cb6da26d6b23d6a1730ef61611f892086b1526f6b5147` |
+| `public/games/idolmatch/assets/characters/p.webp` | 578 | `e74e6a998b7ad765132625990d180c4ddb15fec17603ddef39c5c92653ffd09f` |
+
 ## 新增资产要求
 
 新增静态资产必须满足：

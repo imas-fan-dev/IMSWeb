@@ -17,6 +17,10 @@ export default defineConfig(
       ".react-router/**",
       "data/**",
       "node_modules/**",
+      // The standalone Idol Match bundle keeps its own browser-global script
+      // shape instead of the TypeScript app source graph; its page wrapper is
+      // covered by the Web unit tests and its runtime by the repo E2E harness.
+      "public/games/idolmatch/**",
       "src-tauri/target/**",
       "src-tauri/gen/**",
       // Vendored third-party plugin sources (see src-tauri/vendor/README.md);
