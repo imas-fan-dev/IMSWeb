@@ -1,5 +1,6 @@
 import {
   type CSSProperties,
+  useCallback,
   useDeferredValue,
   useEffect,
   useMemo,
@@ -121,12 +122,12 @@ export function ClassicWikiPage() {
     setSearchParams({ agency }, { preventScrollReset: true })
   }
 
-  function toggleSearch() {
+  const toggleSearch = useCallback(() => {
     setSearchOpen((current) => {
       if (current) setQuery("")
       return !current
     })
-  }
+  }, [])
 
   return (
     <main id="main-content" className="wiki-classic-shell" style={style}>

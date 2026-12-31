@@ -3,6 +3,7 @@ import {
     authorizeWikiRead,
     authorizeWikiWrite,
     cleanupWikiObjects,
+    isWikiUniqueViolation,
     singleWikiFile,
     wikiErrorBody,
     wikiJson,
@@ -148,7 +149,7 @@ export function createHandleCreateWikiStoryCoverAsset<E extends Env>(
             });
         } catch (error) {
             if (createdKey) await cleanupWikiObjects(services, [createdKey]);
-            const duplicate = error instanceof Error && /unique|duplicate/i.test(error.message);
+            const duplicate = isWikiUniqueViolation(error);
             return wikiJson(
                 wikiErrorBody(duplicate
                     ? '该企划已有同名素材'
@@ -229,7 +230,7 @@ export function createHandleUpdateWikiStoryCoverAsset<E extends Env>(
             });
         } catch (error) {
             if (createdKey) await cleanupWikiObjects(services, [createdKey]);
-            const duplicate = error instanceof Error && /unique|duplicate/i.test(error.message);
+            const duplicate = isWikiUniqueViolation(error);
             return wikiJson(
                 wikiErrorBody(duplicate
                     ? '该企划已有同名素材'

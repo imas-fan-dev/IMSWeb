@@ -4,6 +4,7 @@ import { WikiTransformedImage } from "~/components/shared/wiki-transformed-image
 import type { WikiPublicCatalog } from "~/lib/api"
 import { APP_STICKY_HEADER_OFFSET, IS_APP_TARGET } from "~/lib/app-target"
 import { cn } from "~/lib/utils"
+import { handleWikiAnchorClick } from "~/pages/wiki/scroll-to-section"
 import { safeWikiColor } from "~/pages/wiki/wiki-model"
 
 type PublicGroup = NonNullable<WikiPublicCatalog["selection"]>["groups"][number]
@@ -51,7 +52,7 @@ export function WikiGroupFilter({
                     src={group.iconUrl}
                     alt=""
                     transform={group.imageTransform}
-                    className="absolute inset-0 bg-background p-1"
+                    className="absolute inset-0 bg-background p-1 dark:bg-white/90"
                     onError={(event) => {
                       event.currentTarget.hidden = true
                     }}
@@ -96,6 +97,7 @@ function GroupLink({
   return (
     <a
       href={href}
+      onClick={(event) => handleWikiAnchorClick(event, href)}
       className={cn(
         "inline-flex shrink-0 items-center rounded-lg border bg-background/90 font-medium",
         "transition-colors duration-150 hover:bg-muted",

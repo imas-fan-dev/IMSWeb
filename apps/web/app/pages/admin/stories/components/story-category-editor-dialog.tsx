@@ -16,16 +16,12 @@ import { Field, FieldGroup, FieldLabel } from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
 import {
   createWikiCategory,
-  isApiError,
   updateWikiCategory,
   type WikiAdminStories,
 } from "~/lib/api"
+import { errorMessage } from "./wiki-workbench-model"
 
 type WikiAdminCategory = WikiAdminStories["categories"][number]
-
-function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "保存失败，请稍后重试"
-}
 
 export function StoryCategoryEditorDialog({
   open,
@@ -68,14 +64,19 @@ export function StoryCategoryEditorDialog({
       onOpenChange(false)
       onSaved()
     } catch (error) {
-      toast.error(errorMessage(error))
+      toast.error(errorMessage(error, "保存失败，请稍后重试"))
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!saving) onOpenChange(nextOpen)
+      }}
+    >
       <DialogContent className="sm:max-w-lg">
         <form className="contents" onSubmit={submit}>
           <DialogHeader>
@@ -106,7 +107,11 @@ export function StoryCategoryEditorDialog({
           </FieldGroup>
 
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
+            <DialogClose
+              render={
+                <Button type="button" variant="outline" disabled={saving} />
+              }
+            >
               取消
             </DialogClose>
             <Button type="submit" disabled={saving || !name.trim()}>

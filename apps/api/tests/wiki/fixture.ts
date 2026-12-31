@@ -20,6 +20,7 @@ import type {
     NewStoryBatchInput,
     NewStoryInput,
     SaveWikiEntityMediaInput,
+    SaveWikiStoryOrderInput,
     StoryCardRecord,
     StoryRecord,
     StoryRepository,
@@ -662,6 +663,35 @@ export class MemoryStoryRepository implements StoryRepository {
         }
         agency.layout_revision += 1;
         return { status: 'saved' as const, revision: agency.layout_revision };
+    }
+    async saveWikiStoryOrder(input: SaveWikiStoryOrderInput) {
+        const reorder = <Row>(rows: Row[], inScope: (row: Row) => boolean, idOf: (row: Row) => number) => {
+            const current = rows.filter(inScope);
+            if (current.map(idOf).join() !== input.expectedIds.join()) return null;
+            const sorted = input.ids.map((id) => current.find((row) => idOf(row) === id)!);
+            return rows.map((row) => inScope(row) ? sorted.shift()! : row);
+        };
+        if (input.categoryId === null) {
+            const categories = reorder(
+                this.categories,
+                (row) => row.agency_id === input.agencyId && row.idol_id === input.idolId,
+                (row) => row.id
+            );
+            if (!categories) return { status: 'conflict' as const };
+            this.categories = categories;
+            return { status: 'saved' as const };
+        }
+        const category = this.categories.find((row) =>
+            row.id === input.categoryId && row.idol_id === input.idolId
+        );
+        const cards = reorder(
+            this.cards,
+            (row) => row.idol_id === input.idolId && row.category === category?.name,
+            (row) => row.card_id
+        );
+        if (!cards) return { status: 'conflict' as const };
+        this.cards = cards;
+        return { status: 'saved' as const };
     }
     async listStories(agencyCode: string, idolId: number) {
         const agencyIds = new Set(this.agencies.filter((row) => row.code === agencyCode).map((row) => row.id));
@@ -1341,6 +1371,17 @@ export class MemoryStoryRepository implements StoryRepository {
             });
         }
         const card = this.cards.find((candidate) => candidate.card_id === row.card_id)!;
+        if (this.cards.some((candidate) =>
+            candidate.card_id !== card.card_id &&
+            candidate.idol_id === input.idolId &&
+            candidate.category === input.category &&
+            candidate.card_name === input.cardName
+        )) {
+            throw Object.assign(
+                new Error('duplicate key value violates unique constraint "wiki_story_cards_unique"'),
+                { code: '23505' }
+            );
+        }
         card.idol_id = input.idolId;
         card.category = input.category;
         card.card_name = input.cardName;

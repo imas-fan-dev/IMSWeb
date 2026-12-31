@@ -206,10 +206,11 @@ OSS、R2 或本地 RustFS 的公开直链，并复用同一组 `imageTransform`�
 | `DELETE /api/admin/wiki/stories/:storyId`      | 删除单条来源；最后一条删除后保留空卡片     |
 | `POST /api/admin/wiki/agencies/:agencyId/idols/:idolId/categories` | 为内容页显式新增空分类     |
 | `PATCH /api/admin/wiki/categories/:categoryId` | 重命名企划级共享分类并保留素材目录         |
+| `PUT /api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order` | 保存一个内容页的分类顺序或某分类的卡片顺序 |
 | `PATCH /api/admin/wiki/cards/:cardId`          | 编辑卡片分类、名称、字幕、图片和构图       |
 | `POST /api/wiki/delete_story`                  | 删除指定分类下的整张卡片及其来源           |
 | `POST /api/wiki/delete_category`               | 删除该内容页的分类关联及其剧情             |
-| `POST /api/wiki/parse_bilibili`                | 兼容接口；后台表单已改为浏览器直连 B站      |
+| `POST /api/wiki/parse_bilibili`                | 还原 `b23.tv` 短链接；其余解析供兼容客户端  |
 
 内容与来源目录使用以下管理接口；新增和编辑结果会由工作台重新读取，目录编辑使用 `revision` 防止
 静默覆盖：
@@ -231,7 +232,16 @@ B站链接解析在浏览器内完成（`apps/web/app/lib/bilibili-link.ts`）�
 CORS 头、并对携带外站 `Origin` 的请求返回 403，服务端出网 IP 同样会被同一道 WAF 挡成错误页，
 所以改用该接口的 JSONP 模式（`<script>` 不受 CORS 约束，出网用访客自己的 IP）取回标题、UP 主
 和封面。收藏夹（`ml`）接口只在 `Referer` 为 `bilibili.com` 时放行 JSONP，浏览器无法伪造该请
-求头，后台对收藏夹链接只提示手动填写。`POST /api/wiki/parse_bilibili` 保留给兼容客户端。
+求头，后台对收藏夹链接只整理地址并提示手动填写。
+
+输入框可以直接粘贴 B站的分享文字（`【标题-哔哩哔哩】 https://b23.tv/…`），解析时会取出其中的
+标题和链接。`b23.tv` 短链接的跳转目标在浏览器里读不到，由 `POST /api/wiki/parse_bilibili` 读取
+跳转地址（不跟随跳转，只接受 `bilibili.com` 的视频和收藏夹），返回只含 `std_url` 的结果，再由
+浏览器用规范地址查询标题。该接口的其余解析能力保留给兼容客户端。
+
+解析被 B站拦截、超时或短链接无法还原时，`parseBilibiliLink` 抛出带 `draft` 的
+`BilibiliLinkError`：表单保留整理好的链接和分享文字里的标题，并提示还要手动填写哪几项。视频不存在
+等明确的错误不带 `draft`，表单保持原样。
 
 ## 管理工作台
 
@@ -253,6 +263,8 @@ Wiki 实例选择关联资料或独立维护。绑定名称和图片在目录编
 - 顶部切换企划；左侧树按栏目展开内容页，未归档内容固定在末尾；桌面为双栏，移动端使用侧边
   Sheet。
 - 同一内容页出现在多个栏目时以同一个内容页 ID 选中，右侧仍只有一份资料和剧情内容。
+- “分类排序”调整当前内容页的分类顺序，分类行的“排序”调整该分类下的卡片顺序；可拖动或用按钮移动，
+  保存后公开页按同一顺序显示，不影响其他内容页。
 - 企划、栏目和内容页资料只读；工作台不挂载目录实体编辑器。偶像管理入口携带所选企划、内容页
   与剧情返回地址，资料维护后可回到原有筛选位置。
 - 右侧按分类 -> 卡片 -> 内容来源折叠展示；每条来源显示内容类型、来源平台和发布者，卡片汇总内容
@@ -276,6 +288,8 @@ Wiki 实例选择关联资料或独立维护。绑定名称和图片在目录编
 - 共享封面只允许同企划卡片引用，并与卡片独立图片互斥；引用计数非零时删除返回 `409`。
 - 分类重命名携带当前名称，卡片追加来源以及栏目、来源删除携带当前媒体版本；过期写入返回 `409`，
   不覆盖其他管理员的修改。
+- 保存分类或卡片顺序时，`ids` 为新顺序、`expectedIds` 为编辑者打开时的顺序，`categoryId` 为 `null`
+  表示排分类；当前顺序与 `expectedIds` 不同（有人新增、删除或重排）即返回 `409`，不写入。
 - 非空媒体逻辑键必须能由 `ObjectStorage` 回读；对象存在本身不反向创建业务关联。
 - 媒体和布局均使用 revision 防止静默覆盖并发修改。
 

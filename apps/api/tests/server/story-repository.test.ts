@@ -875,6 +875,67 @@ describe('story repository', () => {
         }), null);
     });
 
+    test('PostgreSQL story order moves categories and cards of one content page only', async () => {
+        const database = await createPostgresTestDatabase('story-order');
+        const repository = new SqlStoryRepository(database, new PostgresqlSchemaStrategy());
+        onTestFinished(() => repository.close());
+        await repository.initialize();
+        const agency = await repository.createWikiAgency({
+            code: 'future', name: '未来企划', color: '#123456',
+            bannerTitle: '未来企划', wikiEnabled: true
+        });
+        const createIdol = (name: string, folderName: string) => repository.createWikiIdol({
+            agencyId: agency.id, name, folderName, color: null,
+            textColor: '#ffffff', imageFit: 'cover', wikiEnabled: true, groupIds: []
+        });
+        const idol = await createIdol('偶像一', 'idol_one');
+        const otherIdol = await createIdol('偶像二', 'idol_two');
+        const categoryIds: number[] = [];
+        for (const [name, slug] of [['主线', 'main'], ['P卡', 'pcard'], ['活动', 'event']] as const) {
+            categoryIds.push((await repository.ensureWikiCategory(agency.id, idol.id, name, slug)).id);
+            await repository.ensureWikiCategory(agency.id, otherIdol.id, name, slug);
+        }
+        const addCard = (idolId: number, cardName: string) => repository.insertStoryReturningId({
+            ...DEFAULT_STORY_SOURCE,
+            agencyCode: 'future', idolId, category: 'P卡', cardName,
+            upName: 'up', videoTitle: 'title', url: 'https://example.test/watch',
+            subtitle: '', imageFile: null, imageTransform: DEFAULT_IMAGE_TRANSFORM
+        });
+        for (const cardName of ['【一】', '【二】', '【三】']) await addCard(idol.id, cardName);
+        await addCard(otherIdol.id, '【一】');
+
+        const categoryNames = async (idolId: number) =>
+            (await repository.listWikiCategories(agency.id, idolId)).map(({ name }) => name);
+        const cards = () => repository.listStoryCards('future', idol.id);
+        const cardIds = (await cards()).map(({ card_id }) => card_id);
+        const [main, pcard, event] = categoryIds as [number, number, number];
+        const scope = { agencyId: agency.id, idolId: idol.id };
+
+        assert.deepEqual(await repository.saveWikiStoryOrder({
+            ...scope, categoryId: null, ids: [event, main, pcard], expectedIds: categoryIds
+        }), { status: 'saved' });
+        assert.deepEqual(await categoryNames(idol.id), ['活动', '主线', 'P卡']);
+        assert.deepEqual(await categoryNames(otherIdol.id), ['主线', 'P卡', '活动']);
+
+        const reversed = [...cardIds].reverse();
+        assert.deepEqual(await repository.saveWikiStoryOrder({
+            ...scope, categoryId: pcard, ids: reversed, expectedIds: cardIds
+        }), { status: 'saved' });
+        assert.deepEqual((await cards()).map(({ card_name }) => card_name), ['【三】', '【二】', '【一】']);
+
+        for (const categoryId of [null, pcard]) {
+            const stale = categoryId === null ? categoryIds : cardIds;
+            assert.deepEqual(await repository.saveWikiStoryOrder({
+                ...scope, categoryId, ids: stale, expectedIds: stale
+            }), { status: 'conflict' });
+        }
+
+        await addCard(idol.id, '【四】');
+        assert.equal((await cards()).at(-1)?.card_name, '【四】');
+        await repository.ensureWikiCategory(agency.id, idol.id, '其他', 'other');
+        assert.equal((await categoryNames(idol.id)).at(-1), '其他');
+    });
+
     test('PostgreSQL card edit updates shared card metadata without modifying source links', async () => {
         const database = await createPostgresTestDatabase('card-edit');
         const repository = new SqlStoryRepository(database, new PostgresqlSchemaStrategy());

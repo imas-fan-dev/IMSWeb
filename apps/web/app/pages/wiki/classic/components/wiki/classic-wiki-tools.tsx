@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import { RefreshCwIcon, SearchIcon, XIcon } from "lucide-react"
 
 import { NavigationLink } from "~/components/navigation/navigation-link"
@@ -24,6 +25,32 @@ export function ClassicWikiTools({
   onRefreshBackground,
   onToggleSearch,
 }: ClassicWikiToolsProps) {
+  const searchContainerRef = useRef<HTMLDivElement>(null)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!searchOpen) return
+    searchInputRef.current?.focus()
+  }, [searchOpen])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null
+      if (!target) return
+      if (
+        searchContainerRef.current?.contains(target) ||
+        searchButtonRef.current?.contains(target)
+      ) {
+        return
+      }
+      onToggleSearch()
+    }
+    document.addEventListener("pointerdown", handlePointerDown)
+    return () => document.removeEventListener("pointerdown", handlePointerDown)
+  }, [searchOpen, onToggleSearch])
+
   return (
     <>
       {background?.url ? (
@@ -66,6 +93,7 @@ export function ClassicWikiTools({
         <span>切换壁纸</span>
       </button>
       <button
+        ref={searchButtonRef}
         type="button"
         className="wiki-classic-search-button"
         aria-label="全局搜索内容页"
@@ -76,6 +104,7 @@ export function ClassicWikiTools({
         {searchOpen ? <XIcon /> : <SearchIcon />}
       </button>
       <div
+        ref={searchContainerRef}
         aria-hidden={!searchOpen}
         className={
           searchOpen ? "wiki-classic-search is-open" : "wiki-classic-search"
@@ -85,6 +114,7 @@ export function ClassicWikiTools({
           <SearchIcon />
           <span className="sr-only">全局搜索内容页</span>
           <input
+            ref={searchInputRef}
             value={query}
             tabIndex={searchOpen ? 0 : -1}
             onChange={(event) => onQueryChange(event.target.value)}

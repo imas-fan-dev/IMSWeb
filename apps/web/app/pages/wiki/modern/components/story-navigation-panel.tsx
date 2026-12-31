@@ -7,6 +7,7 @@ import { WikiViewSwitchIcon } from "~/components/wiki/wiki-view-switch-icon"
 import type { WikiPublicStories, WikiPublicStoryCategory } from "~/lib/api"
 import { webOnly } from "~/lib/navigation/navigation-target"
 import { cn } from "~/lib/utils"
+import { scrollToWikiSection } from "~/pages/wiki/scroll-to-section"
 import {
   storyCategoryAnchorId,
   wikiCatalogPath,
@@ -19,12 +20,14 @@ export function StoryNavigationPanel({
   query,
   onQueryChange,
   onNavigate,
+  onSelectCategory,
 }: {
   stories: WikiPublicStories
   categories: WikiPublicStoryCategory[]
   query: string
   onQueryChange: (value: string) => void
   onNavigate?: () => void
+  onSelectCategory?: (anchorId: string) => void
 }) {
   const agencyHref = wikiCatalogPath("modern", stories.agency.name)
   const classicHref = wikiStoryPath(
@@ -97,17 +100,34 @@ export function StoryNavigationPanel({
 
       <nav aria-label="剧情分类" className="grid gap-1">
         {categories.map((category) => (
-          <a
+          <button
             key={category.name}
-            href={`#${storyCategoryAnchorId(stories.categories, category.name)}`}
-            onClick={onNavigate}
-            className="flex min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            type="button"
+            onClick={() => {
+              const anchorId = storyCategoryAnchorId(
+                stories.categories,
+                category.name
+              )
+              if (onSelectCategory) {
+                onSelectCategory(anchorId)
+                return
+              }
+              if (onNavigate) {
+                onNavigate()
+                requestAnimationFrame(() => {
+                  scrollToWikiSection(anchorId)
+                })
+                return
+              }
+              scrollToWikiSection(anchorId)
+            }}
+            className="flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <span className="min-w-0 truncate">{category.name}</span>
             <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
               {category.cards.length}
             </span>
-          </a>
+          </button>
         ))}
       </nav>
     </div>

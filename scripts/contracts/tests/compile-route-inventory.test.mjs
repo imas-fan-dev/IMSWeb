@@ -141,13 +141,13 @@ test.describe('route inventory compiler', () => {
     ));
 
     assert.deepEqual(current.counts, {
-      mountedRegistrations: 468,
-      mountedMethodPaths: 359,
+      mountedRegistrations: 469,
+      mountedMethodPaths: 360,
       noInputRoutes: 109,
-      requestCarriers: 475,
+      requestCarriers: 477,
       policies: {
         reject: 133,
-        "accept-and-project": 226,
+        "accept-and-project": 228,
         passthrough: 17,
         "non-object-applicable": 99,
       },
@@ -235,6 +235,8 @@ test.describe('route inventory compiler', () => {
       { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/images/*", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
       { module: "@imsweb/contracts/namecards", symbol: "namecardScanTokenParamsSchema", kind: "param", method: "GET", path: "/api/community/exchange/scan/sessions/:token/stream", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
       { module: "@imsweb/contracts/fudaba/characters", symbol: "namecardCharacterCandidatesQuerySchema", kind: "query", method: "GET", path: "/api/community/exchange/characters/candidates", carriers: 1, policy: "reject", actualCarriers: 1 },
+      { module: "@imsweb/contracts/wiki", symbol: "wikiCategoryCreateParamsSchema", kind: "param", method: "PUT", path: "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/wiki", symbol: "wikiStoryOrderRequestSchema", kind: "json", method: "PUT", path: "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
     ]);
     assert.deepEqual(current, artifact);
   });

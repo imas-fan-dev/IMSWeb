@@ -16,9 +16,9 @@ export const WIKI_PUBLIC_CACHE = IS_LOCAL_DEV_PREVIEW
   : ({
       expire: CLIENT_CACHE_DURATION.wiki,
       mode: "restore",
-      // Bump when a cached public Wiki response gains a required field (v3:
-      // `relatedEntries` on stories), so restored entries are not reused.
-      tag: "wiki-public-v3-related",
+      // Bump when a cached public Wiki response gains a required field or
+      // avatar assets are refreshed in bulk so restored entries are not reused.
+      tag: "wiki-public-v4-hd-avatars",
     } as const)
 
 export const PUBLIC_CACHE_INVALIDATION_SOURCE = {

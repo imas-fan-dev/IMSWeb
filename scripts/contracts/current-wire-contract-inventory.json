@@ -3,7 +3,7 @@
   "generation": {
     "command": "node scripts/contracts/compile-route-inventory.mjs --write",
     "reportCommand": "node scripts/contracts/compile-route-inventory.mjs --report",
-    "semanticDigest": "da570642227022ed662bed66d4e8187adcd44ff99f8d1effe1592db8a755ba05",
+    "semanticDigest": "13170b45a7cdbb27615b2c416fa27a1cc2020c93b8bdffc643959ea265928747",
     "entry": "apps/api/src/app.ts",
     "entrySymbol": "createHonoApp"
   },
@@ -16,13 +16,13 @@
     "nonObjectApplicable": 84
   },
   "counts": {
-    "mountedRegistrations": 468,
-    "mountedMethodPaths": 359,
+    "mountedRegistrations": 469,
+    "mountedMethodPaths": 360,
     "noInputRoutes": 109,
-    "requestCarriers": 475,
+    "requestCarriers": 477,
     "policies": {
       "reject": 133,
-      "accept-and-project": 226,
+      "accept-and-project": 228,
       "passthrough": 17,
       "non-object-applicable": 99
     },
@@ -857,11 +857,31 @@
         "carriers": 1,
         "policy": "reject",
         "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/wiki",
+        "symbol": "wikiCategoryCreateParamsSchema",
+        "kind": "param",
+        "method": "PUT",
+        "path": "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/wiki",
+        "symbol": "wikiStoryOrderRequestSchema",
+        "kind": "json",
+        "method": "PUT",
+        "path": "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
       }
     ],
     "routeGroups": {
       "/api/about": 1,
-      "/api/admin": 203,
+      "/api/admin": 204,
       "/api/birthdays": 1,
       "/api/cards": 8,
       "/api/check": 1,
@@ -4810,7 +4830,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:05a6505530b036c4:c65d7135:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:fe7c5b1dac478435:c65d7135:0",
       "carriers": [
         {
           "kind": "query",
@@ -8159,7 +8179,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/media/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/list-idol-media.ts#anonymous:bf33f06f1a001a40:fdaa6924:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/list-idol-media.ts#anonymous:67461bd835130ad3:fdaa6924:0",
       "carriers": [
         {
           "kind": "no-input",
@@ -11178,7 +11198,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/update-story-card.ts#anonymous:47b62fb34b1b5580:8da2ce53:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/update-story-card.ts#anonymous:9cf5d0cba46650ee:8da2ce53:0",
       "carriers": [
         {
           "kind": "param",
@@ -11203,7 +11223,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/catalog/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:80460ff50f04f2bd:6f6c7d1f:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:d359660e7437719b:6f6c7d1f:0",
       "carriers": [
         {
           "kind": "param",
@@ -11359,7 +11379,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/media/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:9a732bb653ca3500:3b867a60:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:52d348ae04135b14:3b867a60:0",
       "carriers": [
         {
           "kind": "param",
@@ -13858,7 +13878,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/catalog/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:bb4aed23d59e7d01:b72359fa:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:8de7bf605507ccf1:b72359fa:0",
       "carriers": [
         {
           "kind": "param",
@@ -13897,7 +13917,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/media/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:14d3a5d3af3a08b9:2bca6cc8:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:0a4bbacb6b41203f:2bca6cc8:0",
       "carriers": [
         {
           "kind": "param",
@@ -15842,7 +15862,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/add-story.ts#anonymous:76fa9fb6cfa2b35f:7796e412:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/add-story.ts#anonymous:da5261b4a135af18:7796e412:0",
       "carriers": [
         {
           "kind": "no-input",
@@ -15930,7 +15950,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/edit-story.ts#anonymous:9da4728e49806bcc:861edaf8:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/edit-story.ts#anonymous:4d973a490ce2802a:861edaf8:0",
       "carriers": [
         {
           "kind": "no-input",
@@ -17789,6 +17809,45 @@
           "schemaModule": "@imsweb/contracts/wiki",
           "schemaLocation": {
             "file": "apps/api/src/domains/content/wiki/media/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "accept-and-project"
+        }
+      ],
+      "responses": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order",
+      "registration": {
+        "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
+      },
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/save-story-order.ts#anonymous:7aa3d0ae578df6b2:4fef2616:0",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
+          },
+          "schemaSymbol": "wikiCategoryCreateParamsSchema",
+          "schemaModule": "@imsweb/contracts/wiki",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "accept-and-project"
+        },
+        {
+          "kind": "json",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
+          },
+          "schemaSymbol": "wikiStoryOrderRequestSchema",
+          "schemaModule": "@imsweb/contracts/wiki",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
           },
           "policy": "accept-and-project",
           "syntaxPolicy": "accept-and-project"
@@ -20437,7 +20496,7 @@
     {
       "method": "GET",
       "path": "/api/admin/wiki/stories",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:05a6505530b036c4:c65d7135:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/list-admin-stories.ts#anonymous:fe7c5b1dac478435:c65d7135:0",
       "kind": "query",
       "source": "validated",
       "location": {
@@ -23205,7 +23264,7 @@
     {
       "method": "PATCH",
       "path": "/api/admin/wiki/cards/:cardId",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/update-story-card.ts#anonymous:47b62fb34b1b5580:8da2ce53:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/update-story-card.ts#anonymous:9cf5d0cba46650ee:8da2ce53:0",
       "kind": "param",
       "source": "validated",
       "location": {
@@ -23222,7 +23281,7 @@
     {
       "method": "PATCH",
       "path": "/api/admin/wiki/categories/:categoryId",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:80460ff50f04f2bd:6f6c7d1f:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:d359660e7437719b:6f6c7d1f:0",
       "kind": "param",
       "source": "validated",
       "location": {
@@ -23239,7 +23298,7 @@
     {
       "method": "PATCH",
       "path": "/api/admin/wiki/categories/:categoryId",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:80460ff50f04f2bd:6f6c7d1f:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:d359660e7437719b:6f6c7d1f:0",
       "kind": "json",
       "source": "validated",
       "location": {
@@ -23358,7 +23417,7 @@
     {
       "method": "PATCH",
       "path": "/api/admin/wiki/story-cover-assets/:assetId",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:9a732bb653ca3500:3b867a60:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:52d348ae04135b14:3b867a60:0",
       "kind": "param",
       "source": "validated",
       "location": {
@@ -24580,7 +24639,7 @@
     {
       "method": "POST",
       "path": "/api/admin/wiki/agencies/:agencyId/idols/:idolId/categories",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:bb4aed23d59e7d01:b72359fa:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:8de7bf605507ccf1:b72359fa:0",
       "kind": "param",
       "source": "validated",
       "location": {
@@ -24597,7 +24656,7 @@
     {
       "method": "POST",
       "path": "/api/admin/wiki/agencies/:agencyId/idols/:idolId/categories",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:bb4aed23d59e7d01:b72359fa:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/catalog/handlers/update-category.ts#anonymous:8de7bf605507ccf1:b72359fa:0",
       "kind": "json",
       "source": "validated",
       "location": {
@@ -24614,7 +24673,7 @@
     {
       "method": "POST",
       "path": "/api/admin/wiki/agencies/:agencyId/story-cover-assets",
-      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:14d3a5d3af3a08b9:2bca6cc8:0",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/media/handlers/manage-story-cover-assets.ts#anonymous:0a4bbacb6b41203f:2bca6cc8:0",
       "kind": "param",
       "source": "validated",
       "location": {
@@ -26324,6 +26383,40 @@
       "schemaModule": "@imsweb/contracts/wiki",
       "schemaLocation": {
         "file": "apps/api/src/domains/content/wiki/media/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "accept-and-project"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/save-story-order.ts#anonymous:7aa3d0ae578df6b2:4fef2616:0",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
+      },
+      "schemaSymbol": "wikiCategoryCreateParamsSchema",
+      "schemaModule": "@imsweb/contracts/wiki",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "accept-and-project"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order",
+      "handlerSymbol": "apps/api/src/domains/content/wiki/stories/handlers/save-story-order.ts#anonymous:7aa3d0ae578df6b2:4fef2616:0",
+      "kind": "json",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
+      },
+      "schemaSymbol": "wikiStoryOrderRequestSchema",
+      "schemaModule": "@imsweb/contracts/wiki",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/wiki/stories/routes.ts"
       },
       "policy": "accept-and-project",
       "syntaxPolicy": "accept-and-project"

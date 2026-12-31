@@ -44,7 +44,9 @@ import {
   getWikiRandomBackground,
   getWikiRandomIdol,
   getWikiStories,
+  normalizedCardName,
   saveWikiEntityImage,
+  saveWikiStoryOrder,
   uploadWikiAgencyIcon,
   updateWikiAgency,
   updateWikiCategory,
@@ -466,6 +468,38 @@ describe("Wiki admin API", () => {
     expect(categoryDelete.get("expected_revision")).toBe("3")
   })
 
+  it("rejects blank or empty-bracket card names in normalizedCardName and preserves original cardName when editing a source", async () => {
+    expect(normalizedCardName("   ")).toBe("")
+    expect(normalizedCardName("【】")).toBe("")
+    expect(normalizedCardName("【  】")).toBe("")
+    expect(normalizedCardName("【【 】】")).toBe("")
+    expect(normalizedCardName("新卡片|特典")).toBe("【新卡片｜特典】")
+
+    const fetchMock = installFetchMock().mockResolvedValue(successResponse())
+    await updateWikiStory(
+      21,
+      { category: "旧分类", cardName: "无书名号旧卡片" },
+      {
+        agency: "765PRO",
+        idol: "天海春香",
+        category: "旧分类",
+        cardName: "无书名号旧卡片",
+        upName: "投稿者",
+        videoTitle: "第二话",
+        url: "#",
+        contentTypeId: 1,
+        sourcePlatformId: 2,
+        subtitle: "",
+        mediaRevision: 4,
+      }
+    ).send()
+
+    const edit = requestDetails(fetchMock.mock.calls[0] ?? []).body as FormData
+    expect(edit.get("old_card_name")).toBe("无书名号旧卡片")
+    expect(edit.get("card_name")).toBe("无书名号旧卡片")
+    expect(edit.get("url")).toBe("#")
+  })
+
   it("creates a card with multiple sources and deletes groups or individual sources", async () => {
     const fetchMock = installFetchMock()
       .mockResolvedValueOnce(
@@ -679,6 +713,32 @@ describe("Wiki admin API", () => {
     for (const request of requests) {
       expect(request.headers.get("X-CSRFToken")).toBe("wiki-api-test")
     }
+  })
+
+  it("saves category and card order against the order the editor saw", async () => {
+    const fetchMock = installFetchMock().mockImplementation(async () =>
+      Response.json({ status: "success" })
+    )
+
+    await saveWikiStoryOrder({
+      agencyId: 6,
+      idolId: 10,
+      categoryId: null,
+      ids: [3, 2],
+      expectedIds: [2, 3],
+    }).send()
+
+    const request = requestDetails(fetchMock.mock.calls[0] ?? [])
+    expect(request.method).toBe("PUT")
+    expect(new URL(request.url, window.location.origin).pathname).toBe(
+      "/api/admin/wiki/agencies/6/idols/10/story-order"
+    )
+    expect(request.headers.get("X-CSRFToken")).toBe("wiki-api-test")
+    expect(JSON.parse(String(request.body))).toEqual({
+      categoryId: null,
+      ids: [3, 2],
+      expectedIds: [2, 3],
+    })
   })
 
   it("lists and mutates agency story cover assets with multipart contracts", async () => {

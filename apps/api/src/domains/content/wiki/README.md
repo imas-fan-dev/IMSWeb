@@ -20,8 +20,8 @@ wiki/
     routes.ts           # 企划/栏目/内容页/分类 CRUD、布局、公开与后台目录、随机读取
     handlers/           # 9 个 action（含 manage-catalog 的 8 个实体 CRUD handler）
   stories/
-    routes.ts           # 剧情读写、卡片、来源、内容类型与来源平台目录、B 站解析
-    handlers/           # 10 个 action
+    routes.ts           # 剧情读写、卡片、来源、分类与卡片排序、内容类型与来源平台目录、B 站解析
+    handlers/           # 11 个 action
   media/
     routes.ts           # 实体图标/偶像图片/封面素材的上传、删除、服务与退役静态资源拒绝
     handlers/           # 11 个 action

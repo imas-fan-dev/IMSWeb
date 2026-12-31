@@ -70,7 +70,7 @@ function IdolSection({
       id={headingId}
       aria-labelledby={`${headingId}-title`}
       className="scroll-mt-36"
-      style={{ contentVisibility: "auto", containIntrinsicSize: "640px" }}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 640px" }}
     >
       <div className="mb-4 flex items-center gap-3 border-b pb-3">
         <span
@@ -83,7 +83,7 @@ function IdolSection({
             src={iconUrl}
             alt=""
             transform={imageTransform}
-            className="size-7 shrink-0"
+            className="size-7 shrink-0 rounded-md dark:bg-white/90 dark:p-0.5"
             loading="lazy"
             onError={(event) => {
               event.currentTarget.hidden = true

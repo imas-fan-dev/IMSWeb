@@ -1083,7 +1083,7 @@ export class SqlWikiEntityRepository {
             this.listWikiGroups(input.agencyId),
             queryAll<{ id: number }>(
                 this.database,
-                "SELECT id FROM idols WHERE agency_id=? ORDER BY id",
+                "SELECT id FROM idols WHERE agency_id=? AND deleted_at IS NULL ORDER BY id",
                 [input.agencyId],
             ),
         ]);

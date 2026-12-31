@@ -7,7 +7,7 @@ import {
   UploadIcon,
   WandSparklesIcon,
 } from "lucide-react"
-import { useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { toast } from "sonner"
 
 import { Button } from "~/components/ui/button"
@@ -43,11 +43,12 @@ import {
   createWikiStoryBatch,
   createWikiStorySources,
   defaultWikiImageTransform,
-  isApiError,
+  normalizedCardName,
   updateWikiStory,
   updateWikiStoryCard,
 } from "~/lib/api"
-import { parseBilibiliLink } from "~/lib/bilibili-link"
+import { errorMessage } from "./wiki-workbench-model"
+import { BilibiliLinkError, parseBilibiliLink } from "~/lib/bilibili-link"
 import type {
   WikiAdminStories,
   WikiAdminStory,
@@ -62,6 +63,31 @@ import type {
 } from "~/lib/api"
 
 type StorySourceForm = WikiStorySourceSubmission & { key: number }
+
+// 已有来源的链接可能是占位的 "#"（还没有视频），type="url" 会拦住它，整条来源就改不了。
+// 新增来源仍用 type="url"：后端只收 http(s) 链接。
+const SAVED_SOURCE_URL_INPUT = {
+  type: "text",
+  inputMode: "url",
+  pattern: "\\s*(#|[Hh][Tt][Tt][Pp][Ss]?://\\S+)\\s*",
+  title: "请填写 http(s) 开头的链接；还没有链接时填 #",
+} as const
+
+function isValidSourceUrl(value: string, allowPlaceholder: boolean) {
+  const trimmed = value.trim()
+  if (!trimmed) return false
+  if (allowPlaceholder && trimmed === "#") return true
+  if (/\s/.test(trimmed)) return false
+  try {
+    const parsed = new URL(trimmed)
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      Boolean(parsed.hostname)
+    )
+  } catch {
+    return false
+  }
+}
 
 type StoryForm = {
   category: string
@@ -108,10 +134,6 @@ function emptySource(
   }
 }
 
-function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "请求失败，请稍后重试"
-}
-
 function storyForm(
   story: WikiAdminStory | WikiAdminStoryCard | null,
   category: string,
@@ -125,18 +147,20 @@ function storyForm(
     cardName: story?.cardName ?? defaults?.cardName ?? "",
     subtitle: story?.subtitle ?? defaults?.subtitle ?? "",
     sources:
-      story && mode === "edit-source" && "upName" in story
-        ? [
-            {
-              key: 0,
-              upName: story.upName,
-              videoTitle: story.videoTitle,
-              url: story.url,
-              contentTypeId: story.contentTypeId,
-              sourcePlatformId: story.sourcePlatformId,
-            },
-          ]
-        : [emptySource(contentTypes, sourcePlatforms)],
+      mode === "edit-card"
+        ? []
+        : story && mode === "edit-source" && "upName" in story
+          ? [
+              {
+                key: 0,
+                upName: story.upName,
+                videoTitle: story.videoTitle,
+                url: story.url,
+                contentTypeId: story.contentTypeId,
+                sourcePlatformId: story.sourcePlatformId,
+              },
+            ]
+          : [emptySource(contentTypes, sourcePlatforms)],
     image: null,
     coverMode: story?.coverAssetId
       ? "shared"
@@ -195,6 +219,10 @@ export function StoryEditorDialog({
   )
   const [saving, setSaving] = useState(false)
   const [parsingSourceKey, setParsingSourceKey] = useState<number | null>(null)
+  const latestSourcesRef = useRef(form.sources)
+  useEffect(() => {
+    latestSourcesRef.current = form.sources
+  }, [form.sources])
   const creatingCard = resolvedMode === "create-card"
   const addingToExistingCard = resolvedMode === "add-sources"
   const editingCard = resolvedMode === "edit-card"
@@ -204,6 +232,11 @@ export function StoryEditorDialog({
   const selectedCoverAsset = coverAssets.find(
     (asset) => asset.id === form.coverAssetId
   )
+  const missingReplacementUpload =
+    editingCard &&
+    form.coverMode === "custom" &&
+    Boolean(story?.coverAssetId) &&
+    !form.image
 
   function setValue<Key extends keyof StoryForm>(
     key: Key,
@@ -217,77 +250,183 @@ export function StoryEditorDialog({
     key: Key,
     value: WikiStorySourceSubmission[Key]
   ) {
-    setForm((current) => ({
-      ...current,
-      sources: current.sources.map((source) =>
+    setForm((current) => {
+      const nextSources = current.sources.map((source) =>
         source.key === sourceKey ? { ...source, [key]: value } : source
-      ),
-    }))
+      )
+      latestSourcesRef.current = nextSources
+      return {
+        ...current,
+        sources: nextSources,
+      }
+    })
   }
+
+  const MAX_STORY_SOURCES = 20
 
   function addSource() {
     setForm((current) => {
+      if (current.sources.length >= MAX_STORY_SOURCES) return current
       const key = current.sources.length
         ? Math.max(...current.sources.map((source) => source.key)) + 1
         : 0
+      const nextSources = [
+        ...current.sources,
+        emptySource(contentTypes, sourcePlatforms, key),
+      ]
+      latestSourcesRef.current = nextSources
       return {
         ...current,
-        sources: [
-          ...current.sources,
-          emptySource(contentTypes, sourcePlatforms, key),
-        ],
+        sources: nextSources,
       }
     })
   }
 
   function removeSource(sourceKey: number) {
-    setForm((current) =>
-      current.sources.length === 1 && !creatingCard
-        ? current
-        : {
-            ...current,
-            sources: current.sources.filter(
-              (source) => source.key !== sourceKey
-            ),
-          }
-    )
+    setForm((current) => {
+      if (current.sources.length === 1 && !creatingCard) return current
+      const nextSources = current.sources.filter(
+        (source) => source.key !== sourceKey
+      )
+      latestSourcesRef.current = nextSources
+      return {
+        ...current,
+        sources: nextSources,
+      }
+    })
+    setParsingSourceKey((current) => (current === sourceKey ? null : current))
   }
 
   async function parseBilibili(sourceKey: number) {
-    const source = form.sources.find((candidate) => candidate.key === sourceKey)
+    const source = latestSourcesRef.current.find(
+      (candidate) => candidate.key === sourceKey
+    )
     if (!source?.url.trim()) return
-    setParsingSourceKey(sourceKey)
-    try {
-      const result = await parseBilibiliLink(source.url)
+    const fillSource = (
+      resolveValues: (
+        candidate: StorySourceForm
+      ) => Pick<StorySourceForm, "url" | "upName" | "videoTitle">
+    ) => {
       const bilibiliPlatform = sourcePlatforms.find(
         (option) =>
           option.isActive && option.name.toLocaleLowerCase() === "bilibili"
       )
-      setForm((current) => ({
-        ...current,
-        sources: current.sources.map((candidate) =>
-          candidate.key === sourceKey
-            ? {
-                ...candidate,
-                url: result.std_url,
-                upName: result.up,
-                videoTitle: result.title,
-                sourcePlatformId:
-                  bilibiliPlatform?.id ?? candidate.sourcePlatformId,
-              }
-            : candidate
-        ),
+      setForm((current) => {
+        if (
+          !current.sources.some(
+            (candidate) =>
+              candidate.key === sourceKey && candidate.url === source.url
+          )
+        ) {
+          return current
+        }
+        return {
+          ...current,
+          sources: current.sources.map((candidate) =>
+            candidate.key === sourceKey && candidate.url === source.url
+              ? {
+                  ...candidate,
+                  ...resolveValues(candidate),
+                  sourcePlatformId:
+                    bilibiliPlatform?.id ?? candidate.sourcePlatformId,
+                }
+              : candidate
+          ),
+        }
+      })
+    }
+    // 解析要等一会儿：这期间来源行被删掉、或链接又换了，结果就对不上了，不再回填
+    const latestSource = () =>
+      latestSourcesRef.current.find(
+        (candidate) =>
+          candidate.key === sourceKey && candidate.url === source.url
+      )
+    // 换了链接重新解析时，旧标题和旧署名要跟着换；只有解析期间手动改过的才保留
+    const parsedValue = (
+      candidate: StorySourceForm,
+      field: "upName" | "videoTitle",
+      parsed: string
+    ) =>
+      candidate[field] === source[field] && parsed ? parsed : candidate[field]
+    setParsingSourceKey(sourceKey)
+    try {
+      const result = await parseBilibiliLink(source.url)
+      if (!latestSource()) return
+      fillSource((candidate) => ({
+        url: result.std_url,
+        upName: parsedValue(candidate, "upName", result.up),
+        videoTitle: parsedValue(candidate, "videoTitle", result.title),
       }))
       toast.success("Bilibili 信息已补全")
     } catch (error) {
-      toast.error(errorMessage(error))
+      const latest = latestSource()
+      if (!latest) return
+      if (!(error instanceof BilibiliLinkError)) {
+        toast.error(errorMessage(error))
+        return
+      }
+      if (!error.draft) {
+        toast.error(error.message)
+        return
+      }
+      const draft = error.draft
+      const resolvedUpName = latest.upName.trim()
+      const resolvedVideoTitle = parsedValue(latest, "videoTitle", draft.title)
+      fillSource((candidate) => ({
+        url: draft.url,
+        upName: candidate.upName.trim(),
+        videoTitle: parsedValue(candidate, "videoTitle", draft.title),
+      }))
+      const missing = [
+        resolvedUpName ? "" : "「发布者或署名」",
+        resolvedVideoTitle.trim() ? "" : "「内容标题」",
+      ].join("")
+      toast.error(error.message, {
+        description: missing
+          ? `链接已整理好，请手动填写${missing}。`
+          : "链接已整理好，请核对发布者和标题后再保存。",
+      })
     } finally {
-      setParsingSourceKey(null)
+      setParsingSourceKey((current) => (current === sourceKey ? null : current))
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (showsCardFields) {
+      if (!form.category.trim()) {
+        toast.error("分类名称不能为空")
+        return
+      }
+      if (!normalizedCardName(form.cardName)) {
+        toast.error("卡片名不能为空")
+        return
+      }
+      if (missingReplacementUpload) {
+        toast.error("请先选择要上传的封面图片，或切换为“无封面”")
+        return
+      }
+    }
+    if (showsSources) {
+      for (const source of form.sources) {
+        if (!isValidSourceUrl(source.url, editingSource)) {
+          toast.error(
+            editingSource
+              ? "请填写有效的 http(s) 链接，或填 #"
+              : "请填写有效的 http(s) 链接"
+          )
+          return
+        }
+        if (!source.upName.trim()) {
+          toast.error("发布者或署名不能为空")
+          return
+        }
+        if (!source.videoTitle.trim()) {
+          toast.error("内容标题不能为空")
+          return
+        }
+      }
+    }
     setSaving(true)
     try {
       if (editingCard && story) {
@@ -372,7 +511,12 @@ export function StoryEditorDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!saving) onOpenChange(nextOpen)
+      }}
+    >
       <DialogContent className="overflow-y-auto sm:max-w-4xl">
         <form className="contents" onSubmit={submit}>
           <DialogHeader>
@@ -489,10 +633,20 @@ export function StoryEditorDialog({
                       type="button"
                       size="sm"
                       variant="outline"
+                      disabled={
+                        saving || form.sources.length >= MAX_STORY_SOURCES
+                      }
+                      title={
+                        form.sources.length >= MAX_STORY_SOURCES
+                          ? `单次最多添加 ${MAX_STORY_SOURCES} 个来源`
+                          : undefined
+                      }
                       onClick={addSource}
                     >
                       <PlusIcon data-icon="inline-start" />
-                      添加来源
+                      {form.sources.length >= MAX_STORY_SOURCES
+                        ? `已达上限 (${MAX_STORY_SOURCES})`
+                        : "添加来源"}
                     </Button>
                   ) : null}
                 </div>
@@ -624,9 +778,11 @@ export function StoryEditorDialog({
                         <div className="flex flex-col gap-2 sm:flex-row">
                           <Input
                             id={`${id}-url`}
-                            type="url"
+                            {...(editingSource
+                              ? SAVED_SOURCE_URL_INPUT
+                              : { type: "url" })}
                             required
-                            placeholder="https://..."
+                            placeholder="https://... 或 B站分享文字"
                             value={source.url}
                             onChange={(event) =>
                               setSourceValue(
@@ -751,7 +907,7 @@ export function StoryEditorDialog({
                               asset.isActive || asset.id === form.coverAssetId
                           )
                           .map((asset) => ({
-                            label: asset.name,
+                            label: `${asset.name}${asset.isActive ? "" : "（已停用）"}`,
                             value: String(asset.id),
                           }))}
                         value={
@@ -844,6 +1000,11 @@ export function StoryEditorDialog({
                         setValue("imageTransform", imageTransform)
                       }
                     />
+                    {missingReplacementUpload ? (
+                      <FieldDescription className="mt-2">
+                        当前卡片正在使用共享素材，请先选择要上传的新图片；如需清空封面，请切换为“无封面”。
+                      </FieldDescription>
+                    ) : null}
                   </div>
                 ) : null}
               </Field>
@@ -851,7 +1012,11 @@ export function StoryEditorDialog({
           </FieldGroup>
 
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
+            <DialogClose
+              render={
+                <Button type="button" variant="outline" disabled={saving} />
+              }
+            >
               取消
             </DialogClose>
             <Button
@@ -859,7 +1024,8 @@ export function StoryEditorDialog({
               disabled={
                 saving ||
                 parsingSourceKey !== null ||
-                (form.sources.length > 0 &&
+                (showsSources &&
+                  form.sources.length > 0 &&
                   (!contentTypes.some((option) => option.isActive) ||
                     !sourcePlatforms.some((option) => option.isActive))) ||
                 (showsCardFields &&

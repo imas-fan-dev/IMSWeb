@@ -1,6 +1,7 @@
 import type { Env } from 'hono';
 import {
     authorizeWikiWrite,
+    isWikiUniqueViolation,
     wikiErrorBody,
     wikiJson,
     wikiMessageOf,
@@ -80,7 +81,7 @@ export function createHandleCreateWikiCategory<E extends Env>(
                 category: categoryResponse(category)
             }, 201);
         } catch (error) {
-            const duplicate = error instanceof Error && /unique|duplicate/i.test(error.message);
+            const duplicate = isWikiUniqueViolation(error);
             return wikiJson(
                 wikiErrorBody(duplicate
                     ? '该企划下已存在同名分类'
@@ -141,7 +142,7 @@ export function createHandleUpdateWikiCategory<E extends Env>(
                 category: categoryResponse(saved)
             });
         } catch (error) {
-            const duplicate = error instanceof Error && /unique|duplicate/i.test(error.message);
+            const duplicate = isWikiUniqueViolation(error);
             return wikiJson(
                 wikiErrorBody(duplicate
                     ? '该企划下已存在同名分类'

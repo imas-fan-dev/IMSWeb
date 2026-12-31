@@ -18,6 +18,7 @@
 | 工作台状态维护 | [hooks](components/wiki-workbench-hooks.ts)、[model](components/wiki-workbench-model.ts) | 目录与剧情加载、选择状态、刷新、编辑状态与纯模型 |
 | 编辑者维护剧情卡片与来源 | [剧情编辑器](components/story-editor-dialog.tsx) | 新建或修改卡片、来源信息与图片，关联共享封面 |
 | 编辑者维护分类 | [分类编辑器](components/story-category-editor-dialog.tsx) | 分类资料、归属与编辑反馈 |
+| 编辑者调整分类与卡片顺序 | [排序对话框](components/story-order-dialog.tsx) | 拖动或按钮移动，保存当前内容页的分类顺序或某分类的卡片顺序 |
 | 编辑者维护内容类型与来源平台 | [来源目录对话框](components/story-source-catalog-dialog.tsx) | 剧情编辑所需的类型和来源目录 |
 | 素材维护者管理封面库 | [素材页](story-cover-assets-page.tsx)、[封面编辑器](components/story-cover-asset-dialog.tsx) | 企划封面素材上传、修改、展示策略与可用状态 |
 

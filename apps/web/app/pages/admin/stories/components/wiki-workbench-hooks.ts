@@ -25,6 +25,7 @@ import {
   positiveIds,
   type CategoryEditorState,
   type DeleteTarget,
+  type OrderEditorState,
   type StoriesRequest,
   type StoryEditorState,
 } from "./wiki-workbench-model"
@@ -67,9 +68,18 @@ export function useWikiWorkbenchState() {
   onSourceCatalogError(() => undefined)
   const sourceCatalog = sourceCatalogResult as WikiStorySourceCatalog
   const [mobileExplorerOpen, setMobileExplorerOpen] = useState(false)
-  const [storyEditor, setStoryEditor] = useState<StoryEditorState | null>(null)
-  const [categoryEditor, setCategoryEditor] =
-    useState<CategoryEditorState | null>(null)
+  const [scopedStoryEditor, setScopedStoryEditor] = useState<{
+    targetKey: string
+    value: StoryEditorState
+  } | null>(null)
+  const [scopedCategoryEditor, setScopedCategoryEditor] = useState<{
+    targetKey: string
+    value: CategoryEditorState
+  } | null>(null)
+  const [scopedOrderEditor, setScopedOrderEditor] = useState<{
+    targetKey: string
+    value: OrderEditorState
+  } | null>(null)
   const [sourceCatalogOpen, setSourceCatalogOpen] = useState(false)
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [coverAssets, setCoverAssets] = useState<WikiStoryCoverAsset[]>([])
@@ -90,6 +100,54 @@ export function useWikiWorkbenchState() {
     agencyIdols.find((idol) => idol.id === requestedIdolId) ?? agencyIdols[0]
   const normalizedAgencyId = selectedAgency?.id ?? null
   const normalizedIdolId = selectedIdol?.id ?? null
+  const selectionKey =
+    normalizedAgencyId && normalizedIdolId
+      ? `${normalizedAgencyId}:${normalizedIdolId}`
+      : null
+  const storyEditor =
+    selectionKey && scopedStoryEditor?.targetKey === selectionKey
+      ? scopedStoryEditor.value
+      : null
+  const categoryEditor =
+    selectionKey && scopedCategoryEditor?.targetKey === selectionKey
+      ? scopedCategoryEditor.value
+      : null
+  const orderEditor =
+    selectionKey && scopedOrderEditor?.targetKey === selectionKey
+      ? scopedOrderEditor.value
+      : null
+  const setStoryEditor = useCallback(
+    (value: StoryEditorState | null) => {
+      setScopedStoryEditor(
+        value && selectionKey ? { targetKey: selectionKey, value } : null
+      )
+    },
+    [selectionKey]
+  )
+  const setCategoryEditor = useCallback(
+    (value: CategoryEditorState | null) => {
+      setScopedCategoryEditor(
+        value && selectionKey ? { targetKey: selectionKey, value } : null
+      )
+    },
+    [selectionKey]
+  )
+  const setOrderEditor = useCallback(
+    (value: OrderEditorState | null) => {
+      setScopedOrderEditor(
+        value && selectionKey ? { targetKey: selectionKey, value } : null
+      )
+    },
+    [selectionKey]
+  )
+
+  const [prevSelectionKey, setPrevSelectionKey] = useState(selectionKey)
+  if (selectionKey !== prevSelectionKey) {
+    setPrevSelectionKey(selectionKey)
+    if (scopedStoryEditor) setScopedStoryEditor(null)
+    if (scopedCategoryEditor) setScopedCategoryEditor(null)
+    if (scopedOrderEditor) setScopedOrderEditor(null)
+  }
   const selectedAgencyName = selectedAgency?.name ?? ""
   const selectedIdolName = selectedIdol?.name ?? ""
   const storiesRequestKey = [
@@ -102,9 +160,16 @@ export function useWikiWorkbenchState() {
       setSearchParams(
         (current) => {
           const next = new URLSearchParams(current)
+          const agencyChanged = current.get("agencyId") !== String(agencyId)
+          const nextIdolParam = idolId ? String(idolId) : null
+          const idolChanged = current.get("idolId") !== nextIdolParam
           next.set("agencyId", String(agencyId))
           if (idolId) next.set("idolId", String(idolId))
           else next.delete("idolId")
+          if (agencyChanged || idolChanged) {
+            next.delete("expanded")
+            next.delete("query")
+          }
           return next
         },
         { preventScrollReset: true, replace }
@@ -209,7 +274,7 @@ export function useWikiWorkbenchState() {
           next.set("expanded", [...currentIds].sort((a, b) => a - b).join(","))
           return next
         },
-        { preventScrollReset: true }
+        { preventScrollReset: true, replace: true }
       )
     },
     [expandedCategoryIds, setSearchParams, stories]
@@ -334,6 +399,8 @@ export function useWikiWorkbenchState() {
     setStoryEditor,
     categoryEditor,
     setCategoryEditor,
+    orderEditor,
+    setOrderEditor,
     sourceCatalogOpen,
     setSourceCatalogOpen,
     setSelection,

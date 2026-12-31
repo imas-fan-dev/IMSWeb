@@ -6,10 +6,12 @@ import {
   updateWikiSourcePlatformRequestSchema,
   wikiBilibiliRequestSchema,
   wikiCardIdParamsSchema,
+  wikiCategoryCreateParamsSchema,
   wikiOptionIdParamsSchema,
   wikiStoriesQuerySchema,
   wikiStoryIdParamsSchema,
   wikiStoryLinkDeleteQuerySchema,
+  wikiStoryOrderRequestSchema,
   wikiStorySourcesRequestSchema,
 } from '@imsweb/contracts/wiki';
 import type { Env, Hono } from "hono";
@@ -24,10 +26,12 @@ import {
   validateUpdateWikiSourcePlatformRequest,
   validateWikiBilibiliRequest,
   validateWikiCardIdParams,
+  validateWikiCategoryCreateParams,
   validateWikiOptionIdParams,
   validateWikiStoriesQuery,
   validateWikiStoryIdParams,
   validateWikiStoryLinkQuery,
+  validateWikiStoryOrderRequest,
   validateWikiStorySourcesRequest,
   wikiValidationErrorBody,
 } from "@/domains/content/wiki/request";
@@ -45,6 +49,7 @@ import {
   createHandleUpdateWikiStoryCatalogOption,
 } from "@/domains/content/wiki/stories/handlers/manage-story-source-catalog";
 import { createHandleParseBilibili } from "@/domains/content/wiki/stories/handlers/parse-bilibili";
+import { createHandleSaveWikiStoryOrder } from "@/domains/content/wiki/stories/handlers/save-story-order";
 import { createHandleUpdateWikiStoryCard } from "@/domains/content/wiki/stories/handlers/update-story-card";
 import {
   jsonSchemaValidator,
@@ -133,6 +138,12 @@ export function registerWikiStoryRoutes<E extends Env>(
     paramSchemaValidator(wikiCardIdParamsSchema, { errorBody: wikiValidationErrorBody }, validateWikiCardIdParams),
     jsonSchemaValidator(wikiStorySourcesRequestSchema, jsonOptions, validateWikiStorySourcesRequest),
     createHandleAddWikiStorySources(resolveServices),
+  );
+  app.put(
+    adminWikiPath('/agencies/:agencyId/idols/:idolId/story-order'),
+    paramSchemaValidator(wikiCategoryCreateParamsSchema, { errorBody: wikiValidationErrorBody }, validateWikiCategoryCreateParams),
+    jsonSchemaValidator(wikiStoryOrderRequestSchema, jsonOptions, validateWikiStoryOrderRequest),
+    createHandleSaveWikiStoryOrder(resolveServices),
   );
   app.post(wikiPath('/add_story'), createHandleAddWikiStory(resolveServices));
   app.post(wikiPath('/edit_story'), createHandleEditWikiStory(resolveServices));

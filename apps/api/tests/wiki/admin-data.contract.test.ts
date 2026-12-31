@@ -51,6 +51,92 @@ describe("Wiki admin dynamic data contract", () => {
         }
     });
 
+    test("category and card order changes reach the public story page", async () => {
+        const fixture = createWikiFixture();
+        const headers = {
+            ...(await fixture.authHeaders("editor")),
+            "Content-Type": "application/json",
+        };
+        const created = await fixture.app.request(
+            "/api/admin/wiki/agencies/6/idols/6/categories",
+            {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ name: "主线剧情" }),
+            },
+        );
+        const mainId = ((await created.json()) as any).category.id as number;
+        const cardIds = ["【一】", "【二】", "【三】"].map(
+            (card_name) =>
+                fixture.story.seedStory({
+                    idol_id: 6,
+                    category: "enzaP卡",
+                    card_name,
+                }).card_id,
+        );
+        const save = (body: unknown, idolId = 6) =>
+            fixture.app.request(
+                `/api/admin/wiki/agencies/6/idols/${idolId}/story-order`,
+                { method: "PUT", headers, body: JSON.stringify(body) },
+            );
+        const publicOrder = async () => {
+            const response = await fixture.app.request(
+                `/api/wiki/stories?agency=${encodeURIComponent("闪耀色彩")}&idol=${encodeURIComponent("樱木真乃")}`,
+            );
+            return ((await response.json()) as any).categories.map(
+                (category: any) => [
+                    category.name,
+                    category.cards.map((card: any) => card.name),
+                ],
+            );
+        };
+
+        const categories = await save({
+            categoryId: null,
+            ids: [mainId, 6],
+            expectedIds: [6, mainId],
+        });
+        assert.equal(categories.status, 200);
+        assert.deepEqual(await categories.json(), { status: "success" });
+        const cards = await save({
+            categoryId: 6,
+            ids: [cardIds[2], cardIds[0], cardIds[1]],
+            expectedIds: cardIds,
+        });
+        assert.equal(cards.status, 200);
+        const reordered = [
+            ["主线剧情", []],
+            ["enzaP卡", ["【三】", "【一】", "【二】"]],
+        ];
+        assert.deepEqual(await publicOrder(), reordered);
+
+        const stale = await save({
+            categoryId: 6,
+            ids: cardIds,
+            expectedIds: cardIds,
+        });
+        assert.equal(stale.status, 409);
+        assert.deepEqual(await stale.json(), {
+            status: "error",
+            msg: "分类或卡片已被其他操作更新，请按最新内容重新排序",
+        });
+        for (const body of [
+            { categoryId: null, ids: [6, 6], expectedIds: [mainId, 6] },
+            { categoryId: null, ids: [6], expectedIds: [mainId, 6] },
+            { categoryId: null, ids: [], expectedIds: [] },
+            { categoryId: 0, ids: [mainId, 6], expectedIds: [mainId, 6] },
+            { ids: [6, mainId], expectedIds: [mainId, 6] },
+        ]) {
+            assert.equal((await save(body)).status, 400);
+        }
+        const foreign = await save(
+            { categoryId: null, ids: [6], expectedIds: [6] },
+            1,
+        );
+        assert.equal(foreign.status, 404);
+        assert.deepEqual(await publicOrder(), reordered);
+    });
+
     test("content types and source platforms are managed dynamically and protected in use", async () => {
         const fixture = createWikiFixture();
         const auth = await fixture.auth("editor");

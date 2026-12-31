@@ -685,6 +685,14 @@ export const wikiLayoutRequestSchema = legacyStripRequestObject({
     id: z.union([wikiId, z.string()]), idolIds: z.array(z.union([wikiId, z.string()])),
   })),
 })
+// `categoryId: null` reorders the categories of one content page; an id reorders
+// the cards inside that category. `expectedIds` is the order the editor started from.
+const wikiStrictPositiveInt = z.number().int().positive()
+export const wikiStoryOrderRequestSchema = legacyStripRequestObject({
+  categoryId: wikiStrictPositiveInt.nullable(),
+  ids: z.array(wikiStrictPositiveInt).min(1),
+  expectedIds: z.array(wikiStrictPositiveInt).min(1),
+})
 export const wikiBilibiliRequestSchema = legacyStripRequestObject({ url: wikiOptionalText })
 
 export const wikiIdParamsSchema = legacyStripRequestObject({ id: z.union([wikiId, z.string()]) })
@@ -721,6 +729,7 @@ export type WikiStorySourcesRequest = z.infer<typeof wikiStorySourcesRequestSche
 export type WikiStorySourcesJson = z.infer<typeof wikiStorySourcesJsonSchema>
 export type WikiStoryCatalogMutationRequest = z.infer<typeof createWikiContentTypeRequestSchema>
 export type WikiLayoutRequest = z.infer<typeof wikiLayoutRequestSchema>
+export type WikiStoryOrderRequest = z.infer<typeof wikiStoryOrderRequestSchema>
 export type WikiBilibiliRequest = z.infer<typeof wikiBilibiliRequestSchema>
 export type WikiIdParams = { id: number }
 export type WikiCategoryCreateParams = { agencyId: number; idolId: number }

@@ -1,4 +1,5 @@
 import {
+  ArrowUpDownIcon,
   ChevronDownIcon,
   ExternalLinkIcon,
   FileImageIcon,
@@ -33,6 +34,7 @@ import type {
   WikiAdminStoryCard,
 } from "~/lib/api"
 import { NavigationLink } from "~/components/navigation/navigation-link"
+import { safeExternalStoryUrl } from "~/pages/wiki/wiki-model"
 
 type StoryCard = WikiAdminStoryCard & {
   category: string
@@ -58,7 +60,9 @@ export function StoryOutline({
   showControls = true,
   onCategoryOpenChange,
   onCreateCategory,
+  onReorderCategories,
   onCreate,
+  onReorderCards,
   onEditCategory,
   onEditCard,
   onEdit,
@@ -73,7 +77,9 @@ export function StoryOutline({
   showControls?: boolean
   onCategoryOpenChange?: (categoryId: number, open: boolean) => void
   onCreateCategory: () => void
+  onReorderCategories?: () => void
   onCreate: (defaults: StoryCreateDefaults) => void
+  onReorderCards: (category: WikiAdminStories["categories"][number]) => void
   onEditCategory: (category: WikiAdminStories["categories"][number]) => void
   onEditCard: (card: StoryCard) => void
   onEdit: (story: WikiAdminStory) => void
@@ -87,6 +93,18 @@ export function StoryOutline({
     () => buildOutline(stories, query),
     [query, stories]
   )
+
+  const categoryStats = useMemo(() => {
+    const cardCounts = new Map<string, number>()
+    const linkCounts = new Map<string, number>()
+    for (const card of stories.cards) {
+      cardCounts.set(card.category, (cardCounts.get(card.category) ?? 0) + 1)
+    }
+    for (const story of stories.stories) {
+      linkCounts.set(story.category, (linkCounts.get(story.category) ?? 0) + 1)
+    }
+    return { cardCounts, linkCounts }
+  }, [stories.cards, stories.stories])
 
   return (
     <section aria-labelledby="wiki-story-outline-title" className="min-w-0">
@@ -106,6 +124,7 @@ export function StoryOutline({
             query={query}
             onQueryChange={onQueryChange ?? setLocalQuery}
             onCreateCategory={onCreateCategory}
+            onReorderCategories={onReorderCategories}
             onCreate={onCreate}
           />
         ) : null}
@@ -117,9 +136,14 @@ export function StoryOutline({
             <CategoryBranch
               key={category.id}
               category={category}
+              totalLinkCount={categoryStats.linkCounts.get(category.name) ?? 0}
               open={expandedCategoryIds?.has(category.id)}
               onOpenChange={(open) => onCategoryOpenChange?.(category.id, open)}
               onCreate={onCreate}
+              canReorderCards={
+                (categoryStats.cardCounts.get(category.name) ?? 0) > 1
+              }
+              onReorderCards={onReorderCards}
               onEditCategory={onEditCategory}
               onEditCard={onEditCard}
               onEdit={onEdit}
@@ -158,16 +182,19 @@ export function StoryOutlineControls({
   query,
   onQueryChange,
   onCreateCategory,
+  onReorderCategories,
   onCreate,
 }: {
   query: string
   onQueryChange: (query: string) => void
   onCreateCategory: () => void
+  /** 分类不足两个时不传，按钮随之停用。 */
+  onReorderCategories?: () => void
   onCreate: (defaults: StoryCreateDefaults) => void
 }) {
   return (
     <div className="flex min-w-0 flex-wrap gap-2">
-      <div className="relative min-w-0 flex-1 sm:w-64">
+      <div className="relative min-w-0 flex-1 basis-full sm:w-64 sm:basis-0">
         <SearchIcon
           className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -183,6 +210,15 @@ export function StoryOutlineControls({
       <Button type="button" variant="outline" onClick={onCreateCategory}>
         <FolderIcon data-icon="inline-start" />
         新增分类
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={!onReorderCategories}
+        onClick={onReorderCategories}
+      >
+        <ArrowUpDownIcon data-icon="inline-start" />
+        分类排序
       </Button>
       <Button
         type="button"
@@ -202,9 +238,12 @@ export function StoryOutlineControls({
 
 function CategoryBranch({
   category,
+  totalLinkCount,
   open,
   onOpenChange,
   onCreate,
+  canReorderCards,
+  onReorderCards,
   onEditCategory,
   onEditCard,
   onEdit,
@@ -213,9 +252,14 @@ function CategoryBranch({
   onDeleteCategory,
 }: {
   category: StoryCategory
+  /** 该分类未受搜索过滤影响的全部来源数，用于删除确认提示。 */
+  totalLinkCount: number
   open?: boolean
   onOpenChange?: (open: boolean) => void
   onCreate: (defaults: StoryCreateDefaults) => void
+  /** 按全部卡片判断，搜索筛选不影响能否排序。 */
+  canReorderCards: boolean
+  onReorderCards: (category: WikiAdminStories["categories"][number]) => void
   onEditCategory: (category: WikiAdminStories["categories"][number]) => void
   onEditCard: (card: StoryCard) => void
   onEdit: (story: WikiAdminStory) => void
@@ -234,7 +278,7 @@ function CategoryBranch({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <div className="flex min-w-0 items-center gap-1 px-3 py-2">
+      <div className="flex min-w-0 flex-col gap-1 px-3 py-2 sm:flex-row sm:items-center">
         <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none">
           <ChevronDownIcon
             className="size-3.5 shrink-0 transition-transform group-data-panel-open:rotate-180"
@@ -252,45 +296,58 @@ function CategoryBranch({
             {linkCount} 个来源
           </span>
         </CollapsibleTrigger>
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          onClick={() => onCreate({ category: category.name, cardName: "" })}
-        >
-          <PlusIcon data-icon="inline-start" />
-          卡片
-        </Button>
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          aria-label={`编辑分类 ${category.name}`}
-          onClick={() =>
-            onEditCategory({
-              id: category.id,
-              name: category.name,
-              storageSlug: category.storageSlug,
-              displayOrder: category.displayOrder,
-              showWhenEmpty: category.showWhenEmpty,
-              backgroundEligible: category.backgroundEligible,
-              revision: category.revision,
-            })
-          }
-        >
-          <PencilIcon data-icon="inline-start" />
-          编辑
-        </Button>
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          aria-label={`删除分类 ${category.name}`}
-          onClick={() => onDeleteCategory(category, linkCount)}
-        >
-          <Trash2Icon data-icon="inline-start" />
-          删除
-        </Button>
+        <div className="flex shrink-0 gap-1 self-end sm:self-auto">
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            onClick={() => onCreate({ category: category.name, cardName: "" })}
+          >
+            <PlusIcon data-icon="inline-start" />
+            卡片
+          </Button>
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            aria-label={`调整 ${category.name} 的卡片顺序`}
+            disabled={!canReorderCards}
+            onClick={() => onReorderCards(category)}
+          >
+            <ArrowUpDownIcon data-icon="inline-start" />
+            排序
+          </Button>
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            aria-label={`编辑分类 ${category.name}`}
+            onClick={() =>
+              onEditCategory({
+                id: category.id,
+                name: category.name,
+                storageSlug: category.storageSlug,
+                displayOrder: category.displayOrder,
+                showWhenEmpty: category.showWhenEmpty,
+                backgroundEligible: category.backgroundEligible,
+                revision: category.revision,
+              })
+            }
+          >
+            <PencilIcon data-icon="inline-start" />
+            编辑
+          </Button>
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            aria-label={`删除分类 ${category.name}`}
+            onClick={() => onDeleteCategory(category, totalLinkCount)}
+          >
+            <Trash2Icon data-icon="inline-start" />
+            删除
+          </Button>
+        </div>
       </div>
 
       <CollapsibleContent>
@@ -456,21 +513,37 @@ function CardBranch({
                       <Trash2Icon data-icon="inline-start" />
                       删除
                     </Button>
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      render={
-                        <NavigationLink
-                          href={story.url}
-                          target="_blank"
-                          rel="noreferrer"
-                        />
-                      }
-                      nativeButton={false}
-                    >
-                      <ExternalLinkIcon data-icon="inline-start" />
-                      打开
-                    </Button>
+                    {(() => {
+                      const externalUrl = safeExternalStoryUrl(story.url)
+                      return externalUrl ? (
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          render={
+                            <NavigationLink
+                              href={externalUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            />
+                          }
+                          nativeButton={false}
+                        >
+                          <ExternalLinkIcon data-icon="inline-start" />
+                          打开
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="ghost"
+                          disabled
+                          title="暂无有效外链"
+                        >
+                          <ExternalLinkIcon data-icon="inline-start" />
+                          打开
+                        </Button>
+                      )
+                    })()}
                   </div>
                 </div>
               ))

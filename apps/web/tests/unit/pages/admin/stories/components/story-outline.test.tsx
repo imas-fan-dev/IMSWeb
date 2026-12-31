@@ -111,6 +111,7 @@ describe("StoryOutline", () => {
     const onEditCard = vi.fn()
     const onEdit = vi.fn()
     const onDeleteSource = vi.fn()
+    const onReorderCards = vi.fn()
     const user = userEvent.setup()
 
     render(
@@ -118,6 +119,7 @@ describe("StoryOutline", () => {
         stories={stories}
         onCreateCategory={onCreateCategory}
         onCreate={vi.fn()}
+        onReorderCards={onReorderCards}
         onEditCategory={onEditCategory}
         onEditCard={onEditCard}
         onEdit={onEdit}
@@ -135,6 +137,14 @@ describe("StoryOutline", () => {
     await user.click(screen.getByRole("button", { name: "编辑来源 第一视角" }))
     await user.click(screen.getByRole("button", { name: "删除来源 第一视角" }))
 
+    expect(screen.getByRole("button", { name: "分类排序" })).toBeDisabled()
+    await user.click(
+      screen.getByRole("button", { name: "调整 主线 的卡片顺序" })
+    )
+    expect(onReorderCards.mock.calls[0]?.[0]).toMatchObject({
+      id: 1,
+      name: "主线",
+    })
     expect(onCreateCategory).toHaveBeenCalledTimes(1)
     expect(onEditCategory).toHaveBeenCalledWith(stories.categories[0])
     expect(onEditCard.mock.calls[0]?.[0]).toMatchObject({
@@ -148,5 +158,44 @@ describe("StoryOutline", () => {
     expect(screen.getByText("【待补来源】")).toBeVisible()
     expect(screen.getByText("暂无来源")).toBeVisible()
     expect(screen.getAllByText("0 个来源").length).toBeGreaterThan(0)
+  })
+
+  it("disables open action for placeholder # links instead of rendering target=_blank", () => {
+    const withPlaceholder: WikiAdminStories = {
+      ...stories,
+      stories: [
+        stories.stories[0]!,
+        {
+          ...stories.stories[0]!,
+          id: 22,
+          videoTitle: "待补充外链",
+          url: "#",
+        },
+      ],
+    }
+
+    render(
+      <StoryOutline
+        stories={withPlaceholder}
+        onCreateCategory={vi.fn()}
+        onCreate={vi.fn()}
+        onReorderCards={vi.fn()}
+        onEditCategory={vi.fn()}
+        onEditCard={vi.fn()}
+        onEdit={vi.fn()}
+        onDeleteSource={vi.fn()}
+        onDeleteCard={vi.fn()}
+        onDeleteCategory={vi.fn()}
+      />
+    )
+
+    const openActions = screen.getAllByRole("button", { name: "打开" })
+    expect(openActions).toHaveLength(2)
+    expect(openActions[0]).toHaveAttribute("href", "https://example.test/story")
+    expect(openActions[0]).toHaveAttribute("target", "_blank")
+
+    expect(openActions[1]).toBeDisabled()
+    expect(openActions[1]).not.toHaveAttribute("href")
+    expect(openActions[1]).not.toHaveAttribute("target")
   })
 })

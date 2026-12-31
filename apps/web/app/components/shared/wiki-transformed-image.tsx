@@ -37,7 +37,7 @@ function StatefulWikiTransformedImage({
   return (
     <img
       src={activeSrc}
-      className={cn("size-full will-change-transform", className)}
+      className={cn("size-full", className)}
       style={{
         objectFit: activeTransform.fit,
         objectPosition: `${activeTransform.focalX * 100}% ${activeTransform.focalY * 100}%`,

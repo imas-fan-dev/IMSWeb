@@ -130,7 +130,11 @@ export function FileUploadControl({
           event.preventDefault()
           void onBrowse()
         }}
-        onChange={(event) => selectFile(event.currentTarget.files?.[0] ?? null)}
+        onChange={(event) => {
+          const picked = event.currentTarget.files?.[0] ?? null
+          event.currentTarget.value = ""
+          selectFile(picked)
+        }}
       />
       <div
         role="group"

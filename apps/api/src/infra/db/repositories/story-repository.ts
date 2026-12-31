@@ -19,6 +19,7 @@ import type {
     NewStoryBatchInput,
     NewStoryInput,
     SaveWikiEntityMediaInput,
+    SaveWikiStoryOrderInput,
     StoryCardRecord,
     StoryRecord,
     StoryRepository,
@@ -48,6 +49,7 @@ import type {
     WikiStoryCoverAssetDeleteResult,
     WikiStoryCoverAssetRecord,
     WikiStoryCoverAssetSaveResult,
+    WikiStoryOrderSaveResult,
     WikiStorySourcePlatformInput,
     WikiStorySourcePlatformRecord
 } from '@/ports/repositories';
@@ -225,6 +227,52 @@ export class SqlStoryRepository implements StoryRepository {
 
     saveWikiLayout(input: WikiLayoutInput): Promise<WikiLayoutSaveResult> {
         return this.entities.saveWikiLayout(input);
+    }
+
+    saveWikiStoryOrder(input: SaveWikiStoryOrderInput): Promise<WikiStoryOrderSaveResult> {
+        const { agencyId, idolId, categoryId, ids, expectedIds } = input;
+        const { table, idColumn, scope, values } = categoryId === null
+            ? {
+                table: 'wiki_idol_categories',
+                idColumn: 'category_id',
+                scope: 'agency_id=? AND idol_id=?',
+                values: [agencyId, idolId]
+            }
+            : {
+                table: 'wiki_story_cards',
+                idColumn: 'id',
+                scope: 'agency_id=? AND idol_id=? AND category_id=? AND deleted_at IS NULL',
+                values: [agencyId, idolId, categoryId]
+            };
+        return this.database.transaction(async (database) => {
+            // 等锁期间顺序可能已变，所以取回后再排，不用 ORDER BY。
+            const rows = (await queryAll<{ id: number; display_order: number }>(database,
+                `SELECT ${idColumn} AS id, display_order FROM ${table}
+                 WHERE ${scope} FOR UPDATE`,
+                values
+            )).sort((left, right) =>
+                left.display_order - right.display_order || left.id - right.id
+            );
+            if (rows.length !== expectedIds.length ||
+                rows.some((row, index) => row.id !== expectedIds[index])) {
+                return { status: 'conflict' };
+            }
+            if (categoryId === null) {
+                // 同一内容页的分类顺序值不能重复，先整体后移，避免逐行更新时相撞。
+                await executeSql(database,
+                    `UPDATE ${table} SET display_order=display_order+? WHERE ${scope}`,
+                    [rows.at(-1)!.display_order + 1, ...values]
+                );
+            }
+            await executeSql(database,
+                `UPDATE ${table}
+                 SET display_order=CASE ${idColumn}
+                     ${ids.map(() => 'WHEN ? THEN ?').join(' ')} ELSE display_order END
+                 WHERE ${scope}`,
+                [...ids.flatMap((id, index) => [id, index]), ...values]
+            );
+            return { status: 'saved' };
+        });
     }
 
     listStoryContentTypes(): Promise<WikiStoryContentTypeRecord[]> {
@@ -709,13 +757,24 @@ export class SqlStoryRepository implements StoryRepository {
         }
         const result = await executeSql(this.database,
             `UPDATE wiki_story_cards
-             SET category_id=?, card_name=?, subtitle=?, image_file=?, cover_asset_id=?,
+             SET display_order=CASE
+                     WHEN category_id=? THEN display_order
+                     ELSE COALESCE((
+                         SELECT MAX(c2.display_order) + 1
+                         FROM wiki_story_cards c2
+                         WHERE c2.agency_id=wiki_story_cards.agency_id
+                           AND c2.idol_id=wiki_story_cards.idol_id
+                           AND c2.category_id=?
+                           AND c2.id<>wiki_story_cards.id
+                     ), 0)
+                 END,
+                 category_id=?, card_name=?, subtitle=?, image_file=?, cover_asset_id=?,
                  image_fit=?,
                  image_focal_x=?, image_focal_y=?, image_zoom=?, image_rotation=?,
                  image_media_revision=image_media_revision+1
              WHERE id=? AND idol_id=? AND image_media_revision=?
                AND agency_id=(SELECT id FROM agencies WHERE code=?)`,
-            [input.categoryId, input.cardName, input.subtitle, input.imageFile,
+            [input.categoryId, input.categoryId, input.categoryId, input.cardName, input.subtitle, input.imageFile,
                 coverAssetId,
                 input.imageTransform.fit, input.imageTransform.focalX,
                 input.imageTransform.focalY, input.imageTransform.zoom,

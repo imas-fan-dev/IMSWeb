@@ -183,7 +183,7 @@ export function WikiIndexPage() {
                       src={iconUrl}
                       alt=""
                       transform={agency.imageTransform}
-                      className="absolute inset-0 bg-background p-1"
+                      className="absolute inset-0 bg-background p-1 dark:bg-white/90"
                       onError={(event) => {
                         event.currentTarget.hidden = true
                       }}

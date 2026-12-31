@@ -34,6 +34,8 @@ import {
   storyCardSourceSummary,
 } from "~/pages/wiki/wiki-model"
 
+import "./story-category-section.css"
+
 export function StoryCategorySection({
   agencyCode,
   category,
@@ -57,18 +59,20 @@ export function StoryCategorySection({
   // 关闭时先置空，退场期间保留最后一张剧情卡。
   const shownCard = useRetainedValue(selectedCard)
   const portraitCards = isPortraitStoryCategory(category.name, agencyCode)
+  const resolvedAccentColor = safeWikiColor(accentColor)
 
   return (
     <section
       id={categoryId}
       aria-labelledby={`${categoryId}-title`}
       className="scroll-mt-20"
+      style={{ "--story-card-accent": resolvedAccentColor } as CSSProperties}
     >
       <div className="mb-4 flex items-center justify-between gap-4 border-b pb-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
             className="h-7 w-1 shrink-0 rounded-full"
-            style={{ backgroundColor: safeWikiColor(accentColor) }}
+            style={{ backgroundColor: resolvedAccentColor }}
             aria-hidden="true"
           />
           <h2
@@ -107,7 +111,7 @@ export function StoryCategorySection({
               type="button"
               className={cn(
                 textOnly
-                  ? "media-hover flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border bg-card px-4 py-3 text-center text-sm font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:text-[15px]"
+                  ? "story-text-card media-hover flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border bg-card px-4 py-3 text-center text-sm font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:text-[15px]"
                   : "media-hover flex flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                 !hasStory &&
                   "opacity-60 grayscale hover:opacity-80 focus-visible:opacity-80",
@@ -122,7 +126,18 @@ export function StoryCategorySection({
               {textOnly ? (
                 <>
                   <span className="wrap-break-word">{card.name}</span>
-                  <span className="text-xs font-normal text-muted-foreground">
+                  {card.subtitle ? (
+                    <span className="text-xs font-normal wrap-break-word text-muted-foreground">
+                      {card.subtitle}
+                    </span>
+                  ) : null}
+                  <span
+                    className={
+                      hasStory
+                        ? "story-text-card-source"
+                        : "text-xs font-normal text-muted-foreground"
+                    }
+                  >
                     {storyCardSourceSummary(card.links)}
                   </span>
                 </>

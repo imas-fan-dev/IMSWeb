@@ -1,0 +1,105 @@
+@layer overrides {
+  .story-text-card {
+    transition:
+      transform var(--duration-ui) var(--ease-card),
+      box-shadow var(--duration-ui) var(--ease-card),
+      border-color var(--duration-fast) var(--ease-ui),
+      background-color var(--duration-fast) var(--ease-ui),
+      opacity var(--duration-fast) var(--ease-ui);
+  }
+
+  .story-text-card[data-story-state="available"] {
+    background-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 4.5%,
+      var(--card)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 22%,
+      var(--border)
+    );
+    border-left-width: 3.5px;
+    border-left-color: var(--story-card-accent, var(--primary));
+    box-shadow:
+      0 1px 3px rgb(20 20 35 / 7%),
+      0 1px 1px rgb(20 20 35 / 4%);
+  }
+
+  .story-text-card[data-story-state="available"]:hover,
+  .story-text-card[data-story-state="available"]:focus-visible {
+    background-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 8.5%,
+      var(--card)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 55%,
+      var(--border)
+    );
+    border-left-color: var(--story-card-accent, var(--primary));
+  }
+
+  .dark .story-text-card[data-story-state="available"] {
+    background-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 8%,
+      var(--card)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 28%,
+      var(--border)
+    );
+    border-left-color: var(--story-card-accent, var(--primary));
+    box-shadow: 0 2px 6px rgb(0 0 0 / 28%);
+  }
+
+  .dark .story-text-card[data-story-state="available"]:hover,
+  .dark .story-text-card[data-story-state="available"]:focus-visible {
+    background-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 13%,
+      var(--card)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 58%,
+      var(--border)
+    );
+    border-left-color: var(--story-card-accent, var(--primary));
+  }
+
+  .story-text-card[data-story-state="unavailable"] {
+    background-color: color-mix(in srgb, var(--muted) 65%, transparent);
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--foreground) 24%, var(--border));
+  }
+
+  .story-text-card[data-story-state="unavailable"]:hover,
+  .story-text-card[data-story-state="unavailable"]:focus-visible {
+    background-color: var(--muted);
+    border-color: color-mix(in srgb, var(--foreground) 38%, var(--border));
+  }
+
+  .story-text-card-source {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.0625rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    font-weight: 500;
+    background-color: color-mix(
+      in srgb,
+      var(--story-card-accent, var(--primary)) 11%,
+      var(--muted)
+    );
+    color: color-mix(
+      in srgb,
+      var(--foreground) 82%,
+      var(--story-card-accent, var(--primary))
+    );
+  }
+}

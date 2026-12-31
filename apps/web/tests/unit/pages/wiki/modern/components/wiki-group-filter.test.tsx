@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import type { WikiPublicCatalog } from "~/lib/api"
@@ -40,5 +40,26 @@ describe("WikiGroupFilter", () => {
 
     expect(navigation).toHaveClass("sticky", APP_STICKY_HEADER_OFFSET)
     expect(navigation).not.toHaveClass("top-16")
+  })
+
+  it("scrolls to the target group without pushing a URL hash entry", () => {
+    const scrollIntoView = vi.fn()
+    render(
+      <>
+        <WikiGroupFilter groups={groups} ungroupedCount={0} />
+        <section id="wiki-group-1" />
+      </>
+    )
+
+    const target = document.getElementById("wiki-group-1")
+    expect(target).not.toBeNull()
+    target!.scrollIntoView = scrollIntoView
+
+    const link = screen.getByRole("link", { name: "765PRO" })
+    const cancelled = !fireEvent.click(link)
+
+    expect(cancelled).toBe(true)
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(window.location.hash).toBe("")
   })
 })

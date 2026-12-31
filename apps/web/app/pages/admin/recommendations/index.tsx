@@ -6,7 +6,7 @@ import {
   RefreshCwIcon,
   WandSparklesIcon,
 } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
@@ -20,7 +20,7 @@ import {
   isApiError,
 } from "~/lib/api"
 import type { AdminRecommendation } from "~/lib/api"
-import { parseBilibiliLink } from "~/lib/bilibili-link"
+import { BilibiliLinkError, parseBilibiliLink } from "~/lib/bilibili-link"
 import { AdminImageUploadField } from "~/components/admin/admin-image-upload-field"
 import {
   AdminEmptyState,
@@ -56,6 +56,29 @@ export function RecommendationManager() {
   const [parsing, setParsing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const latestDraftRef = useRef({ title: "", url: "" })
+  const parseRequestIdRef = useRef(0)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  function updateTitle(nextTitle: string) {
+    latestDraftRef.current = { ...latestDraftRef.current, title: nextTitle }
+    setTitle(nextTitle)
+  }
+
+  function updateUrl(nextUrl: string, { invalidateParse = false } = {}) {
+    latestDraftRef.current = { ...latestDraftRef.current, url: nextUrl }
+    if (invalidateParse) {
+      parseRequestIdRef.current += 1
+      setParsing(false)
+    }
+    setUrl(nextUrl)
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -68,8 +91,8 @@ export function RecommendationManager() {
       if (coverUrl) form.append("cover_url", coverUrl)
       if (image) form.append("image", image)
       await createRecommendation(form).send()
-      setTitle("")
-      setUrl("")
+      updateTitle("")
+      updateUrl("", { invalidateParse: true })
       setImage(null)
       setCoverUrl("")
       const imageInput = formElement.elements.namedItem(
@@ -86,20 +109,54 @@ export function RecommendationManager() {
   }
 
   async function parseBilibili() {
-    if (!url.trim()) return
+    const startUrl = latestDraftRef.current.url
+    const startTitle = latestDraftRef.current.title
+    if (!startUrl.trim()) return
+    const requestId = parseRequestIdRef.current + 1
+    parseRequestIdRef.current = requestId
+    // 解析要等一会儿：这期间链接被改过、或又发起了新解析，旧结果就不再回填
+    const isStale = () =>
+      !mountedRef.current ||
+      parseRequestIdRef.current !== requestId ||
+      latestDraftRef.current.url !== startUrl
+    // 换链接重解析时，旧标题要跟着更新；只有解析期间手动改过的标题才保留
+    const resolveTitle = (parsed: string) =>
+      latestDraftRef.current.title === startTitle && parsed
+        ? parsed
+        : latestDraftRef.current.title
     setParsing(true)
     try {
-      const result = await parseBilibiliLink(url)
-      setTitle(result.title)
-      setUrl(result.std_url)
+      const result = await parseBilibiliLink(startUrl)
+      if (isStale()) return
+      updateTitle(resolveTitle(result.title))
+      updateUrl(result.std_url)
       setCoverUrl(result.cover_url)
       toast.success(
         result.cover_url ? "已获取 B站标题与封面" : "已获取 B站标题"
       )
     } catch (parseError) {
-      toast.error(errorMessage(parseError))
+      if (isStale()) return
+      if (!(parseError instanceof BilibiliLinkError)) {
+        toast.error(errorMessage(parseError))
+        return
+      }
+      if (!parseError.draft) {
+        toast.error(parseError.message)
+        return
+      }
+      const nextTitle = resolveTitle(parseError.draft.title)
+      updateUrl(parseError.draft.url)
+      updateTitle(nextTitle)
+      setCoverUrl("")
+      toast.error(parseError.message, {
+        description: nextTitle.trim()
+          ? "链接已整理好，请核对推荐标题，封面需要自己上传。"
+          : "链接已整理好，请手动填写「推荐标题」，封面需要自己上传。",
+      })
     } finally {
-      setParsing(false)
+      if (mountedRef.current && parseRequestIdRef.current === requestId) {
+        setParsing(false)
+      }
     }
   }
 
@@ -151,7 +208,7 @@ export function RecommendationManager() {
                   maxLength={300}
                   required
                   value={title}
-                  onChange={(event) => setTitle(event.target.value)}
+                  onChange={(event) => updateTitle(event.target.value)}
                 />
               </Field>
               <Field>
@@ -161,11 +218,11 @@ export function RecommendationManager() {
                     id="recommendation-url"
                     type="url"
                     className="h-10 px-3"
-                    placeholder="https://"
+                    placeholder="https://... 或 B站分享文字"
                     required
                     value={url}
                     onChange={(event) => {
-                      setUrl(event.target.value)
+                      updateUrl(event.target.value, { invalidateParse: true })
                       setCoverUrl("")
                     }}
                   />
@@ -202,7 +259,7 @@ export function RecommendationManager() {
               type="submit"
               size="lg"
               className="mt-5 w-full sm:w-auto"
-              disabled={saving}
+              disabled={saving || parsing}
             >
               {saving ? (
                 <LoaderCircleIcon

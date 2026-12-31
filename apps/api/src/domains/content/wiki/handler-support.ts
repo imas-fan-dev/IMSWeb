@@ -53,6 +53,48 @@ export function wikiMessageOf(error: unknown, fallback: string): string {
     return error instanceof Error && error.message ? error.message : fallback;
 }
 
+export function revisionedUrl(url: string, revision: number): string {
+    return url ? `${url}${url.includes("?") ? "&" : "?"}v=${revision}` : url;
+}
+
+export function requiredPositiveWikiId(
+    value: string | undefined,
+    label: string,
+): number {
+    const id = Number(value);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw Object.assign(new Error(`${label} ID 无效`), { status: 400 });
+    }
+    return id;
+}
+
+export function hasMeaningfulWikiCardName(value: string): boolean {
+    return Boolean(value.replace(/[【】]/g, "").trim());
+}
+
+export function requiredWikiSourceText(
+    value: unknown,
+    label: string,
+    maximumLength: number,
+): string {
+    if (
+        typeof value !== "string" ||
+        !value.trim() ||
+        value.trim().length > maximumLength
+    ) {
+        throw Object.assign(new Error(`${label}无效`), { status: 400 });
+    }
+    return value.trim();
+}
+
+export function isWikiUniqueViolation(error: unknown): boolean {
+    if (!error || typeof error !== "object") return false;
+    const code = (error as { code?: unknown }).code;
+    const causeCode = (error as { cause?: { code?: unknown } }).cause?.code;
+    if (code === "23505" || causeCode === "23505") return true;
+    return error instanceof Error && /unique|duplicate/i.test(error.message);
+}
+
 function wikiBackofficeAccessToken<E extends Env>(
     context: Context<E>,
 ): { source: BackofficeCookieSource; value: string } | undefined {
