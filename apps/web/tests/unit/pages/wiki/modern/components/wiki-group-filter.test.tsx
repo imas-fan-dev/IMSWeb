@@ -42,8 +42,9 @@ describe("WikiGroupFilter", () => {
     expect(navigation).not.toHaveClass("top-16")
   })
 
-  it("scrolls to the target group without pushing a URL hash entry", () => {
+  it("scrolls to the target group and updates hash without pushing a history entry", () => {
     const scrollIntoView = vi.fn()
+    const pushState = vi.spyOn(window.history, "pushState")
     render(
       <>
         <WikiGroupFilter groups={groups} ungroupedCount={0} />
@@ -60,6 +61,14 @@ describe("WikiGroupFilter", () => {
 
     expect(cancelled).toBe(true)
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
-    expect(window.location.hash).toBe("")
+    expect(pushState).not.toHaveBeenCalled()
+    expect(window.location.hash).toBe("#wiki-group-1")
+
+    pushState.mockRestore()
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${window.location.search}`
+    )
   })
 })
