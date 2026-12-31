@@ -92,6 +92,7 @@ test.skipIf(!postgresIntegrationEnabled())(
                 '20261201120000_namecard_match_key_whitespace',
                 '20261206120000_wiki_gk_hif_stories',
                 '20261218120000_catalog_character_profile_tables',
+                '20261230120000_wiki_gk_hiwatari_kanae',
             ]);
             const current = (
                 await client.query(
