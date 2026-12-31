@@ -126,15 +126,14 @@ export function FileUploadControl({
         aria-required={required}
         aria-invalid={invalid}
         onClick={(event) => {
-          if (!onBrowse) return
-          event.preventDefault()
-          void onBrowse()
-        }}
-        onChange={(event) => {
-          const picked = event.currentTarget.files?.[0] ?? null
+          if (onBrowse) {
+            event.preventDefault()
+            void onBrowse()
+            return
+          }
           event.currentTarget.value = ""
-          selectFile(picked)
         }}
+        onChange={(event) => selectFile(event.currentTarget.files?.[0] ?? null)}
       />
       <div
         role="group"

@@ -62,5 +62,7 @@ export function handleWikiAnchorClick(
     return
   }
   event.preventDefault()
-  scrollToWikiSection(href.slice(1))
+  if (scrollToWikiSection(href.slice(1)) && typeof window !== "undefined") {
+    window.history.replaceState(null, "", href)
+  }
 }
