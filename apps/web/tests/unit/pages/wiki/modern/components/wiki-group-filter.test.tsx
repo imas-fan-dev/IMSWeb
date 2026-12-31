@@ -42,9 +42,19 @@ describe("WikiGroupFilter", () => {
     expect(navigation).not.toHaveClass("top-16")
   })
 
-  it("scrolls to the target group and updates hash without pushing a history entry", () => {
+  it("updates the group hash without losing the router entry or pushing history", ({
+    onTestFinished,
+  }) => {
     const scrollIntoView = vi.fn()
+    const originalUrl = window.location.href
+    const originalState = window.history.state
+    const state = { idx: 2, key: "wiki", usr: { from: "home" } }
     const pushState = vi.spyOn(window.history, "pushState")
+    onTestFinished(() => {
+      pushState.mockRestore()
+      window.history.replaceState(originalState, "", originalUrl)
+    })
+    window.history.replaceState(state, "", "/wiki?agency=765")
     render(
       <>
         <WikiGroupFilter groups={groups} ungroupedCount={0} />
@@ -62,13 +72,8 @@ describe("WikiGroupFilter", () => {
     expect(cancelled).toBe(true)
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
     expect(pushState).not.toHaveBeenCalled()
+    expect(window.history.state).toEqual(state)
+    expect(window.location.search).toBe("?agency=765")
     expect(window.location.hash).toBe("#wiki-group-1")
-
-    pushState.mockRestore()
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${window.location.search}`
-    )
   })
 })
