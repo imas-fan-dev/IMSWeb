@@ -1,3 +1,4 @@
+import { IDOL_PROFILE_PATH_PREFIX } from "@imsweb/contracts/paths"
 import { ExternalLinkIcon } from "lucide-react"
 
 import { homepageLinkAccentClasses } from "~/components/homepage/homepage-link-options"
@@ -9,9 +10,66 @@ import {
 import { NavigationLink } from "~/components/navigation/navigation-link"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { Skeleton } from "~/components/ui/skeleton"
-import type { HomepageLink } from "~/lib/api"
+import { komaSiteUrl, type HomepageLink } from "~/lib/api"
 import { cn } from "~/lib/utils"
+import { idolProfileHomeUrl } from "~/pages/wiki/wiki-model"
 import { useHomepageLinks } from "../hooks/use-homepage-links"
+
+const SITE_BASE = "https://imsweb.invalid"
+const KOMA_PATH = "/koma"
+
+/** 站内自带的两个入口；`path` 是它们在本站的固定路径，用来识别后台已配置的同一入口。 */
+const BUILT_IN_PORTAL_LINKS: ReadonlyArray<{
+  path: string
+  link: HomepageLink
+}> = [
+  {
+    path: IDOL_PROFILE_PATH_PREFIX,
+    link: {
+      id: "builtin-idol-profiles",
+      section: "navigation",
+      title: "偶像个人介绍",
+      description: "浏览全企划偶像个人档案与立绘资料",
+      href: idolProfileHomeUrl(import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN),
+      icon: "contact",
+      accent: "franchise-765",
+      displayOrder: 9001,
+    },
+  },
+  {
+    path: KOMA_PATH,
+    link: {
+      id: "builtin-koma",
+      section: "navigation",
+      title: "四格漫画",
+      description: "浏览各企划官方四格漫画与中文译文",
+      href: komaSiteUrl(""),
+      icon: "book-open",
+      accent: "franchise-ml",
+      displayOrder: 9002,
+    },
+  },
+]
+
+function linkTarget(href: string) {
+  try {
+    const url = new URL(href, SITE_BASE)
+    const path = url.pathname.replace(/\/+$/, "")
+    return { path, address: url.origin + path }
+  } catch {
+    return { path: "", address: href }
+  }
+}
+
+/** 后台已配置过同一入口时不再重复追加。 */
+function mergePortalDirectoryLinks(remote: HomepageLink[]): HomepageLink[] {
+  const existing = remote.map((item) => linkTarget(item.href))
+  const missing = BUILT_IN_PORTAL_LINKS.filter(({ path, link }) => {
+    const { address } = linkTarget(link.href)
+    return !existing.some((e) => e.path === path || e.address === address)
+  })
+  return [...remote, ...missing.map(({ link }) => link)]
+}
 
 function FriendLink({ item }: { item: HomepageLink }) {
   const external = isExternalHomepageLink(item.href)
@@ -55,7 +113,7 @@ function LinkSectionError() {
 
 export function PortalDirectory() {
   const { data, loading, error } = useHomepageLinks()
-  const items = data.sections.navigation
+  const items = mergePortalDirectoryLinks(data.sections.navigation)
 
   return (
     <section aria-labelledby="portal-heading">
@@ -72,7 +130,10 @@ export function PortalDirectory() {
         {loading ? (
           <HomepageLinkGridSkeleton />
         ) : error ? (
-          <LinkSectionError />
+          <div className="space-y-4">
+            <LinkSectionError />
+            <HomepageLinkGrid items={mergePortalDirectoryLinks([])} />
+          </div>
         ) : items.length ? (
           <HomepageLinkGrid items={items} />
         ) : (

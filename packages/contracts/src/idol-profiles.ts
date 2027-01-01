@@ -228,6 +228,7 @@ const mlDetailShape = {
   name_cn: nullableText,
   cv: nullableText,
   cv_cn: nullableText,
+  color: nullableText,
   ...flatProfileShape,
   copytext: nullableText,
   copytext_cn: nullableText,
@@ -257,7 +258,7 @@ export const idolProfileHome765DetailSchema = exactJsonResponse({
   color_765: z.string(),
   number_765: z.number().int().positive(),
   ml_detail_url: z.string(),
-  chibi_lines: z.array(z.string()),
+  chibi_lines: z.array(exactJsonResponse({ jp: nullableText, cn: nullableText })),
 })
 
 export const idolProfileScDetailSchema = exactJsonResponse({
@@ -295,6 +296,7 @@ export const idolProfileGkDetailSchema = exactJsonResponse({
   name_cn: nullableText,
   eng: nullableText,
   cv: nullableText,
+  cv_cn: nullableText,
   thumb_path: z.string(),
   bg_path: z.string(),
   default_path: z.string(),
@@ -304,6 +306,7 @@ export const idolProfileGkDetailSchema = exactJsonResponse({
     exactJsonResponse({
       label: z.string(),
       value: nullableText,
+      value_jp: nullableText,
     }),
   ),
   moegirl_url: z.string(),
@@ -412,6 +415,7 @@ export const idolProfileDs876DetailSchema = exactJsonResponse({
   birthday: z.tuple([z.number().int().positive(), z.number().int().positive()]),
   top_screen: z.string(),
   shots: z.number().int().nonnegative(),
+  blog_url: z.string().optional(),
   moegirl_url: z.string(),
   later: exactJsonResponse({
     sdm_id: z.string(),
@@ -450,6 +454,7 @@ export const idolProfileDs961DetailSchema = exactJsonResponse({
     jp: z.string(),
     cn: z.string(),
   }),
+  extra_story_links: z.array(idolProfileStoryLinkSchema),
   ...detailLinkShape,
 })
 
@@ -502,6 +507,11 @@ export const idolProfileIndexItemSchema = exactJsonResponse({
   cv_cn: nullableText,
   color: z.string(),
   group_label: z.string(),
+  category_cn: nullableText,
+  birthday: z.string(),
+  birth_month: z.number().int().min(1).max(12).nullable(),
+  birth_day: z.number().int().min(1).max(31).nullable(),
+  avatar_url: z.string(),
   thumb: z.string(),
   excerpt_cn: z.string(),
   detail_url: z.string(),

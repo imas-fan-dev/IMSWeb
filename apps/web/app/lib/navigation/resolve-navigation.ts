@@ -129,7 +129,8 @@ function stringDecision(
 
     if (
       hasPathPrefix(pathname, SITES_PATH_PREFIX) ||
-      hasPathPrefix(pathname, IDOL_PROFILE_PATH_PREFIX)
+      hasPathPrefix(pathname, IDOL_PROFILE_PATH_PREFIX) ||
+      hasPathPrefix(pathname, "/koma")
     ) {
       return publicPageDecision(candidate, runtime)
     }

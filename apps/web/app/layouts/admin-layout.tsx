@@ -1,6 +1,7 @@
 import { useRequest } from "alova/client"
 import {
   ArrowLeftIcon,
+  BookImageIcon,
   BookOpenTextIcon,
   ChevronDownIcon,
   ChevronRightIcon,
@@ -205,6 +206,14 @@ const navigation: Array<{
     description: "剧情卡片、来源与封面",
     icon: BookOpenTextIcon,
     accent: "bg-franchise-sc",
+    editorOnly: true,
+  },
+  {
+    to: "/admin/koma",
+    label: "四格漫画",
+    description: "译文更换与新四格",
+    icon: BookImageIcon,
+    accent: "bg-franchise-ml",
     editorOnly: true,
   },
   {
@@ -468,6 +477,7 @@ function isEditorContentRoute(pathname: string): boolean {
   return (
     pathname === "/admin/cards/characters" ||
     pathname === "/admin/community" ||
+    pathname === "/admin/koma" ||
     pathname === "/admin/idols" ||
     pathname.startsWith("/admin/idols/") ||
     pathname === "/admin/stories" ||

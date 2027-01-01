@@ -203,6 +203,12 @@
       "runtime": "schema"
     },
     {
+      "subpath": "./koma",
+      "source": "src/koma.ts",
+      "namespace": "koma",
+      "runtime": "schema"
+    },
+    {
       "subpath": "./producer-map",
       "source": "src/producer-map.ts",
       "namespace": "producerMap",

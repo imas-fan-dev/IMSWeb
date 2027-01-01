@@ -5,6 +5,7 @@
   --unit-color: #338033;
   --unit-accent: #338033;
   --unit-text: #ffffff;
+  color-scheme: light dark;
 }
 
 * {
@@ -344,7 +345,7 @@ img {
   margin-top: min(4.2857142857vw, 60px);
   color: var(--unit-text);
   background-color: color-mix(in srgb, var(--unit-color) 95%, transparent);
-  background-image: url("/images/sdm/official/panel-pattern.png");
+  background-image: url("/images/sdm/official/panel-pattern.png.webp");
   background-repeat: repeat-x;
   background-position: bottom;
   background-size: min(21.4285714286vw, 300px);
@@ -354,7 +355,7 @@ img {
   height: min(4.2857142857vw, 60px);
   padding: min(1.3571428571vw, 19px) 0 0 min(5.3571428571vw, 75px);
   margin: 0;
-  background-image: url("/images/sdm/official/detail-head-pc.png");
+  background-image: url("/images/sdm/official/detail-head-pc.png.webp");
   background-size: cover;
   font-size: min(1.4285714286vw, 20px);
   line-height: 1;
@@ -494,8 +495,8 @@ img {
     width: auto;
     padding: 0 5.3333333333vw;
     margin-top: 106.6666666667vw;
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 22px 24px rgba(255, 255, 255, 0.9);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92) 24vw);
+    box-shadow: 0 22px 24px rgba(255, 255, 255, 0.92);
   }
 
   .detail-column {
@@ -561,7 +562,7 @@ img {
   .detail-box h2 {
     height: 12vw;
     padding: 3.6vw 0 0 10.6666666667vw;
-    background-image: url("/images/sdm/official/detail-head.png");
+    background-image: url("/images/sdm/official/detail-head.png.webp");
     font-size: 4.2666666667vw;
   }
 
@@ -929,7 +930,7 @@ body[data-lang="jp"] .catch-copy-text .catch-copy-jp {
 
 .file-tag--type[data-type="physical"] { --type-color: #e5484d; }
 .file-tag--type[data-type="intelligent"] { --type-color: #2f7fd6; }
-.file-tag--type[data-type="mental"] { --type-color: #e3a00f; }
+.file-tag--type[data-type="mental"] { --type-color: #e3a00f; color: #3d2900; }
 
 .file-tag--unit {
   border: 1.5px solid var(--navy);
@@ -1010,8 +1011,11 @@ body[data-lang="jp"] .catch-copy-text .catch-copy-jp {
   font-size: min(1.8vw, 24px);
   font-weight: 900;
   line-height: 1.25;
+  text-wrap: balance; /* no single character left on the last line */
   overflow-wrap: anywhere;
 }
+
+#idol-skill { text-wrap: pretty; }
 
 .cf-before {
   background: #f1f2f6;
@@ -1207,7 +1211,8 @@ body[data-lang="jp"] .catch-copy-text .catch-copy-jp {
 
   .detail-actions .moegirl-link { font-size: 3.6vw; }
 
-  .detail-box h2 { padding: 3.6vw 4.4vw; background-image: none; }
+  .detail-box h2 { gap: 10px; padding: 3.6vw 4.4vw; background-image: none; white-space: nowrap; }
+  .detail-box h2 small { letter-spacing: 0.08em; }
 
   .box-inner { grid-template-columns: minmax(0, 1fr); }
 
@@ -1392,4 +1397,136 @@ body[data-lang="jp"] .catch-copy-text .catch-copy-jp {
   font-family: "Yu Gothic", "Microsoft JhengHei", "Hiragino Kaku Gothic ProN", sans-serif;
   text-orientation: mixed;
   letter-spacing: 0;
+}
+
+/* 回到顶部按钮：用本页自己的材质 */
+body {
+  --top-border: 0;
+  --top-ink: #fff;
+  --top-bg: var(--navy);
+  --top-shadow: 0 8px 18px -6px rgba(25, 38, 88, 0.6);
+}
+
+
+/* ================================================================== */
+/* Dark mode: 315 Production Night Stage (深夜舞台深蓝底 · 保留透明立绘层) */
+/* ================================================================== */
+:root[data-theme="dark"] {
+  --navy: #eaf2ff;
+  --paper: #0e1626;
+  --soft-paper: #162238;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body {
+  background: var(--paper);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .detail-nav {
+  background: rgba(14, 22, 38, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+/* .detail-page 自己定义了 --navy，要在同一层改，名字和 CV 才会变成浅色 */
+:root[data-theme="dark"] .detail-page { --navy: #eaf2ff; }
+
+/* 注意：.detail-wrapper 是覆盖立绘的透明容器，桌面端严禁加背景色以免挡住立绘 */
+:root[data-theme="dark"] .detail-wrapper {
+  background: transparent;
+}
+
+/* 手机端它在立绘下方：不垫底色的话，往下滚时固定的立绘会从按钮和资料后面透出来 */
+@media (max-width: 766px) {
+  :root[data-theme="dark"] .detail-wrapper {
+    background: linear-gradient(180deg, rgba(14, 22, 38, 0), rgba(14, 22, 38, 0.95) 30vw);
+    box-shadow: 0 22px 24px rgba(14, 22, 38, 0.95);
+  }
+}
+
+:root[data-theme="dark"] .sdm-decor__band {
+  opacity: 0.24;
+}
+
+:root[data-theme="dark"] .sdm-decor__mark {
+  color: rgba(200, 224, 255, 0.08);
+}
+
+:root[data-theme="dark"] .detail-box,
+:root[data-theme="dark"] .career-card,
+:root[data-theme="dark"] .cf-before,
+:root[data-theme="dark"] .cf-after {
+  background: #141f34;
+  color: #eaf2ff;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .detail-box h2 {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--unit-color, #49a66f) 42%, #142238), #142238);
+  color: #f4f8ff;
+}
+
+:root[data-theme="dark"] .career-card__label small,
+:root[data-theme="dark"] .career-card .career-jp,
+:root[data-theme="dark"] .cf-before small,
+:root[data-theme="dark"] .cf-after small {
+  color: #adc4e8;
+}
+
+:root[data-theme="dark"] .cf-before {
+  background: #1a263d;
+  color: #cdddf5;
+}
+
+:root[data-theme="dark"] .cf-after {
+  background: color-mix(in srgb, var(--unit-color, #49a66f) 24%, #142034);
+  color: #f5f9ff;
+}
+
+:root[data-theme="dark"] .fixed-visual::after {
+  background: linear-gradient(180deg, transparent, rgba(14, 22, 38, 0.92));
+}
+
+:root[data-theme="dark"] .lang-switch,
+:root[data-theme="dark"] .view-toggle,
+:root[data-theme="dark"] .moegirl-link {
+  background: rgba(18, 28, 48, 0.92);
+  color: #eaf2ff;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme="dark"] .lang-switch button:not([aria-pressed="true"]) {
+  color: #c8d8f4;
+}
+
+:root[data-theme="dark"] .catch-copy-text .catch-copy-jp {
+  background: rgba(16, 26, 44, 0.92);
+  color: #bfd6f6;
+}
+
+:root[data-theme="dark"] .file-tag--unit {
+  background: rgba(24, 36, 58, 0.92);
+  color: #eaf2ff;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="dark"] .file-tag--unit small,
+:root[data-theme="dark"] .profile-label {
+  color: #a8c0e4;
+}
+
+:root[data-theme="dark"] .file-tag--unit small { background: rgba(255, 255, 255, 0.12); }
+
+/* 组合标志多是深色字：深色模式下保留白底，才看得清 */
+:root[data-theme="dark"] .file-tag--unit.has-logo { background: #f2f6fd; }
+:root[data-theme="dark"] .file-tag--unit.has-logo small { background: #1b2754; color: #fff; }
+
+:root[data-theme="dark"] .profile-label {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="dark"] .detail-actions .era-link {
+  background: rgba(47, 174, 78, 0.16);
+  color: #7ee89b;
+  border-color: #49c96c;
 }

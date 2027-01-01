@@ -33,6 +33,7 @@ export const IDOL_PROFILE_PROJECT_CODE_BY_PAGE: Record<IdolProfilePageCode, stri
 export const IDOL_PROFILE_AGENCY_ALIASES: Record<string, string> = {
     "765": "765",
     "765pro": "765",
+    "765as": "765",
     本家: "765",
     ml: "ml",
     百万现场: "ml",
@@ -46,6 +47,8 @@ export const IDOL_PROFILE_AGENCY_ALIASES: Record<string, string> = {
     sdm: "sidem",
     "876": "876",
     "876pro": "876",
+    "961": "961",
+    "961pro": "961",
     va: "va",
     "vα-liv": "va",
 };
@@ -184,6 +187,7 @@ export const IDOL_PROFILE_OFFICIAL_CN_NAMES: Record<string, string> = {
 export const IDOL_PROFILE_LOOKUP_ALIASES: Record<string, readonly string[]> = {
     "gk:kotone": ["藤田琴音", "藤田言音"],
     "sc:luca": ["斑鸠路加", "斑鸠琉花"],
+    "876:ryo": ["秋月凉（DS）"],
 };
 
 export interface IdolProfileExtraStoryPage {

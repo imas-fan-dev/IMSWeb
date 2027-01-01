@@ -2,8 +2,21 @@ import { IDOL_PROFILE_PATH_PREFIX } from "@imsweb/contracts/paths";
 import type { IdolProfileRuntimeConfig } from "@/ports/runtime-services";
 
 const ARCHIVE_HTML_LINK = /((?:href|src)=")(\/(?:web\/|images\/))/g;
+const ARCHIVE_HOME_HTML_LINK = /href="(\/\?tab=[^"]+)" data-archive-home-link/g;
 const INFO_HOME_HTML_LINK = /href="\/" data-info-home-link/g;
 const ARCHIVE_CSS_LINK = /(url\(["']?)(\/(?:web|images)\/)/g;
+
+export const IDOL_PROFILE_HTML_CSP = [
+    "default-src 'self'",
+    "img-src 'self' data:",
+    "style-src 'self' 'unsafe-inline'",
+    "script-src 'self'",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+].join("; ");
 
 function escapeAttribute(value: string): string {
     return value
@@ -19,6 +32,10 @@ function escapeAttribute(value: string): string {
  */
 export function rewriteProfileHtml(page: string, settings: IdolProfileRuntimeConfig): string {
     let output = page.replace(ARCHIVE_HTML_LINK, `$1${IDOL_PROFILE_PATH_PREFIX}$2`);
+    output = output.replace(
+        ARCHIVE_HOME_HTML_LINK,
+        `href="${IDOL_PROFILE_PATH_PREFIX}$1" data-archive-home-link`,
+    );
     output = output.replace(
         "<html ",
         `<html data-archive-prefix="${IDOL_PROFILE_PATH_PREFIX}" `,
@@ -60,7 +77,7 @@ export function profileNotFoundHtml(
     const homeAction =
         settings.disableOutboundNavigation || !settings.infoHomeUrl
             ? ""
-            : `<div class="actions"><a class="btn" href="${escapeAttribute(settings.infoHomeUrl)}">返回交流站主页</a></div>`;
+            : `<div class="actions"><a class="btn" href="${escapeAttribute(settings.infoHomeUrl)}">返回资讯站</a></div>`;
     return (
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -76,7 +93,7 @@ export function profileNotFoundHtml(
         "text-decoration:none;font-size:14px;font-weight:600;background:#232229;color:#fff}" +
         "</style></head><body><main class=\"card\">" +
         "<h1>暂未找到个人介绍</h1>" +
-        `<p>还没有「${escapeAttribute(requestedName)}」的个人介绍页，你可以返回交流站主页继续浏览。</p>` +
+        `<p>还没有「${escapeAttribute(requestedName)}」的个人介绍页，你可以返回资讯站继续浏览。</p>` +
         `${homeAction}` +
         "</main></body></html>"
     );

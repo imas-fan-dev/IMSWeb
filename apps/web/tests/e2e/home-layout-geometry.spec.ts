@@ -217,7 +217,7 @@ test.describe("home layout geometry", () => {
       randomIdol.getByTestId("random-idol-agency-marker")
     ).toBeVisible()
     await expect(
-      randomIdol.getByRole("link", { name: "查看剧情档案" })
+      randomIdol.getByRole("link", { name: "查看个人介绍" })
     ).toBeVisible()
   })
 })

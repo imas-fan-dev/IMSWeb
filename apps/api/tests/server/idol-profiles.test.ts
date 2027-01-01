@@ -258,6 +258,7 @@ function buildAllNinePageRecords(): IdolProfileDetailRecord[] {
             nameCn: '藤田琴音',
             nameRomaji: 'Fujita Kotone',
             cvName: '飯田ヒカル',
+            cvCn: '饭田光',
             representativeColor: '#f8d047',
             storyProjectCode: 'gk',
             storyName: '藤田琴音',
@@ -442,7 +443,20 @@ function createIdolProfileApp(options: {
 
 describe('Idol profile Hono routes (/idols/*)', () => {
     test('GET /idols and /idols/ redirect to infoHomeUrl or render landing HTML when outbound navigation is disabled', async () => {
-        const { app } = createIdolProfileApp();
+        // 有总介绍页模板时直接渲染总介绍页（带路径重写与 CSP）
+        const { app: withArchive } = createIdolProfileApp();
+        for (const path of [idolProfilePath(), `${idolProfilePath()}/`]) {
+            const response = await testRequest(withArchive, path);
+            assert.equal(response.status, 200, path);
+            assert.match(response.headers.get('content-security-policy') ?? '', /default-src 'self'/);
+            const html = await response.text();
+            assert.match(html, /data-archive-prefix="\/idols"/);
+            assert.match(html, /\/idols\/web\/home\//);
+        }
+
+        // 无 index.html 模板时回退到 302 跳转或禁用出站说明页
+        const missingIndex: IdolProfileTemplateStore = { async read() { return null; } };
+        const { app } = createIdolProfileApp({ templates: missingIndex });
         for (const path of [idolProfilePath(), `${idolProfilePath()}/`]) {
             const response = await testRequest(app, path);
             assert.equal(response.status, 302, path);
@@ -450,10 +464,12 @@ describe('Idol profile Hono routes (/idols/*)', () => {
         }
 
         const disabled = createIdolProfileApp({
+            templates: missingIndex,
             idolProfileConfig: { disableOutboundNavigation: true },
         }).app;
         const landing = await testRequest(disabled, idolProfilePath());
         assert.equal(landing.status, 200);
+        assert.match(landing.headers.get('content-security-policy') ?? '', /default-src 'self'/);
         assert.match(await landing.text(), /偶像个人介绍/);
     });
 
@@ -499,7 +515,11 @@ describe('Idol profile Hono routes (/idols/*)', () => {
         const { app } = createIdolProfileApp();
         const cases: Array<[string, string, (body: any) => void]> = [
             ['765', 'haruka', (body) => {
-                assert.deepEqual(body.chibi_lines, ['プロデューサーさんっ！', '今日も頑張りましょう！']);
+                assert.deepEqual(body.chibi_lines, [
+                    { jp: 'プロデューサーさんっ！', cn: null },
+                    { jp: '今日も頑張りましょう！', cn: null },
+                ]);
+                assert.equal(body.color, '#e22b30');
                 assert.equal(body.color_765, '#e22b30');
                 assert.equal(body.number_765, 1);
                 assert.equal(body.ml_detail_url, '/idols/ml/idol?id=haruka');
@@ -512,6 +532,7 @@ describe('Idol profile Hono routes (/idols/*)', () => {
                 ]);
             }],
             ['ml', 'haruka', (body) => {
+                assert.equal(body.color, '#e22b30');
                 assert.equal(body.home_profile_url, '/idols/765/idol?id=haruka');
                 assert.equal(body.has_comic, true);
             }],
@@ -520,6 +541,8 @@ describe('Idol profile Hono routes (/idols/*)', () => {
                 assert.equal(body.official_cards.length, 1);
             }],
             ['gk', 'kotone', (body) => {
+                assert.equal(body.color, '#f8d047');
+                assert.equal(body.cv_cn, '饭田光');
                 assert.equal(body.name_cn, '藤田言音');
                 assert.equal(body.line[0]?.cn, '我是言音酱！');
             }],
@@ -540,6 +563,9 @@ describe('Idol profile Hono routes (/idols/*)', () => {
                 assert.equal(body.appearances.length, 1);
                 assert.equal(body.visual.src, '/idols/images/961/leon/visual.webp');
                 assert.equal(body.story_url, '/story?agency=ml&idol=%E7%8E%B2%E9%9F%B3');
+                assert.deepEqual(body.extra_story_links, [
+                    { label: '百万卡剧情', url: '/story?agency=ml&idol=%E7%8E%B2%E9%9F%B3' },
+                ]);
             }],
         ];
 
@@ -570,6 +596,9 @@ describe('Idol profile Hono routes (/idols/*)', () => {
             ['agency=sidem&idol=Jupiter', '/idols/sdm/idol?id=toma'],
             ['key=961:leon', '/idols/961/idol?id=leon'],
             ['catalog_id=108', '/idols/va/idol?id=manaka'],
+            // 天海春香在本家与百万各有一页，共用一个角色编号：按来源企划挑
+            [`agency=${encodeURIComponent('百万现场')}&idol=${encodeURIComponent('天海春香')}&catalog_id=1`, '/idols/ml/idol?id=haruka'],
+            [`agency=765PRO&idol=${encodeURIComponent('天海春香')}&catalog_id=1`, '/idols/765/idol?id=haruka'],
         ];
 
         for (const [query, expectedLocation] of redirects) {
@@ -596,8 +625,10 @@ describe('Idol profile Hono routes (/idols/*)', () => {
         ]) {
             const response = await testRequest(app, route);
             assert.equal(response.status, 200, route);
+            assert.match(response.headers.get('content-security-policy') ?? '', /default-src 'self'/);
             const html = await response.text();
             assert.match(html, /data-archive-prefix="\/idols"/);
+            assert.match(html, /href="\/idols\/\?tab=/);
             assert.match(html, /\/idols\/web\//);
             assert.match(html, /\/idols\/images\//);
             assert.equal(html.includes('data.js'), false);
@@ -653,6 +684,7 @@ describe('Idol profile Hono routes (/idols/*)', () => {
         const svgBytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>');
         storage.seed('idol-profiles/cg/shiki/thumb.webp', webpBytes, 'image/webp');
         storage.seed('idol-profiles/sdm/toma/up.webp', webpBytes, 'image/webp');
+        storage.seed('idol-profiles/ml/haruka/main.png.webp', webpBytes, 'image/webp');
         storage.seed('idol-profiles/va/manaka/mark.svg', svgBytes, 'image/svg+xml');
         const { app } = createIdolProfileApp({ storage });
 
@@ -671,6 +703,10 @@ describe('Idol profile Hono routes (/idols/*)', () => {
         const fallback = await testRequest(app, idolProfilePath('/images/sdm/toma/up.png'));
         assert.equal(fallback.status, 200);
         assert.equal(fallback.headers.get('content-type'), 'image/webp');
+
+        const doubleSuffixFallback = await testRequest(app, idolProfilePath('/images/ml/haruka/main.png'));
+        assert.equal(doubleSuffixFallback.status, 200);
+        assert.equal(doubleSuffixFallback.headers.get('content-type'), 'image/webp');
 
         const svg = await testRequest(app, idolProfilePath('/images/va/manaka/mark.svg'));
         assert.equal(svg.status, 200);

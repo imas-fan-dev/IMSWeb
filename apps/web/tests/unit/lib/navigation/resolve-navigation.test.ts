@@ -72,6 +72,17 @@ describe("resolveNavigation", () => {
     })
   })
 
+  it("opens four-panel comic pages as documents on Web and system URLs in App", () => {
+    expect(resolveNavigation("/koma/", webRuntime)).toEqual({
+      kind: "document",
+      href: "/koma/",
+    })
+    expect(resolveNavigation("/koma/", appRuntime)).toEqual({
+      kind: "system",
+      href: "https://www.example.test/koma/",
+    })
+  })
+
   it("routes API-owned documents to the configured API origin in App", () => {
     const path = "/api/platform/auth/oauth/github/start?returnPath=%2F"
 

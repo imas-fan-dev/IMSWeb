@@ -22,17 +22,23 @@ describe("BirthdayCalendar", () => {
     )
     await screen.findByText("已收录 6 位偶像")
     expect(screen.getAllByText("相马夏美")).toHaveLength(2)
-    const links = screen.getAllByRole("link", { name: "相马夏美的剧情" })
+    const links = screen.getAllByRole("link", { name: "相马夏美的个人介绍" })
     expect(links).toHaveLength(2)
     for (const link of links) {
       const url = new URL(link.getAttribute("href")!, "https://example.test")
-      expect(url.pathname).toBe("/story")
+      expect(url.pathname).toBe("/idols/profile")
       expect(url.searchParams.get("agency")).toBe("cg")
       expect(url.searchParams.get("idol")).toBe("相马夏美")
+      expect(url.searchParams.get("catalog_id")).toBeTruthy()
     }
-    expect(
-      screen.queryByRole("link", { name: "舞滨步的剧情" })
-    ).not.toBeInTheDocument()
+    const ayumuLinks = screen.getAllByRole("link", { name: "舞滨步的个人介绍" })
+    expect(ayumuLinks).toHaveLength(2)
+    for (const link of ayumuLinks) {
+      const url = new URL(link.getAttribute("href")!, "https://example.test")
+      expect(url.pathname).toBe("/idols/profile")
+      expect(url.searchParams.get("agency")).toBe("ml")
+      expect(url.searchParams.get("idol")).toBe("舞滨步")
+    }
     expect(mock).toHaveBeenCalledTimes(1)
     expect(screen.getByTestId("calendar-month")).toHaveTextContent(
       "2026 年 7 月"

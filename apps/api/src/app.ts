@@ -49,6 +49,7 @@ import { registerFudabaRoutes } from "@/domains/community/fudaba/routes";
 import { registerInformationRoutes } from "@/domains/content/information/routes";
 import { registerHomepageLinkRoutes } from "@/domains/content/homepage-links/routes";
 import { registerBirthdayRoutes } from '@/domains/content/birthdays/routes';
+import { registerKomaRoutes } from "@/domains/content/koma/routes";
 import { registerLiveScheduleRoutes } from "@/domains/content/live-schedule/routes";
 import { registerMediaRoutes } from "@/domains/delivery/media/routes";
 import { registerNamecardRoutes } from "@/domains/community/namecards/routes";
@@ -281,6 +282,7 @@ export function createHonoApp<
     registerPolicyRoutes(app);
     registerProducerMapRoutes(app);
     registerCommunityContentRoutes(app);
+    registerKomaRoutes(app);
     registerBrandAssetRoutes(app);
     registerBackofficeAuthRoutes(app);
     registerPlatformAuthRoutes(app);

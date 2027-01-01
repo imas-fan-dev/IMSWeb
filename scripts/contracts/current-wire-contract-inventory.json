@@ -3,7 +3,7 @@
   "generation": {
     "command": "node scripts/contracts/compile-route-inventory.mjs --write",
     "reportCommand": "node scripts/contracts/compile-route-inventory.mjs --report",
-    "semanticDigest": "13170b45a7cdbb27615b2c416fa27a1cc2020c93b8bdffc643959ea265928747",
+    "semanticDigest": "e8472b7030c7e9faf8137d7339f2e282f9970b43c4fd38024d6dea1143c4296f",
     "entry": "apps/api/src/app.ts",
     "entrySymbol": "createHonoApp"
   },
@@ -16,20 +16,20 @@
     "nonObjectApplicable": 84
   },
   "counts": {
-    "mountedRegistrations": 469,
-    "mountedMethodPaths": 360,
+    "mountedRegistrations": 479,
+    "mountedMethodPaths": 370,
     "noInputRoutes": 109,
-    "requestCarriers": 477,
+    "requestCarriers": 487,
     "policies": {
       "reject": 133,
-      "accept-and-project": 228,
+      "accept-and-project": 234,
       "passthrough": 17,
-      "non-object-applicable": 99
+      "non-object-applicable": 103
     },
     "responses": {
-      "total": 929,
-      "json": 837,
-      "nonJson": 92
+      "total": 937,
+      "json": 843,
+      "nonJson": 94
     },
     "unresolved": 0
   },
@@ -859,6 +859,106 @@
         "actualCarriers": 1
       },
       {
+        "module": "@imsweb/contracts/koma",
+        "symbol": "komaSeriesParamsSchema",
+        "kind": "param",
+        "method": "GET",
+        "path": "/api/koma/:series",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/koma",
+        "symbol": "komaSeriesParamsSchema",
+        "kind": "param",
+        "method": "GET",
+        "path": "/api/admin/koma/:series",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/koma",
+        "symbol": "adminKomaTranslationParamsSchema",
+        "kind": "param",
+        "method": "PUT",
+        "path": "/api/admin/koma/:series/translations/:comicId",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/koma",
+        "symbol": "adminKomaTranslationParamsSchema",
+        "kind": "param",
+        "method": "DELETE",
+        "path": "/api/admin/koma/:series/translations/:comicId",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/koma",
+        "symbol": "adminKomaComicParamsSchema",
+        "kind": "param",
+        "method": "PUT",
+        "path": "/api/admin/koma/:series/comics/:kind/:number",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": "@imsweb/contracts/koma",
+        "symbol": "adminKomaComicParamsSchema",
+        "kind": "param",
+        "method": "DELETE",
+        "path": "/api/admin/koma/:series/comics/:kind/:number",
+        "carriers": 1,
+        "policy": "accept-and-project",
+        "actualCarriers": 1
+      },
+      {
+        "module": null,
+        "symbol": null,
+        "kind": "param",
+        "method": "GET",
+        "path": "/uploads/koma/:filename",
+        "carriers": 1,
+        "policy": "non-object-applicable",
+        "actualCarriers": 1
+      },
+      {
+        "module": null,
+        "symbol": null,
+        "kind": "param",
+        "method": "HEAD",
+        "path": "/uploads/koma/:filename",
+        "carriers": 1,
+        "policy": "non-object-applicable",
+        "actualCarriers": 1
+      },
+      {
+        "module": null,
+        "symbol": null,
+        "kind": "param",
+        "method": "GET",
+        "path": "/uploads/koma/thumb/:filename",
+        "carriers": 1,
+        "policy": "non-object-applicable",
+        "actualCarriers": 1
+      },
+      {
+        "module": null,
+        "symbol": null,
+        "kind": "param",
+        "method": "HEAD",
+        "path": "/uploads/koma/thumb/:filename",
+        "carriers": 1,
+        "policy": "non-object-applicable",
+        "actualCarriers": 1
+      },
+      {
         "module": "@imsweb/contracts/wiki",
         "symbol": "wikiCategoryCreateParamsSchema",
         "kind": "param",
@@ -881,7 +981,7 @@
     ],
     "routeGroups": {
       "/api/about": 1,
-      "/api/admin": 204,
+      "/api/admin": 209,
       "/api/birthdays": 1,
       "/api/cards": 8,
       "/api/check": 1,
@@ -893,6 +993,7 @@
       "/api/health": 2,
       "/api/homepage-links": 1,
       "/api/information": 2,
+      "/api/koma": 1,
       "/api/live-schedule": 1,
       "/api/login": 1,
       "/api/logout": 1,
@@ -933,6 +1034,7 @@
       "/uploads/community-content": 2,
       "/uploads/event": 2,
       "/uploads/information": 4,
+      "/uploads/koma": 4,
       "/uploads/news": 4,
       "/uploads/producer-map": 2
     }
@@ -1458,6 +1560,68 @@
           "file": "apps/api/src/domains/content/information/handlers/retire-admin-information.ts",
           "kind": "json",
           "expression": "body satisfies InformationErrorResponse"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/koma/:series/comics/:kind/:number",
+      "registration": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "handlerSymbol": "handleDeleteKomaComic",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "schemaSymbol": "adminKomaComicParamsSchema",
+          "schemaModule": "@imsweb/contracts/koma",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/koma/handlers/delete-koma-comic.ts",
+          "kind": "json",
+          "expression": "{ success : true } satisfies KomaDeleteResponse"
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/koma/:series/translations/:comicId",
+      "registration": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "handlerSymbol": "handleDeleteKomaTranslation",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "schemaSymbol": "adminKomaTranslationParamsSchema",
+          "schemaModule": "@imsweb/contracts/koma",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/koma/handlers/delete-koma-translation.ts",
+          "kind": "json",
+          "expression": "{ success : true } satisfies KomaDeleteResponse"
         }
       ]
     },
@@ -4273,6 +4437,37 @@
           "file": "apps/api/src/domains/content/information/handlers/retire-admin-information.ts",
           "kind": "json",
           "expression": "body satisfies InformationErrorResponse"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/koma/:series",
+      "registration": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "handlerSymbol": "handleGetAdminKoma",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "schemaSymbol": "komaSeriesParamsSchema",
+          "schemaModule": "@imsweb/contracts/koma",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/koma/handlers/get-admin-koma.ts",
+          "kind": "json",
+          "expression": "adminKomaOverlay ( series , await readKomaDocument ( storage , series ) ) satisfies KomaAdminReadResponse"
         }
       ]
     },
@@ -7387,6 +7582,37 @@
     },
     {
       "method": "GET",
+      "path": "/api/koma/:series",
+      "registration": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "handlerSymbol": "handleGetKoma",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "schemaSymbol": "komaSeriesParamsSchema",
+          "schemaModule": "@imsweb/contracts/koma",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/koma/handlers/get-koma.ts",
+          "kind": "json",
+          "expression": "publicKomaOverlay ( series , await readKomaDocument ( storage , series ) ) satisfies KomaPublicReadResponse"
+        }
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/live-schedule",
       "registration": {
         "file": "apps/api/src/domains/content/live-schedule/routes.ts"
@@ -8882,7 +9108,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:530ebfd8:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:530ebfd8:0",
       "carriers": [
         {
           "kind": "no-input",
@@ -8897,6 +9123,11 @@
         }
       ],
       "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+          "kind": "non-json",
+          "expression": "html"
+        },
         {
           "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
           "kind": "non-json",
@@ -8915,7 +9146,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:c20f6f29:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:c20f6f29:0",
       "carriers": [
         {
           "kind": "no-input",
@@ -8930,6 +9161,11 @@
         }
       ],
       "responses": [
+        {
+          "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+          "kind": "non-json",
+          "expression": "html"
+        },
         {
           "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
           "kind": "non-json",
@@ -8998,7 +9234,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:5bdc31f4:0",
       "carriers": [
         {
           "kind": "param",
@@ -9034,7 +9270,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:b592f954:0",
       "carriers": [
         {
           "kind": "param",
@@ -9139,7 +9375,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "carriers": [
         {
           "kind": "param",
@@ -9193,7 +9429,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:050db5bde629b181:31abdc44:0",
       "carriers": [
         {
           "kind": "query",
@@ -9229,7 +9465,7 @@
       "registration": {
         "file": "apps/api/src/domains/content/idol-profiles/routes.ts"
       },
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "carriers": [
         {
           "kind": "param",
@@ -9729,6 +9965,52 @@
     {
       "method": "GET",
       "path": "/uploads/information/original/:filename",
+      "registration": {
+        "file": "apps/api/src/domains/delivery/media/routes.ts"
+      },
+      "handlerSymbol": "handleServePublicUpload",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "raw-param",
+          "location": {
+            "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable",
+          "syntaxPolicy": null
+        }
+      ],
+      "responses": []
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/koma/:filename",
+      "registration": {
+        "file": "apps/api/src/domains/delivery/media/routes.ts"
+      },
+      "handlerSymbol": "handleServePublicUpload",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "raw-param",
+          "location": {
+            "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable",
+          "syntaxPolicy": null
+        }
+      ],
+      "responses": []
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/koma/thumb/:filename",
       "registration": {
         "file": "apps/api/src/domains/delivery/media/routes.ts"
       },
@@ -10841,6 +11123,52 @@
     {
       "method": "HEAD",
       "path": "/uploads/information/original/:filename",
+      "registration": {
+        "file": "apps/api/src/domains/delivery/media/routes.ts"
+      },
+      "handlerSymbol": "handleServePublicUpload",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "raw-param",
+          "location": {
+            "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable",
+          "syntaxPolicy": null
+        }
+      ],
+      "responses": []
+    },
+    {
+      "method": "HEAD",
+      "path": "/uploads/koma/:filename",
+      "registration": {
+        "file": "apps/api/src/domains/delivery/media/routes.ts"
+      },
+      "handlerSymbol": "handleServePublicUpload",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "raw-param",
+          "location": {
+            "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+          },
+          "schemaSymbol": null,
+          "schemaModule": null,
+          "schemaLocation": null,
+          "policy": "non-object-applicable",
+          "syntaxPolicy": null
+        }
+      ],
+      "responses": []
+    },
+    {
+      "method": "HEAD",
+      "path": "/uploads/koma/thumb/:filename",
       "registration": {
         "file": "apps/api/src/domains/delivery/media/routes.ts"
       },
@@ -17378,6 +17706,68 @@
     },
     {
       "method": "PUT",
+      "path": "/api/admin/koma/:series/comics/:kind/:number",
+      "registration": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "handlerSymbol": "handleSaveKomaComic",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "schemaSymbol": "adminKomaComicParamsSchema",
+          "schemaModule": "@imsweb/contracts/koma",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/koma/handlers/save-koma-comic.ts",
+          "kind": "json",
+          "expression": "{ success : true , comic : adminKomaEntry ( saved ) , } satisfies KomaComicSaveResponse"
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/koma/:series/translations/:comicId",
+      "registration": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "handlerSymbol": "handleSaveKomaTranslation",
+      "carriers": [
+        {
+          "kind": "param",
+          "source": "validated",
+          "location": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "schemaSymbol": "adminKomaTranslationParamsSchema",
+          "schemaModule": "@imsweb/contracts/koma",
+          "schemaLocation": {
+            "file": "apps/api/src/domains/content/koma/routes.ts"
+          },
+          "policy": "accept-and-project",
+          "syntaxPolicy": "reject"
+        }
+      ],
+      "responses": [
+        {
+          "file": "apps/api/src/domains/content/koma/handlers/save-koma-translation.ts",
+          "kind": "json",
+          "expression": "{ success : true , translation : adminKomaEntry ( saved ) , } satisfies KomaTranslationSaveResponse"
+        }
+      ]
+    },
+    {
+      "method": "PUT",
       "path": "/api/admin/platform/account-kinds/:id",
       "registration": {
         "file": "apps/api/src/domains/admin/platform-users/routes.ts"
@@ -19141,6 +19531,40 @@
     },
     {
       "method": "DELETE",
+      "path": "/api/admin/koma/:series/comics/:kind/:number",
+      "handlerSymbol": "handleDeleteKomaComic",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "schemaSymbol": "adminKomaComicParamsSchema",
+      "schemaModule": "@imsweb/contracts/koma",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/koma/:series/translations/:comicId",
+      "handlerSymbol": "handleDeleteKomaTranslation",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "schemaSymbol": "adminKomaTranslationParamsSchema",
+      "schemaModule": "@imsweb/contracts/koma",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "DELETE",
       "path": "/api/admin/namecard-tags/blocklist/:id",
       "handlerSymbol": "handleDeleteBlocklist",
       "kind": "param",
@@ -20339,6 +20763,23 @@
       },
       "policy": "accept-and-project",
       "syntaxPolicy": "accept-and-project"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/koma/:series",
+      "handlerSymbol": "handleGetAdminKoma",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "schemaSymbol": "komaSeriesParamsSchema",
+      "schemaModule": "@imsweb/contracts/koma",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
     },
     {
       "method": "GET",
@@ -21651,6 +22092,23 @@
     },
     {
       "method": "GET",
+      "path": "/api/koma/:series",
+      "handlerSymbol": "handleGetKoma",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "schemaSymbol": "komaSeriesParamsSchema",
+      "schemaModule": "@imsweb/contracts/koma",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "GET",
       "path": "/api/live-schedule",
       "handlerSymbol": "handleListLiveSchedule",
       "kind": "query",
@@ -22090,7 +22548,7 @@
     {
       "method": "GET",
       "path": "/idols/:page/idol",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:5bdc31f4:0",
       "kind": "param",
       "source": "validated",
       "location": {
@@ -22107,7 +22565,7 @@
     {
       "method": "GET",
       "path": "/idols/:page/idol.html",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:b592f954:0",
       "kind": "param",
       "source": "validated",
       "location": {
@@ -22141,7 +22599,7 @@
     {
       "method": "GET",
       "path": "/idols/images/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "kind": "param",
       "source": "raw-param",
       "location": {
@@ -22156,7 +22614,7 @@
     {
       "method": "GET",
       "path": "/idols/profile",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:050db5bde629b181:31abdc44:0",
       "kind": "query",
       "source": "validated",
       "location": {
@@ -22173,7 +22631,7 @@
     {
       "method": "GET",
       "path": "/idols/web/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "kind": "param",
       "source": "raw-param",
       "location": {
@@ -22480,6 +22938,36 @@
     {
       "method": "GET",
       "path": "/uploads/information/original/:filename",
+      "handlerSymbol": "handleServePublicUpload",
+      "kind": "param",
+      "source": "raw-param",
+      "location": {
+        "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+      },
+      "schemaSymbol": null,
+      "schemaModule": null,
+      "schemaLocation": null,
+      "policy": "non-object-applicable",
+      "syntaxPolicy": null
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/koma/:filename",
+      "handlerSymbol": "handleServePublicUpload",
+      "kind": "param",
+      "source": "raw-param",
+      "location": {
+        "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+      },
+      "schemaSymbol": null,
+      "schemaModule": null,
+      "schemaLocation": null,
+      "policy": "non-object-applicable",
+      "syntaxPolicy": null
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/koma/thumb/:filename",
       "handlerSymbol": "handleServePublicUpload",
       "kind": "param",
       "source": "raw-param",
@@ -23034,6 +23522,36 @@
     {
       "method": "HEAD",
       "path": "/uploads/information/original/:filename",
+      "handlerSymbol": "handleServePublicUpload",
+      "kind": "param",
+      "source": "raw-param",
+      "location": {
+        "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+      },
+      "schemaSymbol": null,
+      "schemaModule": null,
+      "schemaLocation": null,
+      "policy": "non-object-applicable",
+      "syntaxPolicy": null
+    },
+    {
+      "method": "HEAD",
+      "path": "/uploads/koma/:filename",
+      "handlerSymbol": "handleServePublicUpload",
+      "kind": "param",
+      "source": "raw-param",
+      "location": {
+        "file": "apps/api/src/domains/delivery/media/handlers/serve-public-upload.ts"
+      },
+      "schemaSymbol": null,
+      "schemaModule": null,
+      "schemaLocation": null,
+      "policy": "non-object-applicable",
+      "syntaxPolicy": null
+    },
+    {
+      "method": "HEAD",
+      "path": "/uploads/koma/thumb/:filename",
       "handlerSymbol": "handleServePublicUpload",
       "kind": "param",
       "source": "raw-param",
@@ -26151,6 +26669,40 @@
     },
     {
       "method": "PUT",
+      "path": "/api/admin/koma/:series/comics/:kind/:number",
+      "handlerSymbol": "handleSaveKomaComic",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "schemaSymbol": "adminKomaComicParamsSchema",
+      "schemaModule": "@imsweb/contracts/koma",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/koma/:series/translations/:comicId",
+      "handlerSymbol": "handleSaveKomaTranslation",
+      "kind": "param",
+      "source": "validated",
+      "location": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "schemaSymbol": "adminKomaTranslationParamsSchema",
+      "schemaModule": "@imsweb/contracts/koma",
+      "schemaLocation": {
+        "file": "apps/api/src/domains/content/koma/routes.ts"
+      },
+      "policy": "accept-and-project",
+      "syntaxPolicy": "reject"
+    },
+    {
+      "method": "PUT",
       "path": "/api/admin/platform/account-kinds/:id",
       "handlerSymbol": "handleUpsertPlatformAccountKind",
       "kind": "param",
@@ -27199,6 +27751,22 @@
       "file": "apps/api/src/domains/content/information/handlers/retire-admin-information.ts",
       "kind": "json",
       "expression": "body satisfies InformationErrorResponse"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/koma/:series/comics/:kind/:number",
+      "handlerSymbol": "handleDeleteKomaComic",
+      "file": "apps/api/src/domains/content/koma/handlers/delete-koma-comic.ts",
+      "kind": "json",
+      "expression": "{ success : true } satisfies KomaDeleteResponse"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/koma/:series/translations/:comicId",
+      "handlerSymbol": "handleDeleteKomaTranslation",
+      "file": "apps/api/src/domains/content/koma/handlers/delete-koma-translation.ts",
+      "kind": "json",
+      "expression": "{ success : true } satisfies KomaDeleteResponse"
     },
     {
       "method": "DELETE",
@@ -28426,6 +28994,14 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/koma/:series",
+      "handlerSymbol": "handleGetAdminKoma",
+      "file": "apps/api/src/domains/content/koma/handlers/get-admin-koma.ts",
+      "kind": "json",
+      "expression": "adminKomaOverlay ( series , await readKomaDocument ( storage , series ) ) satisfies KomaAdminReadResponse"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/logs",
       "handlerSymbol": "handleListAuditLogs",
       "file": "apps/api/src/domains/admin/audit/handlers/list-audit-logs.ts",
@@ -29586,6 +30162,14 @@
     },
     {
       "method": "GET",
+      "path": "/api/koma/:series",
+      "handlerSymbol": "handleGetKoma",
+      "file": "apps/api/src/domains/content/koma/handlers/get-koma.ts",
+      "kind": "json",
+      "expression": "publicKomaOverlay ( series , await readKomaDocument ( storage , series ) ) satisfies KomaPublicReadResponse"
+    },
+    {
+      "method": "GET",
       "path": "/api/live-schedule",
       "handlerSymbol": "handleListLiveSchedule",
       "file": "apps/api/src/domains/content/live-schedule/handlers/list-live-schedule.ts",
@@ -30035,7 +30619,15 @@
     {
       "method": "GET",
       "path": "/idols",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:530ebfd8:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:530ebfd8:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+      "kind": "non-json",
+      "expression": "html"
+    },
+    {
+      "method": "GET",
+      "path": "/idols",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:530ebfd8:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
       "kind": "non-json",
       "expression": "profileLandingHtml ( )"
@@ -30043,7 +30635,7 @@
     {
       "method": "GET",
       "path": "/idols",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:530ebfd8:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:530ebfd8:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
       "kind": "non-json",
       "expression": "settings . infoHomeUrl"
@@ -30051,7 +30643,15 @@
     {
       "method": "GET",
       "path": "/idols/",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:c20f6f29:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:c20f6f29:0",
+      "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
+      "kind": "non-json",
+      "expression": "html"
+    },
+    {
+      "method": "GET",
+      "path": "/idols/",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:c20f6f29:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
       "kind": "non-json",
       "expression": "profileLandingHtml ( )"
@@ -30059,7 +30659,7 @@
     {
       "method": "GET",
       "path": "/idols/",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:e4b109a6194e0188:c20f6f29:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts#anonymous:843349bdb1ffbcfc:c20f6f29:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/redirect-to-home.ts",
       "kind": "non-json",
       "expression": "settings . infoHomeUrl"
@@ -30083,7 +30683,7 @@
     {
       "method": "GET",
       "path": "/idols/:page/idol",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:5bdc31f4:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
       "kind": "non-json",
       "expression": "\"Not Found\""
@@ -30091,7 +30691,7 @@
     {
       "method": "GET",
       "path": "/idols/:page/idol",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:5bdc31f4:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:5bdc31f4:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
       "kind": "non-json",
       "expression": "html"
@@ -30099,7 +30699,7 @@
     {
       "method": "GET",
       "path": "/idols/:page/idol.html",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:b592f954:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
       "kind": "non-json",
       "expression": "\"Not Found\""
@@ -30107,7 +30707,7 @@
     {
       "method": "GET",
       "path": "/idols/:page/idol.html",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:49205b022459e643:b592f954:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts#anonymous:c4a35a1b7832b827:b592f954:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-profile-page.ts",
       "kind": "non-json",
       "expression": "html"
@@ -30147,7 +30747,7 @@
     {
       "method": "GET",
       "path": "/idols/images/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
       "kind": "non-json",
       "expression": "\"Forbidden\""
@@ -30155,7 +30755,7 @@
     {
       "method": "GET",
       "path": "/idols/images/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
       "kind": "non-json",
       "expression": "\"Not Found\""
@@ -30163,7 +30763,7 @@
     {
       "method": "GET",
       "path": "/idols/images/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
       "kind": "non-json",
       "expression": "\"Not Found\""
@@ -30171,7 +30771,7 @@
     {
       "method": "GET",
       "path": "/idols/images/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
       "kind": "non-json",
       "expression": "null"
@@ -30179,7 +30779,7 @@
     {
       "method": "GET",
       "path": "/idols/images/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
       "kind": "non-json",
       "expression": "toArrayBuffer ( object . body )"
@@ -30187,7 +30787,7 @@
     {
       "method": "GET",
       "path": "/idols/images/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:dc3cec6c0d421134:1ea0f54b:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts#anonymous:7b0be4e8c83f98b8:1ea0f54b:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-image.ts",
       "kind": "non-json",
       "expression": "\"Not Found\""
@@ -30195,7 +30795,7 @@
     {
       "method": "GET",
       "path": "/idols/profile",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:050db5bde629b181:31abdc44:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts",
       "kind": "non-json",
       "expression": "detailPath ( target . pageCode , target . slug )"
@@ -30203,7 +30803,7 @@
     {
       "method": "GET",
       "path": "/idols/profile",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:75faeacbb4edaf45:31abdc44:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts#anonymous:050db5bde629b181:31abdc44:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/lookup-profile.ts",
       "kind": "non-json",
       "expression": "profileNotFoundHtml ( requested , idolProfileSettings ( services ) )"
@@ -30211,7 +30811,7 @@
     {
       "method": "GET",
       "path": "/idols/web/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
       "kind": "non-json",
       "expression": "\"Forbidden\""
@@ -30219,7 +30819,7 @@
     {
       "method": "GET",
       "path": "/idols/web/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
       "kind": "non-json",
       "expression": "\"Not Found\""
@@ -30227,7 +30827,7 @@
     {
       "method": "GET",
       "path": "/idols/web/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
       "kind": "non-json",
       "expression": "\"Not Found\""
@@ -30235,7 +30835,7 @@
     {
       "method": "GET",
       "path": "/idols/web/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
       "kind": "non-json",
       "expression": "new TextEncoder ( ) . encode ( html ) . buffer as ArrayBuffer"
@@ -30243,7 +30843,7 @@
     {
       "method": "GET",
       "path": "/idols/web/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
       "kind": "non-json",
       "expression": "new TextEncoder ( ) . encode ( css ) . buffer as ArrayBuffer"
@@ -30251,7 +30851,7 @@
     {
       "method": "GET",
       "path": "/idols/web/*",
-      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:97a77b0ed8e0b7b4:c84f3e3e:0",
+      "handlerSymbol": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts#anonymous:0a910d31569ac39b:c84f3e3e:0",
       "file": "apps/api/src/domains/content/idol-profiles/handlers/serve-web-asset.ts",
       "kind": "non-json",
       "expression": "toArrayBuffer ( file . body )"
@@ -33599,6 +34199,22 @@
       "file": "apps/api/src/domains/content/information/handlers/retire-admin-information.ts",
       "kind": "json",
       "expression": "body satisfies InformationErrorResponse"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/koma/:series/comics/:kind/:number",
+      "handlerSymbol": "handleSaveKomaComic",
+      "file": "apps/api/src/domains/content/koma/handlers/save-koma-comic.ts",
+      "kind": "json",
+      "expression": "{ success : true , comic : adminKomaEntry ( saved ) , } satisfies KomaComicSaveResponse"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/koma/:series/translations/:comicId",
+      "handlerSymbol": "handleSaveKomaTranslation",
+      "file": "apps/api/src/domains/content/koma/handlers/save-koma-translation.ts",
+      "kind": "json",
+      "expression": "{ success : true , translation : adminKomaEntry ( saved ) , } satisfies KomaTranslationSaveResponse"
     },
     {
       "method": "PUT",

@@ -19,6 +19,23 @@ const asset = (path) => {
   return `${prefix}${path}`;
 };
 
+// Keep strong references to preloaded Image instances so decoded bitmaps stay warm in memory.
+const preloadedImages = new Map();
+
+function preloadImage(url) {
+  if (!url) return null;
+  const cached = preloadedImages.get(url);
+  if (cached) return cached;
+  const img = new Image();
+  img.decoding = "async";
+  img.src = url;
+  if (typeof img.decode === "function") {
+    img.decode().catch(() => {});
+  }
+  preloadedImages.set(url, img);
+  return img;
+}
+
 function renderHeadline(id, idol) {
   document.title = `${idol.name.cn} | 876 PRODUCTION`;
   document.body.style.setProperty("--c", idol.color || "#f0508c");
@@ -49,6 +66,15 @@ function renderHeadline(id, idol) {
   } else {
     storyLink.hidden = true;
   }
+  const blogLink = $("blogLink");
+  const blogUrl = idol.blog_url || idol.blog || (id === "eri" ? "https://ds.idolmaster.top/" : "");
+  if (blogLink && blogUrl) {
+    blogLink.href = blogUrl;
+    blogLink.hidden = false;
+  } else if (blogLink) {
+    blogLink.removeAttribute("href");
+    blogLink.hidden = true;
+  }
   const moegirlLink = $("moegirlLink");
   if (idol.moegirl_url) {
     moegirlLink.href = idol.moegirl_url;
@@ -63,13 +89,25 @@ function renderHeadline(id, idol) {
 function renderRoom(id) {
   const room = $("room");
   const button = $("dayNight");
-  const set = (night) => {
+  const set = (night, persist = false) => {
     room.style.backgroundImage = `url("${asset(`/images/876/${id}/${night ? "room-night" : "room"}.webp`)}")`;
     button.setAttribute("aria-pressed", String(night));
     document.body.classList.toggle("is-night", night);
+    if (persist && window.IdolProfileTheme) {
+      window.IdolProfileTheme.set(night ? "dark" : "light");
+    }
   };
-  button.addEventListener("click", () => set(button.getAttribute("aria-pressed") !== "true"));
-  set(false);
+  button.addEventListener("click", () => set(button.getAttribute("aria-pressed") !== "true", true));
+  const initialNight =
+    document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  set(initialNight, false);
+  window.addEventListener("idol-profile-theme-change", (event) => {
+    const nextNight = event?.detail?.theme === "dark";
+    if (document.body.classList.contains("is-night") !== nextNight) {
+      set(nextNight, false);
+    }
+  });
 }
 
 /* The DS. Page 0: visual above, profile card below; pages 1…n: scenes, whose
@@ -86,12 +124,25 @@ function renderDs(id, idol, onInput, talk) {
   let on = false;
   let shut = ds.classList.contains("is-shut");
 
+  // Preload initial DS screens immediately so power-on and room switching never flicker.
+  preloadImage(asset(idol.top_screen));
+  preloadImage(asset(`/images/876/${id}/card-cn.webp`));
+  preloadImage(asset(`/images/876/${id}/room.webp`));
+  preloadImage(asset(`/images/876/${id}/room-night.webp`));
+
   let preloaded = false;
   const preload = () => {
     if (preloaded) return;
     preloaded = true;
-    for (let n = 1; n <= total; n += 1) new Image().src = asset(`/images/876/${id}/ds-${String(n).padStart(2, "0")}.webp`);
+    for (let n = 1; n <= total; n += 1) {
+      preloadImage(asset(`/images/876/${id}/ds-${String(n).padStart(2, "0")}.webp`));
+    }
   };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(() => preload(), { timeout: 1200 });
+  } else {
+    window.setTimeout(preload, 500);
+  }
 
   const blink = () => {
     ds.classList.remove("is-press");
@@ -257,30 +308,60 @@ function renderSecret(id, idol) {
   const figure = $("figure");
   const usual = portrait.src;
   const offer = asset(`/images/876/${id}/offer.webp`);
+  // Preload & decode the Offer costume art immediately on page entry so the secret swap is instant.
+  preloadImage(usual);
+  preloadImage(offer);
   const recent = [];
   let dressed = false;
+  let swapToken = 0;
+  let flashTimer = 0;
+  let cleanupTimer = 0;
 
   function swap() {
-    dressed = !dressed;
-    const next = dressed ? offer : usual;
-    const change = () => {
+    const targetDressed = !dressed;
+    const next = targetDressed ? offer : usual;
+    const token = ++swapToken;
+    window.clearTimeout(flashTimer);
+    window.clearTimeout(cleanupTimer);
+
+    const apply = () => {
+      if (token !== swapToken) return;
+      dressed = targetDressed;
       portrait.src = next;
       portrait.alt = dressed ? `${idol.name.cn}（Offer 立绘）` : idol.name.cn;
+      document.body.classList.toggle("is-offer", dressed);
     };
-    if (reduceMotion) {
-      change();
-    } else {
-      // Load first, then a flash of light hides the change.
-      const img = new Image();
-      img.addEventListener("load", () => {
-        figure.classList.remove("is-flash");
-        void figure.offsetWidth;
-        figure.classList.add("is-flash");
-        window.setTimeout(change, 260);
-      }, { once: true });
-      img.src = next;
+
+    const runFlash = () => {
+      if (token !== swapToken) return;
+      if (reduceMotion) {
+        apply();
+        return;
+      }
+      figure.classList.remove("is-flash");
+      void figure.offsetWidth;
+      figure.classList.add("is-flash");
+      flashTimer = window.setTimeout(apply, 260);
+      cleanupTimer = window.setTimeout(() => {
+        if (token === swapToken) figure.classList.remove("is-flash");
+      }, 860);
+    };
+
+    const img = preloadImage(next);
+    if (img && img.complete && img.naturalWidth > 0) {
+      runFlash();
+      return;
     }
-    document.body.classList.toggle("is-offer", dressed);
+    if (img) {
+      img.addEventListener("load", runFlash, { once: true });
+      img.addEventListener("error", () => {
+        if (token !== swapToken) return;
+        figure.classList.remove("is-flash");
+        document.body.classList.toggle("is-offer", dressed);
+      }, { once: true });
+    } else {
+      runFlash();
+    }
   }
 
   return (key) => {

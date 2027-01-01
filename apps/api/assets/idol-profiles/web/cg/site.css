@@ -2,7 +2,7 @@
   color: #272238;
   background: #fff8fb;
   font-family: "Microsoft YaHei", "Hiragino Sans", "Noto Sans CJK SC", system-ui, sans-serif;
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 * {
@@ -794,8 +794,10 @@ body[data-page="detail"] .profile-grid dd {
     font-size: 13px;
   }
 
+  /* Long names (宫本芙蕾德莉卡, イヴ・サンタクロース) shrink to stay on one line;
+     --name-len is the number of characters, set in app.js. */
   .idol-detail__name-full .cn {
-    font-size: clamp(42px, 14vw, 62px);
+    font-size: min(clamp(42px, 14vw, 62px), calc((100vw - 34px) / var(--name-len, 1)));
     line-height: 1.1;
   }
 
@@ -803,7 +805,7 @@ body[data-page="detail"] .profile-grid dd {
     margin-top: 20px;
   }
 
-  .idol-detail__about .jp {
+  body:not([data-lang="jp"]) .idol-detail__about .jp {
     display: none;
   }
 
@@ -1465,6 +1467,7 @@ body[data-lang="jp"] .idol-detail__about .jp {
   body[data-page="detail"] {
     --cg-gallery-background: #203752;
     background: var(--cg-gallery-background);
+    min-height: 100vh; /* 内容比屏幕短时，底部不露出浅色底 */
   }
 
   /* The gradient and the gallery share an endpoint, including in forced dark mode. */
@@ -1851,4 +1854,110 @@ body[data-lang="jp"] .idol-detail__catch .catch-jp {
   max-width: none;
   max-height: none;
   object-fit: fill;
+}
+
+/* 按钮数为单数时，最后一个占满整行 */
+.idol-detail__buttons > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* On a phone the longest Japanese column would reach the reading above the name. */
+@media (max-width: 760px) {
+  body[data-lang="jp"] .idol-detail__catch .catch-jp span { font-size: 12.5px; }
+}
+
+
+/* ================================================================== */
+/* Dark mode: Cinderella Midnight Ball (星夜舞会 × 暗蓝香槟金)          */
+/* ================================================================== */
+:root[data-theme="dark"] {
+  color: #edf1fb;
+  background: #0d1324;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body[data-page="detail"] {
+  color: #edf1fb;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(235, 118, 170, 0.16), transparent 28rem),
+    radial-gradient(circle at 90% 10%, rgba(88, 165, 240, 0.18), transparent 26rem),
+    linear-gradient(155deg, #0b1120 0%, #131c33 52%, #17152c 100%);
+}
+
+:root[data-theme="dark"] .cg-sky,
+:root[data-theme="dark"] .idol-detail__main::before {
+  opacity: 0.25;
+}
+
+:root[data-theme="dark"] .idol-detail__idol-inner,
+:root[data-theme="dark"] .profile-modal__panel {
+  background: rgba(18, 25, 44, 0.88);
+  border-color: rgba(214, 174, 96, 0.34);
+  color: #eef2fc;
+}
+
+/* 保留拱窗玻璃斜向扫光，改为清透冷银光，避免变成黑块扫过立绘 */
+:root[data-theme="dark"] .idol-detail__idol-inner::after {
+  background: linear-gradient(115deg, transparent 30%, rgba(210, 236, 255, 0.24) 45%, transparent 60%);
+}
+
+:root[data-theme="dark"] .profile-grid div,
+:root[data-theme="dark"] body[data-page="detail"] .profile-grid div {
+  background: rgba(26, 36, 62, 0.82);
+  border-color: rgba(214, 174, 96, 0.22);
+  color: #eef2fc;
+}
+
+:root[data-theme="dark"] body[data-page="detail"] .profile-grid dt {
+  color: #a9b8db;
+}
+
+:root[data-theme="dark"] body[data-page="detail"] .profile-grid dd,
+:root[data-theme="dark"] .idol-detail__about,
+:root[data-theme="dark"] .idol-detail__name {
+  color: #f3f7ff;
+}
+
+:root[data-theme="dark"] .idol-detail__btn.x {
+  color: #edf2fc;
+}
+
+:root[data-theme="dark"] .idol-detail__catch .catch-jp span {
+  background: rgba(18, 26, 46, 0.9);
+  color: #c8d8f6;
+  border-color: rgba(168, 198, 246, 0.3);
+}
+
+:root[data-theme="dark"] .idol-detail__thumb-buttons button,
+:root[data-theme="dark"] .idol-detail__btn,
+:root[data-theme="dark"] .lang-switch {
+  background: rgba(18, 26, 46, 0.88);
+  color: #edf2fc;
+  border-color: rgba(214, 174, 96, 0.42);
+}
+
+:root[data-theme="dark"] .lang-switch button:not([aria-pressed="true"]) {
+  color: #cad8f2;
+}
+
+:root[data-theme="dark"] .idol-detail__gallery-card {
+  background: rgba(20, 28, 50, 0.84);
+  border-color: rgba(214, 174, 96, 0.24);
+}
+
+:root[data-theme="dark"] .idol-detail__gallery-chibi,
+:root[data-theme="dark"] .idol-detail__gallery-3d {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .idol-detail__header img,
+:root[data-theme="dark"] .idol-detail__logo img {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+
+:root[data-theme="dark"] .profile-modal__close,
+:root[data-theme="dark"] .image-preview__close {
+  background: #1b2540;
+  color: #eef2fc;
 }

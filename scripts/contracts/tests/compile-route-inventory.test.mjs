@@ -141,17 +141,17 @@ test.describe('route inventory compiler', () => {
     ));
 
     assert.deepEqual(current.counts, {
-      mountedRegistrations: 469,
-      mountedMethodPaths: 360,
+      mountedRegistrations: 479,
+      mountedMethodPaths: 370,
       noInputRoutes: 109,
-      requestCarriers: 477,
+      requestCarriers: 487,
       policies: {
         reject: 133,
-        "accept-and-project": 228,
+        "accept-and-project": 234,
         passthrough: 17,
-        "non-object-applicable": 99,
+        "non-object-applicable": 103,
       },
-      responses: { total: 929, json: 837, nonJson: 92 },
+      responses: { total: 937, json: 843, nonJson: 94 },
       unresolved: 0,
     });
     assert.deepEqual(current.baseline, {
@@ -235,6 +235,16 @@ test.describe('route inventory compiler', () => {
       { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/images/*", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
       { module: "@imsweb/contracts/namecards", symbol: "namecardScanTokenParamsSchema", kind: "param", method: "GET", path: "/api/community/exchange/scan/sessions/:token/stream", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
       { module: "@imsweb/contracts/fudaba/characters", symbol: "namecardCharacterCandidatesQuerySchema", kind: "query", method: "GET", path: "/api/community/exchange/characters/candidates", carriers: 1, policy: "reject", actualCarriers: 1 },
+      { module: "@imsweb/contracts/koma", symbol: "komaSeriesParamsSchema", kind: "param", method: "GET", path: "/api/koma/:series", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/koma", symbol: "komaSeriesParamsSchema", kind: "param", method: "GET", path: "/api/admin/koma/:series", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/koma", symbol: "adminKomaTranslationParamsSchema", kind: "param", method: "PUT", path: "/api/admin/koma/:series/translations/:comicId", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/koma", symbol: "adminKomaTranslationParamsSchema", kind: "param", method: "DELETE", path: "/api/admin/koma/:series/translations/:comicId", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/koma", symbol: "adminKomaComicParamsSchema", kind: "param", method: "PUT", path: "/api/admin/koma/:series/comics/:kind/:number", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: "@imsweb/contracts/koma", symbol: "adminKomaComicParamsSchema", kind: "param", method: "DELETE", path: "/api/admin/koma/:series/comics/:kind/:number", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
+      { module: null, symbol: null, kind: "param", method: "GET", path: "/uploads/koma/:filename", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
+      { module: null, symbol: null, kind: "param", method: "HEAD", path: "/uploads/koma/:filename", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
+      { module: null, symbol: null, kind: "param", method: "GET", path: "/uploads/koma/thumb/:filename", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
+      { module: null, symbol: null, kind: "param", method: "HEAD", path: "/uploads/koma/thumb/:filename", carriers: 1, policy: "non-object-applicable", actualCarriers: 1 },
       { module: "@imsweb/contracts/wiki", symbol: "wikiCategoryCreateParamsSchema", kind: "param", method: "PUT", path: "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
       { module: "@imsweb/contracts/wiki", symbol: "wikiStoryOrderRequestSchema", kind: "json", method: "PUT", path: "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order", carriers: 1, policy: "accept-and-project", actualCarriers: 1 },
     ]);

@@ -22,6 +22,14 @@ import {
   fudabaWorldPlacementResponseSchema,
 } from "@imsweb/contracts/fudaba/wall"
 import {
+  adminKomaComicSaveSchema,
+  adminKomaDeleteSchema,
+  adminKomaOverlaySchema,
+  adminKomaTranslationSaveSchema,
+  komaErrorResponseSchema,
+  komaOverlaySchema,
+} from "@imsweb/contracts/koma"
+import {
   communityContentSchema,
   communityContentErrorResponseSchema,
   adminCommunityContentSnapshotSchema,
@@ -269,6 +277,12 @@ const aboutAvatarMultipartSchema = z
   .refine(
     (body) => body.includes('name="image"'),
     "expected image multipart field"
+  )
+const komaMultipartSchema = z
+  .string()
+  .refine(
+    (body) => body.includes('name="metadata"'),
+    "expected metadata multipart field"
   )
 const platformAvatarMultipartSchema = z
   .string()
@@ -1454,6 +1468,35 @@ export function resolveApiContract(
       responses: {
         200: communityContentSchema,
         500: communityContentErrorResponseSchema,
+      },
+    }
+  if (method === "GET" && /^\/api\/koma\/[^/]+$/.test(path))
+    return {
+      responses: { 200: komaOverlaySchema, 400: komaErrorResponseSchema },
+    }
+  if (method === "GET" && /^\/api\/admin\/koma\/[^/]+$/.test(path))
+    return { responses: { 200: adminKomaOverlaySchema, ...protectedErrors } }
+  const komaWrite =
+    /^\/api\/admin\/koma\/[^/]+\/(?:(translations)\/[^/]+|comics\/[^/]+\/\d+)$/.exec(
+      path
+    )
+  if (method === "DELETE" && komaWrite)
+    return { responses: { 200: adminKomaDeleteSchema, ...protectedErrors } }
+  if (method === "PUT" && komaWrite)
+    return {
+      rawBody: {
+        name: "koma multipart request",
+        reason: "FormData is a Web-local non-JSON boundary",
+        schema: komaMultipartSchema,
+        contentType: multipartFormDataContentTypeSchema,
+      },
+      responses: {
+        200: komaWrite[1]
+          ? adminKomaTranslationSaveSchema
+          : adminKomaComicSaveSchema,
+        ...protectedErrors,
+        409: komaErrorResponseSchema,
+        413: komaErrorResponseSchema,
       },
     }
   if (method === "GET" && path === "/api/admin/community-content")

@@ -32,4 +32,6 @@ export * from "./wiki"
 
 export * from "./community-content"
 
+export * from "./koma"
+
 export * from "./fudaba/messages"

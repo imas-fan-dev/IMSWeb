@@ -8,7 +8,10 @@ import {
 import { detailPath } from "@/domains/content/idol-profiles/detail-fields";
 import { validatedQuery } from "@/domains/content/idol-profiles/request-input";
 import { resolveProfileTarget } from "@/domains/content/idol-profiles/profile-lookup";
-import { profileNotFoundHtml } from "@/domains/content/idol-profiles/template-pages";
+import {
+    IDOL_PROFILE_HTML_CSP,
+    profileNotFoundHtml,
+} from "@/domains/content/idol-profiles/template-pages";
 
 export function createHandleLookupProfile<E extends Env>(resolve: IdolProfileServicesResolver<E>) {
     return async (context: Context<E>): Promise<Response> => {
@@ -23,7 +26,10 @@ export function createHandleLookupProfile<E extends Env>(resolve: IdolProfileSer
         return context.html(
             profileNotFoundHtml(requested, idolProfileSettings(services)),
             404,
-            { "Cache-Control": "no-store" },
+            {
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": IDOL_PROFILE_HTML_CSP,
+            },
         );
     };
 }

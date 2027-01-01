@@ -517,6 +517,20 @@
       }
     },
     {
+      "id": "WEB-KOMA-STATIC-CATALOG-01",
+      "sourceFile": "apps/web/app/lib/api/endpoints/koma.ts",
+      "symbol": "getKomaCatalog",
+      "responseKind": "static",
+      "reason": "Backoffice fetches the standalone koma static site's generated series catalog JSON rather than an API response boundary.",
+      "nonApiStaticAsset": {
+        "path": "/koma/data"
+      },
+      "test": {
+        "file": "apps/web/tests/unit/lib/api/endpoints/koma.test.ts",
+        "symbol": "reads the static catalog from the comic site"
+      }
+    },
+    {
       "id": "NAMECARD-EXCHANGE-MEDIA-01",
       "sourceFile": "apps/api/src/domains/community/fudaba/directory/handlers/serve-public-card-media.ts",
       "symbol": "handleServeExchangeCardMedia",

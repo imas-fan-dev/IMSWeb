@@ -2,7 +2,7 @@
  * Million Live! profile page. Data comes from /ml/api/idol?id=… (unchanged).
  * All text is written with textContent; nothing from the API is parsed as HTML.
  */
-const { attachSwipe, clean, createLanguage, el, isBirthdayToday, queryParam, renderVerticalText, requestJson, setOutboundLink, splitLines } = window.IdolArchive;
+const { attachSwipe, clean, createLanguage, el, infoHomeUrl, isBirthdayToday, queryParam, renderVerticalText, requestJson, safeUrl, setOutboundLink, splitLines } = window.IdolArchive;
 
 const ATTRIBUTES = new Set(["Princess", "Fairy", "Angel"]);
 const SLIDE_INTERVAL_MS = 5000;
@@ -75,13 +75,15 @@ function bloodType(value) {
 
 function setLink(id, url) {
   const link = $(id);
-  if (url) {
-    link.href = url;
+  const safe = safeUrl(url);
+  if (safe) {
+    link.href = safe;
     link.hidden = false;
   } else {
+    link.removeAttribute("href");
     link.hidden = true;
   }
-  return Boolean(url);
+  return Boolean(safe);
 }
 
 function openCurtain() {
@@ -286,11 +288,14 @@ function render(d) {
   // site's main_pc art). main.png is cut at the knees and sides, so it is
   // only the fallback, shown with the cropped-art treatment.
   // image_main may be main.png or its WebP copy main.png.webp (see tools/build-webp.py).
-  const fullSrc = (d.image_main || "").replace(/main\.png(\.webp)?(\?.*)?$/, "full.webp");
+  const fullSrc = (d.image_main || "").replace(/main\.(?:png(?:\.webp)?|webp)(\?.*)?$/, "full.webp");
   if (fullSrc && fullSrc !== d.image_main) {
-    main.addEventListener("error", () => {
+    main.addEventListener("error", (event) => {
       main.classList.add("is-cropped");
-      main.src = d.image_main || "";
+      if (d.image_main) {
+        event.stopImmediatePropagation();
+        main.src = d.image_main;
+      }
     }, { once: true });
     main.src = fullSrc;
     // 特写 ⇄ 全身: the full art opens as a large close-up; the button
@@ -324,9 +329,8 @@ function render(d) {
     badge.hidden = false;
   }
   $("idolNumber").textContent = d.idol_number ? String(d.idol_number).padStart(2, "0") : "--";
-  const cv = d.cv_cn || d.cv || "";
-  $("cvText").hidden = !cv;
-  $("cvText").querySelector("span").textContent = cv;
+  const cvSpan = $("cvText").querySelector("span");
+  $("cvText").hidden = !language.bindText(cvSpan, d.cv_cn, d.cv);
 
   const grid = $("profileGrid");
   const drawProfile = () =>
@@ -349,9 +353,9 @@ function render(d) {
     setOutboundLink($("homeStoryLink"), d.home_story_url);
   }
   $("storyLink").hidden = !d.story_url;
-  setOutboundLink($("storyLink"), d.story_url || "#");
+  setOutboundLink($("storyLink"), d.story_url || "");
   setLink("moegirlLink", d.moegirl_url);
-  setOutboundLink($("infoHomeLink"), d.info_home_url || "/");
+  setOutboundLink($("infoHomeLink"), d.info_home_url || infoHomeUrl());
 
   // The 765 ALLSTARS also have a 765 本家 page (the server says which).
   if (d.home_profile_url) {
@@ -370,7 +374,10 @@ function bindTheaterTouches(d) {
   if (!ticket || !badge) return;
 
   const idolColor = /^#[0-9a-f]{6}$/i.test(String(d.color || "").trim()) ? d.color.trim() : "";
-  if (idolColor) document.body.style.setProperty("--idol-color", idolColor);
+  if (idolColor) {
+    document.body.style.setProperty("--idol-color", idolColor);
+    document.querySelector(".ticket .name")?.classList.add("has-colour");
+  }
 
   const spawnButterflies = (count = 3) => {
     if (reduceMotion) return;
@@ -405,29 +412,57 @@ function bindTheaterTouches(d) {
   });
 }
 
-// The stage stays where it starts and reaches the bottom of the screen;
-// measure where that is (the header above it can vary).
+// The stage starts beneath the marquee at the top of the page, then glides up
+// to sit near the top of the viewport as the user scrolls so no empty velvet
+// band opens above the portrait.
+const STAGE_STICKY_TOP = 32;
+let stageTop = 205;
+let lastVisTop = -1;
+let scrollRaf = 0;
+
+function syncStageScroll() {
+  scrollRaf = 0;
+  const visTop = Math.max(STAGE_STICKY_TOP, Math.round(stageTop - window.scrollY));
+  if (visTop !== lastVisTop) {
+    lastVisTop = visTop;
+    document.documentElement.style.setProperty("--stage-vis-top", `${visTop}px`);
+  }
+}
+
 function measureStage() {
   const stage = document.querySelector(".stage__left");
   if (!stage) return;
-  const top = Math.round(stage.parentElement.getBoundingClientRect().top + window.scrollY
+  stageTop = Math.round(stage.parentElement.getBoundingClientRect().top + window.scrollY
     + parseFloat(getComputedStyle(stage.parentElement).paddingTop || "0"));
-  document.documentElement.style.setProperty("--stage-top", `${top}px`);
+  document.documentElement.style.setProperty("--stage-top", `${stageTop}px`);
+  document.documentElement.style.setProperty("--stage-sticky-top", `${STAGE_STICKY_TOP}px`);
+  lastVisTop = -1;
+  syncStageScroll();
 }
+
 measureStage();
+window.addEventListener("scroll", () => {
+  if (!scrollRaf) scrollRaf = requestAnimationFrame(syncStageScroll);
+}, { passive: true });
 window.addEventListener("resize", measureStage, { passive: true });
 // The header (logo, drape, sign) can grow once its images arrive.
 window.addEventListener("load", measureStage, { once: true });
 
 
 
-requestJson(`/ml/api/idol?id=${encodeURIComponent(queryParam("id", "haruka"))}`)
+const requestedId = queryParam("id", "haruka");
+requestJson(`/ml/api/idol?id=${encodeURIComponent(requestedId)}`)
   .then((data) => {
     render(data);
-    window.IdolArchive.announce({ page: "ml", idolId: data.idol_id, name: data.name_cn, data });
+    window.IdolArchive.announce({ page: "ml", idolId: data.idol_id || requestedId, name: data.name_cn, data });
     measureStage();
     openCurtain();
   })
   .catch((error) => {
+    const curtain = $("curtain");
+    curtain.classList.add("is-error");
+    curtain.removeAttribute("aria-hidden");
+    const stage = $("stage");
+    if (stage) stage.hidden = true;
     window.IdolArchive.renderError($("curtainStatus"), error);
   });

@@ -22,6 +22,7 @@
     "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   --font-jp: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", var(--font);
   --font-display: "Arial Black", "Helvetica Neue", Arial, var(--font);
+  color-scheme: light dark;
 }
 
 body[data-attr="Fairy"] { --attr: #0074b3; }
@@ -100,6 +101,17 @@ button { font: inherit; color: inherit; }
   font-size: 15px;
   letter-spacing: 0.5em;
   transition: opacity 0.3s;
+}
+
+.curtain.is-error {
+  display: flex;
+  pointer-events: auto;
+}
+
+.curtain.is-error .curtain__status {
+  letter-spacing: normal;
+  font-family: var(--font);
+  padding: 0 16px;
 }
 
 .is-open .curtain__status { opacity: 0; }
@@ -206,7 +218,8 @@ button { font: inherit; color: inherit; }
   padding: 3px;
   border: 1px solid rgba(237, 208, 155, 0.7);
   border-radius: 999px;
-  background: rgba(40, 0, 3, 0.55);
+  background: rgba(40, 0, 3, 0.72);
+  backdrop-filter: blur(8px);
 }
 
 .lang-switch button {
@@ -612,6 +625,7 @@ button { font: inherit; color: inherit; }
   font-size: 16px;
   font-weight: 600;
   text-align: right;
+  text-wrap: balance; /* no single character left on the last line */
   overflow-wrap: anywhere;
 }
 
@@ -795,12 +809,12 @@ button { font: inherit; color: inherit; }
 /* Phones                                                             */
 /* ------------------------------------------------------------------ */
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .site-header img { width: 118px; }
 
   .valance { height: 64px; }
 
-  .marquee { margin-top: -14px; }
+  .marquee { margin-top: 6px; }
 
   .marquee__sign { padding: 16px 30px 14px; }
 
@@ -849,6 +863,11 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .curtain { display: none; }
+
+  .curtain.is-error {
+    display: flex;
+    pointer-events: auto;
+  }
 
   .marquee__sign::before,
   .marquee__sign::after { animation: none; }
@@ -916,7 +935,7 @@ button { font: inherit; color: inherit; }
   height: clamp(520px, calc(100svh - 220px), 980px);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .stage__left { top: 0; height: min(118vw, 74svh); }
 }
 
@@ -962,14 +981,14 @@ button { font: inherit; color: inherit; }
 
 .stage__floor { display: none; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .stage__left { top: 0; height: min(118vw, 74svh); min-height: 420px; }
 }
 
 /* The stage container ends flush with the page so the sticky portrait
    keeps its bottom edge on the screen's bottom even at the very end;
    the breathing room under the content moves to the right column. */
-@media (min-width: 861px) {
+@media (min-width: 861px) and (orientation: landscape) {
   .stage { padding-bottom: 0; }
   .stage__right { padding-bottom: 72px; }
 }
@@ -1005,9 +1024,11 @@ button { font: inherit; color: inherit; }
 .idol-figure { padding-right: 20%; }
 .idol-figure:has(img.is-cropped) { padding-right: 0; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .idol-figure { padding-right: 24%; }
   .stage__right { margin-top: -6px; }
+  /* 避开顶部右侧悬浮的 对照/中/日 切换条，防止按钮叠压竖排台词 */
+  .serif-banner { top: 64px; right: 10px; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1093,7 +1114,7 @@ body { overflow-x: clip; }
 .idol-figure:has(img.is-cropped)::before { display: none; }
 .stage__left:has(img.is-cropped) { overflow: hidden; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .idol-figure { --zoom: 1.92; padding-right: 14%; }
   .view-toggle { width: 58px; height: 58px; font-size: 14px; bottom: 56px; }
 }
@@ -1138,7 +1159,11 @@ body[data-attr="Angel"] { --attr-icon: url("/images/ml/site/official/icon-angel.
   aspect-ratio: 1200 / 271;
   padding: 0 0 6px;
   border-radius: 0;
-  background: url("/images/ml/site/official/ribbon.webp") center / contain no-repeat;
+  /* The official frame is hollow; the panel behind it keeps the drape's gold
+     scallops from running through the title. */
+  background:
+    url("/images/ml/site/official/ribbon.webp") center / contain no-repeat,
+    linear-gradient(180deg, #a3000c, #7c0009) 50% 30% / 79% 61% no-repeat;
   box-shadow: none;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
 }
@@ -1148,6 +1173,14 @@ body[data-attr="Angel"] { --attr-icon: url("/images/ml/site/official/icon-angel.
 
 .marquee__title { font-size: clamp(28px, 3.6vw, 42px); }
 .marquee__sub { margin-top: 2px; font-size: 10px; }
+
+/* On a phone the ribbon shrinks with the screen, so both lines shrink with it
+   and stay inside the dotted frame. */
+@media (max-width: 520px) {
+  .marquee__sign { padding-bottom: 10px; }
+  .marquee__title { font-size: clamp(18px, 5.8vw, 28px); }
+  .marquee__sub { font-size: 9px; line-height: 1; }
+}
 
 
 /* The front row of seats closes the page: it rises over the bottom of
@@ -1162,13 +1195,20 @@ body[data-attr="Angel"] { --attr-icon: url("/images/ml/site/official/icon-angel.
   pointer-events: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .audience { height: 60px; margin-top: -30px; background-size: auto 60px; }
 }
 
 /* Keep 全身 / 特写 clear of the seat row at the end of the page. */
-@media (min-width: 861px) {
+@media (min-width: 861px) and (orientation: landscape) {
   .view-toggle { bottom: 96px; }
+}
+
+@media (min-width: 600px) and (orientation: portrait) {
+  .stage { max-width: min(92vw, 900px); margin: 0 auto; }
+  .stage__left { height: min(56svh, 660px); }
+  .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1600px) {
@@ -1276,3 +1316,103 @@ body[data-attr="Angel"] { --attr-icon: url("/images/ml/site/official/icon-angel.
   from { transform: scaleX(1); }
   to { transform: scaleX(0.45); }
 }
+
+/* 回到顶部按钮：用本页自己的材质 */
+body {
+  --top-border: 2px solid var(--gold-l);
+  --top-ink: var(--red-deep);
+  --top-bg: radial-gradient(circle at 35% 30%, #fff1c8, #e2b45a 55%, #a9741f);
+  --top-shadow: 0 0 0 3px rgba(60, 0, 4, 0.35), 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* 入场券上的名字下面垫一条她的个人色；没有个人色时不显示 */
+.name.has-colour {
+  width: fit-content;
+  padding-bottom: 0.2em;
+  background: linear-gradient(90deg, var(--idol-color) 70%, transparent) 0 100% / 100% 0.11em no-repeat;
+}
+
+/* 按钮数为单数时，最后一张票占满整行 */
+.links > .link:last-child:nth-child(odd of :not([hidden])) { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------------ */
+/* 下滑补位：顶部幕布滚出视口时，立绘随滚动自然上移贴近顶部（32px）， */
+/* 同时舞台视窗向下延展贴紧屏幕底边，消除上方大片红幕空白，且保持特写 */
+/* 缩放比例恒定、不吹气球放大。                                       */
+/* ------------------------------------------------------------------ */
+@media (min-width: 861px) and (orientation: landscape) {
+  .stage__left {
+    top: var(--stage-sticky-top, 32px);
+    height: min(100%, calc(100svh - var(--stage-vis-top, var(--stage-top, 205px))));
+    min-height: min(100%, 480px);
+  }
+
+  .idol-figure {
+    height: calc(max(480px, 100svh - var(--stage-top, 205px)) * 0.98);
+  }
+
+  .stage__left.is-full .idol-figure {
+    height: 98%;
+  }
+
+  .idol-figure:has(img.is-cropped) {
+    height: auto;
+  }
+}
+
+/* ================================================================== */
+/* Dark mode: Theater Night Performance (深酒红丝绒 × 暗金奢华入场券)   */
+/* ================================================================== */
+:root[data-theme="dark"] {
+  --red: #780812;
+  --red-dk: #4e040b;
+  --red-deep: #2a0206;
+  --cream: #faefd7;
+  --paper: #2d141a;
+  --ink: #f7ecd6;
+  color-scheme: dark;
+}
+
+/* 入场券夜里仍是米色纸票，只压暗一档、加一圈舞台灯的暖光：票面不跟红幕糊在一起。
+   文字颜色沿用日间那套，这里只把票上用到的几个变量换回纸票的值。 */
+:root[data-theme="dark"] .ticket {
+  --ink: #4a0a0e;
+  --red: #b0000a;
+  --red-dk: #86000a;
+  --gold-d: #96500f;
+  filter: drop-shadow(0 0 20px rgba(255, 204, 128, 0.2)) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.5));
+}
+
+:root[data-theme="dark"] .copy .t-sub,
+:root[data-theme="dark"] .name-romaji { color: rgba(74, 10, 14, 0.76); }
+
+:root[data-theme="dark"] .ticket__main {
+  background:
+    linear-gradient(var(--attr), var(--attr)) left top / 100% 8px no-repeat,
+    radial-gradient(circle at 0 50%, transparent 14px, #f0e1c1 15px, #dfcaa3 100%);
+}
+
+:root[data-theme="dark"] .ticket__stub {
+  background:
+    linear-gradient(var(--attr), var(--attr)) left top / 100% 8px no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 14px, #dac49b 15px, #dfcaa3 100%);
+}
+
+/* 个人资料是跟入场券配套的节目单：跟日间一样用酒红丝绒 + 金边，不用发黑的褐色 */
+:root[data-theme="dark"] .playbill {
+  background: linear-gradient(180deg, #730a13, #5a0710);
+  color: #f7ecd6;
+  border-color: rgba(237, 208, 155, 0.62);
+  box-shadow: inset 0 0 0 4px rgba(40, 0, 3, 0.3), 0 0 20px rgba(255, 204, 128, 0.12), 0 18px 30px -16px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .pf-item dt { color: var(--gold-m); }
+
+:root[data-theme="dark"] .pf-item dd {
+  color: #fff6e4;
+}
+
+/* 链接也是票的形状：保留两侧缺口，跟入场券同一种纸 */
+:root[data-theme="dark"] .link { --gold-m: #dcc498; }
+
+:root[data-theme="dark"] .link.is-primary { --red-dk: #9c0d19; }

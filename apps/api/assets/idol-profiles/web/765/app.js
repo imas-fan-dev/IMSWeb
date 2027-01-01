@@ -9,7 +9,7 @@
  * colour, classic member number, and chibi_lines from the API.
  * Text is written with textContent only.
  */
-const { createLanguage, createLightbox, isBirthdayToday, queryParam, requestJson, setOutboundLink } = window.IdolArchive;
+const { createLanguage, createLightbox, infoHomeUrl, isBirthdayToday, queryParam, requestJson, safeUrl, setOutboundLink } = window.IdolArchive;
 
 const $ = (id) => document.getElementById(id);
 const language = createLanguage({ storageKey: "765-profile-lang" });
@@ -22,15 +22,17 @@ const asset = (path) => {
 };
 
 function setColour(color) {
+  const trimmed = String(color ?? "").trim();
+  const safeColor = /^#[0-9a-f]{6}$/i.test(trimmed) ? trimmed : "#e22b30";
   const style = document.body.style;
-  style.setProperty("--c", color);
+  style.setProperty("--c", safeColor);
   // Light colours (雪歩, 美希, 亜美・真美) take dark text and a deeper shade.
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(safeColor.slice(i, i + 2), 16) / 255);
   const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6;
   style.setProperty("--on-c", light ? "#23222b" : "#ffffff");
-  style.setProperty("--c-strong", light ? `color-mix(in srgb, ${color} 45%, #3a3a46)` : color);
+  style.setProperty("--c-strong", light ? `color-mix(in srgb, ${safeColor} 45%, #3a3a46)` : safeColor);
   document.body.classList.toggle("is-light", light);
-  $("colourHex").textContent = color.toUpperCase();
+  $("colourHex").textContent = safeColor.toUpperCase();
 }
 
 function render(id, d) {
@@ -87,11 +89,12 @@ function render(id, d) {
     $("mlStoryLink").hidden = false;
     setOutboundLink($("mlStoryLink"), d.story_url);
   }
-  if (d.moegirl_url) {
+  const moegirl = safeUrl(d.moegirl_url);
+  if (moegirl) {
     $("moegirlLink").hidden = false;
-    $("moegirlLink").href = d.moegirl_url;
+    $("moegirlLink").href = moegirl;
   }
-  setOutboundLink($("infoHomeLink"), d.info_home_url || "/");
+  setOutboundLink($("infoHomeLink"), d.info_home_url || infoHomeUrl());
 }
 
 /* Her chibi: character-specific time-of-day greeting from API chibi_lines,
@@ -178,6 +181,29 @@ function renderChibi(chibiLines) {
     speak();
   });
   window.setTimeout(speak, 1200);
+
+  // Mobile/portrait: stay on the hero poster at the top, then dock as a mini companion while scrolling.
+  const mobileQuery = window.matchMedia("(max-width: 900px), (max-aspect-ratio: 1/1)");
+  let docked = false;
+  const syncDocked = () => {
+    if (!mobileQuery.matches) {
+      if (docked) {
+        docked = false;
+        chibi.classList.remove("is-docked");
+      }
+      return;
+    }
+    const y = window.scrollY || 0;
+    const next = docked ? y > 300 : y > 360;
+    if (next !== docked) {
+      docked = next;
+      chibi.classList.toggle("is-docked", docked);
+    }
+  };
+  window.addEventListener("scroll", syncDocked, { passive: true });
+  window.addEventListener("resize", syncDocked, { passive: true });
+  mobileQuery.addEventListener?.("change", syncDocked);
+  syncDocked();
 }
 
 /* Copy text: the Clipboard API where allowed (https / localhost), else the
@@ -243,8 +269,9 @@ const id = queryParam("id", "haruka");
 requestJson(`/765/api/idol?id=${encodeURIComponent(id)}`)
   .then((d) => {
     setColour(d.color_765 || "#e22b30");
-    render(id, d);
-    window.IdolArchive.announce({ page: "765", idolId: id, name: d.name_cn, data: d });
+    const resolvedId = d.idol_id || id;
+    render(resolvedId, d);
+    window.IdolArchive.announce({ page: "765", idolId: resolvedId, name: d.name_cn, data: d });
     renderChibi(d.chibi_lines);
     bindColourCopy();
     language.bindSwitch();
@@ -252,6 +279,7 @@ requestJson(`/765/api/idol?id=${encodeURIComponent(id)}`)
     $("page").removeAttribute("aria-busy");
   })
   .catch((error) => {
+    $("page").hidden = true;
     $("page").removeAttribute("aria-busy");
     window.IdolArchive.renderError($("loading"), error);
   });

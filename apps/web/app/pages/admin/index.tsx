@@ -1,5 +1,6 @@
 import {
   ArrowRightIcon,
+  BookImageIcon,
   BookOpenTextIcon,
   CalendarDaysIcon,
   HistoryIcon,
@@ -98,6 +99,14 @@ const workspaces = [
     icon: BookOpenTextIcon,
     accent: "bg-franchise-sc",
     scope: ["剧情分类", "内容来源", "封面素材"],
+  },
+  {
+    title: "四格漫画",
+    description: "更换、撤下译文，添加新四格",
+    to: "/admin/koma",
+    icon: BookImageIcon,
+    accent: "bg-franchise-ml",
+    scope: ["译文图片", "中文标题", "新增四格"],
   },
   {
     title: "活动纪年",

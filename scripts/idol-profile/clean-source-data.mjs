@@ -56,6 +56,18 @@ const OFFICIAL_CN_REPLACEMENTS = {
     sc: [['路加', '琉花']],
 };
 
+// 闪耀色彩的组合只写在素材目录名里（/images/sc/idol/<组合>/<偶像>/…）
+const SC_UNIT_BY_ASSET_SLUG = {
+    ill: 'illumination STARS',
+    ant: "L'Antica",
+    hok: '放课后 Climax Girls',
+    als: 'ALSTROEMERIA',
+    str: 'Straylight',
+    noc: 'noctchill',
+    shh: 'SHHis',
+    com: 'CoMETIK',
+};
+
 function parseArgs(argv) {
     const opts = {
         sourceRepo: DEFAULT_SOURCE_REPO,
@@ -363,6 +375,18 @@ async function main() {
     const idolAssets = sqlTables.get('idol_assets') || [];
     const idolLinks = sqlTables.get('idol_links') || [];
 
+    // 源数据库里灰姑娘和闪耀色彩没有分组，灰姑娘三色取自 registry，闪耀色彩组合取自素材目录
+    const groupByIdol = new Map();
+    for (const [slug, type] of Object.entries(registry.cg_idol_types || {})) {
+        if (!slug.startsWith('_')) groupByIdol.set(`cg:${slug}`, type);
+    }
+    for (const asset of idolAssets) {
+        const unit = /^\/images\/sc\/idol\/([^/]+)\//.exec(asset.path || '')?.[1];
+        if (asset.franchise_id === 'sc' && SC_UNIT_BY_ASSET_SLUG[unit]) {
+            groupByIdol.set(`sc:${asset.idol_id}`, SC_UNIT_BY_ASSET_SLUG[unit]);
+        }
+    }
+
     const linksByIdol = new Map();
     for (const link of idolLinks) {
         const key = `${link.franchise_id}:${link.idol_id}`;
@@ -414,13 +438,13 @@ async function main() {
             accent_color: normalizeHexColor(idol.accent_color),
             profile_color: normalizeHexColor(idol.profile_color),
             name_outline: Boolean(idol.name_outline),
-            attribute: idol.category || null,
+            attribute: idol.category || groupByIdol.get(key) || null,
             attribute_cn: cleanText(idol.category_cn, {
                 pageCode,
                 isCn: true,
                 stats: textStats,
                 statKey: `idols.${pageCode}.category_cn`,
-            }) || null,
+            }) || groupByIdol.get(key) || null,
             extra_links: extraLinks,
             extra_data: {},
             sort_order: idol.sort_order,
@@ -1006,6 +1030,8 @@ async function main() {
     const unreferencedAssets = assets.filter((a) => !manifestByObjectKey.has(a.object_key)).length;
 
     if (pages.length !== 356) throw new Error(`Expected 356 pages, got ${pages.length}`);
+    const ungrouped = pages.filter((p) => ['cg', 'sc'].includes(p.page_code) && !p.attribute);
+    if (ungrouped.length !== 0) throw new Error(`Pages without group: ${ungrouped.map((p) => `${p.page_code}/${p.slug}`)}`);
     if (residualField0To10 !== 0) throw new Error(`Residual field_0~10 found: ${residualField0To10}`);
     if (residualBirthdayFacts !== 0) throw new Error(`Residual birthday facts found: ${residualBirthdayFacts}`);
     if (residualLiteralBackslashN !== 0) throw new Error(`Residual \\N found: ${residualLiteralBackslashN}`);

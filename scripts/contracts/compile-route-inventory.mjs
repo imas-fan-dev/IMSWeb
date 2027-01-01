@@ -99,6 +99,20 @@ const EXPLICIT_IDOL_PROFILE_ADDITIONS = [
   { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/web/*", carriers: 1, policy: "non-object-applicable" },
   { module: null, symbol: null, kind: "param", method: "GET", path: "/idols/images/*", carriers: 1, policy: "non-object-applicable" },
 ];
+// Four-panel comic overlay: public read, editor writes, and its public images.
+// The image routes read their filename from the path without a contracts schema.
+const EXPLICIT_KOMA_ADDITIONS = [
+  { module: "@imsweb/contracts/koma", symbol: "komaSeriesParamsSchema", kind: "param", method: "GET", path: "/api/koma/:series", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/koma", symbol: "komaSeriesParamsSchema", kind: "param", method: "GET", path: "/api/admin/koma/:series", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/koma", symbol: "adminKomaTranslationParamsSchema", kind: "param", method: "PUT", path: "/api/admin/koma/:series/translations/:comicId", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/koma", symbol: "adminKomaTranslationParamsSchema", kind: "param", method: "DELETE", path: "/api/admin/koma/:series/translations/:comicId", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/koma", symbol: "adminKomaComicParamsSchema", kind: "param", method: "PUT", path: "/api/admin/koma/:series/comics/:kind/:number", carriers: 1, policy: "accept-and-project" },
+  { module: "@imsweb/contracts/koma", symbol: "adminKomaComicParamsSchema", kind: "param", method: "DELETE", path: "/api/admin/koma/:series/comics/:kind/:number", carriers: 1, policy: "accept-and-project" },
+  { module: null, symbol: null, kind: "param", method: "GET", path: "/uploads/koma/:filename", carriers: 1, policy: "non-object-applicable" },
+  { module: null, symbol: null, kind: "param", method: "HEAD", path: "/uploads/koma/:filename", carriers: 1, policy: "non-object-applicable" },
+  { module: null, symbol: null, kind: "param", method: "GET", path: "/uploads/koma/thumb/:filename", carriers: 1, policy: "non-object-applicable" },
+  { module: null, symbol: null, kind: "param", method: "HEAD", path: "/uploads/koma/thumb/:filename", carriers: 1, policy: "non-object-applicable" },
+];
 const EXPLICIT_WIKI_ADDITIONS = [
   { module: "@imsweb/contracts/wiki", symbol: "wikiCategoryCreateParamsSchema", kind: "param", method: "PUT", path: "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order", carriers: 1, policy: "accept-and-project" },
   { module: "@imsweb/contracts/wiki", symbol: "wikiStoryOrderRequestSchema", kind: "json", method: "PUT", path: "/api/admin/wiki/agencies/:agencyId/idols/:idolId/story-order", carriers: 1, policy: "accept-and-project" },
@@ -109,6 +123,7 @@ const EXPLICIT_ROUTE_ADDITIONS = [
   ...EXPLICIT_IDOL_PROFILE_ADDITIONS,
   { module: "@imsweb/contracts/namecards", symbol: "namecardScanTokenParamsSchema", kind: "param", method: "GET", path: "/api/community/exchange/scan/sessions/:token/stream", carriers: 1, policy: "accept-and-project" },
   { module: "@imsweb/contracts/fudaba/characters", symbol: "namecardCharacterCandidatesQuerySchema", kind: "query", method: "GET", path: "/api/community/exchange/characters/candidates", carriers: 1, policy: "reject" },
+  ...EXPLICIT_KOMA_ADDITIONS,
   ...EXPLICIT_WIKI_ADDITIONS,
 ];
 const PATH_PREFIXES = {

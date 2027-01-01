@@ -13,6 +13,7 @@ import {
 } from "@/domains/content/idol-profiles/asset-paths";
 import { remainderAfter } from "@/domains/content/idol-profiles/request-input";
 import {
+    IDOL_PROFILE_HTML_CSP,
     rewriteProfileCss,
     rewriteProfileHtml,
 } from "@/domains/content/idol-profiles/template-pages";
@@ -37,7 +38,10 @@ export function createHandleServeWebAsset<E extends Env>(resolve: IdolProfileSer
         };
         if (suffix === ".html") {
             const html = rewriteProfileHtml(new TextDecoder().decode(file.body), idolProfileSettings(services));
-            return context.body(new TextEncoder().encode(html).buffer as ArrayBuffer, 200, headers);
+            return context.body(new TextEncoder().encode(html).buffer as ArrayBuffer, 200, {
+                ...headers,
+                "Content-Security-Policy": IDOL_PROFILE_HTML_CSP,
+            });
         }
         if (suffix === ".css") {
             const css = rewriteProfileCss(new TextDecoder().decode(file.body));

@@ -12,7 +12,8 @@ export function publicUploadKey(pathname: string): string | null {
     const fourSegmentPrefix = lower.slice(0, 3).join('/');
     if (segments.length === 4 && [
         'uploads/news/original', 'uploads/news/thumb', 'uploads/event/original',
-        'uploads/information', 'uploads/about/hero', 'uploads/about/member-avatars'
+        'uploads/information', 'uploads/about/hero', 'uploads/about/member-avatars',
+        'uploads/koma/thumb'
     ].includes(fourSegmentPrefix)) {
         return publicMediaObjectKey(segments.join('/'));
     }
@@ -26,7 +27,7 @@ export function publicUploadKey(pathname: string): string | null {
             return null;
         }
     }
-    if (segments.length === 3 && ['uploads/producer-map', 'uploads/community-content'].includes(lower.slice(0, 2).join('/'))) {
+    if (segments.length === 3 && ['uploads/producer-map', 'uploads/community-content', 'uploads/koma'].includes(lower.slice(0, 2).join('/'))) {
         return publicMediaObjectKey(segments.join('/'));
     }
     return null;

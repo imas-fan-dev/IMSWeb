@@ -5,7 +5,10 @@ import {
     type IdolProfileServicesResolver,
 } from "@/domains/content/idol-profiles/catalog-access";
 import { validatedParam } from "@/domains/content/idol-profiles/request-input";
-import { rewriteProfileHtml } from "@/domains/content/idol-profiles/template-pages";
+import {
+    IDOL_PROFILE_HTML_CSP,
+    rewriteProfileHtml,
+} from "@/domains/content/idol-profiles/template-pages";
 
 /** `/idols/:page/idol` 与 `/idols/:page/idol.html`：读取静态模板并重写路径与首页链接。 */
 export function createHandleServeProfilePage<E extends Env>(resolve: IdolProfileServicesResolver<E>) {
@@ -18,6 +21,9 @@ export function createHandleServeProfilePage<E extends Env>(resolve: IdolProfile
             new TextDecoder().decode(file.body),
             idolProfileSettings(services),
         );
-        return context.html(html, 200, { "Cache-Control": "no-cache" });
+        return context.html(html, 200, {
+            "Cache-Control": "no-cache",
+            "Content-Security-Policy": IDOL_PROFILE_HTML_CSP,
+        });
     };
 }

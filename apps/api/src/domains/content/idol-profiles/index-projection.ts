@@ -36,6 +36,11 @@ export interface IdolProfileIndexItem {
     cv_cn: string | null;
     color: string;
     group_label: string;
+    category_cn: string | null;
+    birthday: string;
+    birth_month: number | null;
+    birth_day: number | null;
+    avatar_url: string;
     thumb: string;
     excerpt_cn: string;
     detail_url: string;
@@ -125,14 +130,28 @@ function listColor(record: IdolProfileDetailRecord): string {
 }
 
 function groupLabelOf(record: IdolProfileDetailRecord): string {
-    if (record.pageCode === "sdm") {
+    if (record.pageCode === "sdm" || record.pageCode === "sc") {
         return record.unitStoryName ?? record.attributeCn ?? record.attribute ?? "";
+    }
+    if (record.pageCode === "cg") {
+        return record.attribute ?? record.attributeCn ?? "";
     }
     if (record.pageCode === "876" || record.pageCode === "961") {
         return record.attributeCn ?? record.attribute ?? "";
     }
     const tabLabel = IDOL_PROFILE_TAB_DISPLAY[tabOf(record.pageCode)]?.groupLabel;
     return tabLabel || record.attributeCn || record.attribute || record.category;
+}
+
+function birthdayLabelOf(month: number | null, day: number | null): string {
+    if (!month || !day) return "";
+    return `${month}月${day}日`;
+}
+
+function avatarUrlOf(record: IdolProfileDetailRecord): string {
+    const tab = tabOf(record.pageCode);
+    if (tab === "sdm") return "";
+    return idolProfilePath(`/images/common/hd-avatars/${tab}/${record.slug}.webp`);
 }
 
 function indexItemFor(
@@ -143,6 +162,7 @@ function indexItemFor(
     const homeStoryUrl =
         record.pageCode === "ml" && counterpart765 ? storyUrlFor(settings, counterpart765) : "";
     const links = detailLinkFields(settings, record, { homeStoryUrl });
+    const groupLabel = groupLabelOf(record);
     return {
         franchise_id: tabOf(record.pageCode),
         idol_id: record.slug,
@@ -153,7 +173,12 @@ function indexItemFor(
         cv: record.cvName,
         cv_cn: record.cvCn,
         color: listColor(record),
-        group_label: groupLabelOf(record),
+        group_label: groupLabel,
+        category_cn: record.attributeCn ?? (groupLabel || null),
+        birthday: birthdayLabelOf(record.birthMonth, record.birthDay),
+        birth_month: record.birthMonth,
+        birth_day: record.birthDay,
+        avatar_url: avatarUrlOf(record),
         thumb: thumbOf(record),
         excerpt_cn: excerptCn(record.texts, IDOL_PROFILE_EXCERPT_TYPES[record.pageCode]),
         detail_url: detailPath(record.pageCode, record.slug),

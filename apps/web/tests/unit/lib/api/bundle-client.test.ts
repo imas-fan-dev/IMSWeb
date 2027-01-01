@@ -96,6 +96,7 @@ describe("asset ownership", () => {
       "/icon",
       "/idols",
       "/image",
+      "/koma",
       "/runninggame",
       "/site-content",
       "/sites",

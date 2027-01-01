@@ -1,4 +1,4 @@
-const { columnize, createLanguage, escapeHtml, formatVerticalHtml, outboundLinkAttributes, queryParam, requestJson } = window.IdolArchive;
+const { columnize, createLanguage, escapeHtml, formatVerticalHtml, infoHomeUrl, isBirthdayToday, outboundLinkAttributes, queryParam, requestJson, safeUrl } = window.IdolArchive;
 
 const language = createLanguage({ storageKey: "cg-profile-lang" });
 /* Slender top-aligned vertical columns, strictly at most 3 columns (like the
@@ -31,13 +31,43 @@ function extraStoryButtons(links) {
     .join("");
 }
 
-function profileItem(label, value) {
-  return `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value || "-")}</dd></div>`;
+function profileItem(label, value, lang = "") {
+  const langAttr = lang ? ` lang="${lang}"` : "";
+  return `<div><dt>${escapeHtml(label)}</dt><dd${langAttr}>${escapeHtml(value || "-")}</dd></div>`;
 }
 
 function withSuffix(value, suffix) {
   if (!value) return "";
   return String(value).includes(suffix) ? value : `${value}${suffix}`;
+}
+
+function formatAge(value, isJp) {
+  if (!value) return "";
+  const text = String(value).trim();
+  if (/[岁歳]/.test(text)) return text;
+  if (/^\d+(?:\.\d+)?$/.test(text)) return `${text}${isJp ? "歳" : "岁"}`;
+  return text;
+}
+
+function renderProfileGrid(idol) {
+  const isJp = language.lang === "jp";
+  const pick = (cn, jp) => language.pick(cn, jp);
+  const langOf = (jp) => (isJp && String(jp || "").trim() ? "ja" : "zh-CN");
+  const rawCv = pick(idol.cv_cn, idol.cv);
+  const cvDisplay = !rawCv || rawCv === "-" ? (isJp ? "未公開" : "未公开") : rawCv;
+  return [
+    profileItem("CV", cvDisplay, langOf(idol.cv)),
+    profileItem("身高", withSuffix(pick(idol.height_cn, idol.height), "cm"), langOf(idol.height)),
+    profileItem("年龄", formatAge(pick(idol.age_cn, idol.age), isJp), langOf(idol.age)),
+    profileItem("体重", withSuffix(pick(idol.weight_cn, idol.weight), "kg"), langOf(idol.weight)),
+    profileItem("生日", pick(idol.birthday_cn, idol.birthday), langOf(idol.birthday)),
+    profileItem("血型", bloodType(pick(idol.blood_type_cn, idol.blood_type)), langOf(idol.blood_type)),
+    profileItem("惯用手", pick(idol.dominant_hand_cn, idol.dominant_hand), langOf(idol.dominant_hand)),
+    profileItem("三围", pick(idol.three_sizes_cn, idol.three_sizes), langOf(idol.three_sizes)),
+    profileItem("星座", pick(idol.zodiac_cn, idol.zodiac), langOf(idol.zodiac)),
+    profileItem("出身地", pick(idol.birthplace_cn, idol.birthplace), langOf(idol.birthplace)),
+    profileItem("爱好", pick(idol.hobby_cn, idol.hobby), langOf(idol.hobby)),
+  ].join("");
 }
 
 function bloodType(value) {
@@ -190,10 +220,7 @@ function addLittleMagic(idol, displayName) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(pointer: fine)").matches;
 
-  const month = Number(idol.birthday_month) || Number(String(idol.birthday || "").match(/^(\d+)月/)?.[1]);
-  const day = Number(String(idol.birthday_cn || idol.birthday || "").match(/月(\d+)日/)?.[1]);
-  const today = new Date();
-  if (month && day && today.getMonth() + 1 === month && today.getDate() === day) {
+  if (isBirthdayToday(idol.birthday_cn || idol.birthday)) {
     const badge = document.querySelector("#birthdayBadge");
     badge.textContent = `今天是${displayName}的生日`;
     badge.hidden = false;
@@ -378,16 +405,26 @@ async function initDetail() {
     window.IdolArchive.renderError(root.firstElementChild, error, { notFoundText: "没有找到这位偶像" });
     return;
   }
-  const cards = Array.isArray(idol.image_cards)
-    ? idol.image_cards
-    : JSON.parse(idol.image_cards || "[]");
-  const mainImage = idol.image_main || idol.image_thumb;
-  const fullImage = idol.image_full || idol.image_main || idol.image_thumb;
+  let rawCards = [];
+  if (Array.isArray(idol.image_cards)) {
+    rawCards = idol.image_cards;
+  } else if (typeof idol.image_cards === "string" && idol.image_cards.trim()) {
+    try {
+      const parsed = JSON.parse(idol.image_cards);
+      if (Array.isArray(parsed)) rawCards = parsed;
+    } catch {
+      rawCards = [];
+    }
+  }
+  const cards = rawCards.filter((card) => (typeof card === "string" ? card : card?.path));
+  const mainImage = idol.image_main || idol.image_thumb || "";
+  const fullImage = idol.image_full || idol.image_main || idol.image_thumb || "";
   const displayName = idol.name_cn || idol.name_jpn;
-  window.IdolArchive.announce({ page: "cg", idolId: id, name: displayName, data: idol });
+  window.IdolArchive.announce({ page: "cg", idolId: idol.idol_id || id, name: displayName, data: idol });
   const displayAbout = idol.about_cn || idol.about;
   const displayCatch = idol.catch_text_cn || idol.catch_text;
   const jpName = escapeHtml(idol.name_jpn);
+  const moegirlUrl = safeUrl(idol.moegirl_url);
   document.title = `${displayName} | Cinderella Girls`;
   root.style.setProperty("--idol-color", idol.theme_color || "#2f8ed8");
   root.innerHTML = `
@@ -397,17 +434,17 @@ async function initDetail() {
         <div class="idol-detail__idol">
           <div class="idol-detail__idol-inner">
             <div class="idol-detail__idol-thumb">
-              <img src="${imagePath(mainImage)}" alt="${escapeHtml(displayName)}" decoding="async" fetchpriority="high">
-              <div class="idol-detail__thumb-buttons">
+              ${mainImage ? `<img src="${imagePath(mainImage)}" alt="${escapeHtml(displayName)}" decoding="async" fetchpriority="high">` : ""}
+              ${fullImage ? `<div class="idol-detail__thumb-buttons">
                 <button type="button" data-preview="${imagePath(fullImage)}" aria-label="查看全身立绘">□</button>
-              </div>
+              </div>` : ""}
             </div>
           </div>
         </div>
         <div class="idol-detail__catch">${bilingualCatch(idol.catch_text, displayCatch)}</div>
-        <div class="idol-detail__sign">
+        ${idol.image_sign ? `<div class="idol-detail__sign">
           <img loading="lazy" src="${imagePath(idol.image_sign)}" alt="${jpName}">
-        </div>
+        </div>` : ""}
       </div>
       <div class="idol-detail__right">
         <div class="idol-detail__name">
@@ -425,45 +462,33 @@ async function initDetail() {
           <button class="idol-detail__btn" type="button" id="profile-open">个人资料详情</button>
           ${idol.story_url ? `<a class="idol-detail__btn story" ${outboundLinkAttributes(idol.story_url)}>偶像剧情</a>` : ""}
           ${extraStoryButtons(idol.extra_story_links)}
-          <a class="idol-detail__btn home" ${outboundLinkAttributes(idol.info_home_url || "/")}>返回资讯站主页</a>
+          <a class="idol-detail__btn home" ${outboundLinkAttributes(idol.info_home_url || infoHomeUrl())}>返回资讯站</a>
           <a class="idol-detail__btn x" href="https://wiki.biligame.com/imascg/${encodeURIComponent(displayName)}" target="_blank" rel="noopener noreferrer">BWIKI偶像内容</a>
-          ${idol.moegirl_url ? `<a class="idol-detail__btn moegirl" href="${escapeHtml(idol.moegirl_url)}" target="_blank" rel="noopener noreferrer">萌娘百科个人页</a>` : ""}
+          ${moegirlUrl ? `<a class="idol-detail__btn moegirl" href="${escapeHtml(moegirlUrl)}" target="_blank" rel="noopener noreferrer">萌娘百科个人页</a>` : ""}
         </div>
       </div>
     </section>
     <section class="idol-detail__gallery">
-      <button class="idol-detail__gallery-chibi" type="button" data-preview="${imagePath(idol.image_sd)}" aria-label="放大查看 ${escapeHtml(displayName)} SD 形象">
+      ${idol.image_sd ? `<button class="idol-detail__gallery-chibi" type="button" data-preview="${imagePath(idol.image_sd)}" aria-label="放大查看 ${escapeHtml(displayName)} SD 形象">
         <img loading="lazy" src="${imagePath(idol.image_sd)}" alt="${escapeHtml(displayName)} SD 形象">
-      </button>
+      </button>` : ""}
       ${cards.map(galleryCard).join("")}
-      <button class="idol-detail__gallery-3d" type="button" data-preview="${imagePath(idol.image_3d)}" aria-label="放大查看 ${escapeHtml(displayName)} 3D 形象">
+      ${idol.image_3d ? `<button class="idol-detail__gallery-3d" type="button" data-preview="${imagePath(idol.image_3d)}" aria-label="放大查看 ${escapeHtml(displayName)} 3D 形象">
         <img loading="lazy" src="${imagePath(idol.image_3d)}" alt="${escapeHtml(displayName)} 3D 形象">
-      </button>
+      </button>` : ""}
     </section>
     <div class="profile-modal" id="profile-modal" hidden>
       <button class="profile-modal__shade" type="button" aria-label="关闭个人资料"></button>
       <div class="profile-modal__panel" role="dialog" aria-modal="true" aria-label="个人资料详情">
         <button class="profile-modal__close" type="button" aria-label="关闭">×</button>
-        <dl class="profile-grid">
-          ${profileItem("CV", idol.cv === "-" ? "未公开" : idol.cv)}
-          ${profileItem("身高", withSuffix(idol.height_cn, "cm"))}
-          ${profileItem("年龄", withSuffix(idol.age_cn, "岁"))}
-          ${profileItem("体重", withSuffix(idol.weight, "kg"))}
-          ${profileItem("生日", idol.birthday_cn)}
-          ${profileItem("血型", bloodType(idol.blood_type_cn))}
-          ${profileItem("惯用手", idol.dominant_hand_cn)}
-          ${profileItem("三围", idol.three_sizes)}
-          ${profileItem("星座", idol.zodiac_cn)}
-          ${profileItem("出身地", idol.birthplace_cn)}
-          ${profileItem("爱好", idol.hobby_cn)}
-        </dl>
+        <dl class="profile-grid" id="profileGrid"></dl>
       </div>
     </div>
     <div class="image-preview" id="image-preview" hidden>
       <button class="image-preview__shade" type="button" aria-label="关闭大图"></button>
       <div class="image-preview__panel" role="dialog" aria-modal="true" aria-label="查看大图">
         <button class="image-preview__close" type="button" aria-label="关闭">×</button>
-        <img src="" alt="">
+        <img alt="">
       </div>
     </div>
   `;
@@ -493,7 +518,7 @@ async function initDetail() {
   };
   const closePreview = () => {
     preview.hidden = true;
-    previewImg.src = "";
+    previewImg.removeAttribute("src");
     previewOpener?.focus?.();
   };
 
@@ -503,12 +528,13 @@ async function initDetail() {
 
   // 对照: hover shows the Japanese line; a tap or keyboard activation toggles it.
   const catchBox = document.querySelector(".idol-detail__catch");
-  catchBox.setAttribute("role", "button");
-  catchBox.setAttribute("tabindex", "0");
-  catchBox.setAttribute("aria-label", "角色台词，点击可切换显示日语原文");
-  const toggleCatch = () => catchBox.classList.toggle("show-jp");
+  const toggleCatch = () => {
+    if (language.lang !== "both") return;
+    catchBox.classList.toggle("show-jp");
+  };
   catchBox.addEventListener("click", toggleCatch);
   catchBox.addEventListener("keydown", (event) => {
+    if (language.lang !== "both") return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       toggleCatch();
@@ -527,19 +553,27 @@ async function initDetail() {
   });
   // 对照 / 中 / 日: the layout stays; only which language shows changes.
   const nameMain = document.querySelector("#nameMain");
+  const profileGrid = document.querySelector("#profileGrid");
   language.bindCustom(() => {
     document.body.dataset.lang = language.lang;
     const jp = language.lang === "jp" && idol.name_jpn;
     nameMain.textContent = jp ? idol.name_jpn : displayName;
     nameMain.lang = jp ? "ja" : "zh-CN";
+    nameMain.style.setProperty("--name-len", [...nameMain.textContent].length);
+    profileGrid.innerHTML = renderProfileGrid(idol);
+    const interactive = language.lang === "both";
+    if (interactive) {
+      catchBox.setAttribute("role", "button");
+      catchBox.setAttribute("tabindex", "0");
+      catchBox.setAttribute("aria-label", "角色台词，点击可切换显示日语原文");
+    } else {
+      catchBox.removeAttribute("role");
+      catchBox.removeAttribute("tabindex");
+      catchBox.removeAttribute("aria-label");
+      catchBox.classList.remove("show-jp");
+    }
   });
   language.bindSwitch();
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (!preview.hidden) closePreview();
-    else if (!modal.hidden) closeModal();
-  });
 }
 
 initDetail();

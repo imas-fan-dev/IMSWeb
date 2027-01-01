@@ -45,4 +45,6 @@ export * as paths from "./paths.js"
 
 export * as communityContent from "./community-content.js"
 
+export * as koma from "./koma.js"
+
 export * as fudabaMessages from "./fudaba/messages.js"

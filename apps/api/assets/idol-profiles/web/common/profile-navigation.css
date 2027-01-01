@@ -2,26 +2,119 @@
   position: fixed;
   z-index: 40;
   right: max(16px, calc(env(safe-area-inset-right) + 12px));
-  bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
   display: grid;
-  width: 48px;
-  height: 48px;
   place-items: center;
   padding: 0;
-  border: 1px solid #b9d1e9;
-  border-radius: 50%;
-  color: #123e70;
-  background: #f4f9ff;
-  box-shadow: 0 4px 16px rgb(10 29 61 / 24%);
-  font: 700 26px/1 system-ui, sans-serif;
+  /* Each franchise sets --top-* in its own site.css; these are the defaults. */
+  border: var(--top-border, 1px solid #b9d1e9);
+  border-radius: var(--top-radius, 50%);
+  color: var(--top-ink, #123e70);
+  background: var(--top-bg, #f4f9ff);
+  box-shadow: var(--top-shadow, 0 4px 16px rgb(10 29 61 / 24%));
   cursor: pointer;
+  transition: translate 0.18s ease, filter 0.18s ease, opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.profile-back-top:hover { background: #e4f0fe; }
+.profile-back-top {
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+  width: 48px;
+  height: 48px;
+  font: 700 26px/1 system-ui, sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: only light !important;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark !important;
+}
+
+/* 主题按钮放在各页的语言开关里（见 profile-navigation.js），外观跟着那一排按钮走 */
+.profile-theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.profile-theme-toggle::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 24%;
+  bottom: 24%;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.profile-theme-toggle__icon {
+  font-family: system-ui, "Segoe UI Symbol", sans-serif;
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+@media (max-width: 900px) {
+  .profile-theme-toggle__label { display: none; }
+}
+
+.profile-back-top:hover { translate: 0 -2px; filter: brightness(1.06); }
 .profile-back-top:focus-visible { outline: 2px solid #4392da; outline-offset: 3px; }
 .profile-back-top[hidden] { display: none; }
+
+/* 手机上往下读时回顶按钮也让开，往回滚或到页底再出现 */
+@media (max-width: 900px) {
+  .profile-back-top[data-tucked]:not(:focus-visible) {
+    opacity: 0;
+    translate: 0 12px;
+    pointer-events: none;
+  }
+}
+
+/* 深色手机打开页面时，主题脚本跑起来之前先不露出白底 */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) { background: #12141c; }
+  html:not([data-theme]) body { opacity: 0; }
+}
+
+:root[data-theme="dark"] .profile-back-top {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #eef3fb;
+  background: rgba(18, 26, 38, 0.88);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
 
 /* vα-liv already has a TOP link in its desktop rail. */
 @media (min-width: 1051px) {
   .idol-page .profile-back-top { display: none; }
+}
+
+/* The fixed language switch (and the tools beside it) would cover the text it
+   floats over: it steps aside while reading down and returns on scrolling up
+   or near the top. SideM keeps its own solid header bar. */
+.lang-switch,
+.top__tools,
+.detail-page .detail-header {
+  transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s;
+}
+
+[data-tools-tucked] .lang-switch:not(.detail-nav *, .top__tools *, .detail-header *, :has(:focus-visible)),
+[data-tools-tucked] .top__tools:not(:has(:focus-visible)),
+[data-tools-tucked] .detail-page .detail-header:not(:has(:focus-visible)) {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -14px;
+  transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-switch,
+  .top__tools,
+  .detail-page .detail-header,
+  .profile-back-top { transition: none !important; }
 }

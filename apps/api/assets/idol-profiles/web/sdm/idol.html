@@ -3,21 +3,22 @@
   <head>
     <meta charset="UTF-8">
 <meta name="google" content="notranslate">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
       content="THE IDOLM@STER SideM 偶像资料。"
     >
     <title>SideM Idol Profile</title>
-    <link rel="stylesheet" href="/web/sdm/site.css?v=20261207-fx4">
-    <link rel="stylesheet" href="/web/common/profile-navigation.css?v=1">
-    <script src="/web/common/profile-navigation.js?v=1" defer></script>
-    <script src="/web/common/archive.js?v=20261214c" defer></script>
-    <script src="/web/sdm/app.js?v=20261214b" defer></script>
+    <link rel="stylesheet" href="/web/sdm/site.css?v=20261230g">
+    <link rel="stylesheet" href="/web/common/profile-navigation.css?v=20261230g">
+    <script src="/web/common/profile-navigation.js?v=20261231a" defer></script>
+    <script src="/web/common/archive.js?v=20261227b" defer></script>
+    <script src="/web/sdm/app.js?v=20261227b" defer></script>
   </head>
   <body class="detail-page">
     <header class="detail-nav">
-      <a class="detail-nav-list" href="/" data-info-home-link title="返回交流站主页">
+      <a class="detail-nav-list" href="/?tab=sdm" data-archive-home-link title="回到偶像个人档案">
         <span>315</span>
         <strong>HOME</strong>
       </a>
@@ -31,13 +32,13 @@
     <div class="sdm-decor" aria-hidden="true"><span class="sdm-decor__glow"></span><span class="sdm-decor__band"></span><span class="sdm-decor__mark">315</span></div>
     <main class="idol-detail" id="idol-detail">
       <p class="back-name" aria-hidden="true">
-        <img id="name-background" src="" alt="">
+        <img id="name-background" alt="">
       </p>
 
       <div class="fixed-visual">
         <picture class="character character-close is-visible">
-          <source id="character-mobile" media="(max-width: 766px)" srcset="">
-          <img id="character-pc" src="" alt="" decoding="async" fetchpriority="high">
+          <source id="character-mobile" media="(max-width: 766px)">
+          <img id="character-pc" alt="" decoding="async" fetchpriority="high">
         </picture>
 
         <p class="character character-full">
@@ -57,12 +58,12 @@
         >
           <img
             class="view-toggle-close"
-            src="/images/sdm/official/view-close.png"
+            src="/images/sdm/official/view-close.png.webp"
             alt=""
           >
           <img
             class="view-toggle-full"
-            src="/images/sdm/official/view-full.png"
+            src="/images/sdm/official/view-full.png.webp"
             alt=""
           >
         </button>
@@ -92,8 +93,8 @@
             </div>
           </header>
           <div class="detail-actions">
-            <a class="moegirl-link" id="story-link">偶像剧情</a>
-            <a class="moegirl-link" id="info-home-link">返回资讯站主页</a>
+            <a class="moegirl-link" id="story-link" hidden>偶像剧情</a>
+            <a class="moegirl-link" id="info-home-link">返回资讯站</a>
             <a class="moegirl-link" id="moegirl-link" href="#" target="_blank" rel="noopener noreferrer">
               萌娘百科个人页
             </a>
