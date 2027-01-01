@@ -16,7 +16,8 @@ const RASTER_SUFFIX = /\.(png|jpe?g)$/i;
 
 /**
  * `/idols/images/*`：从主站对象存储读取 `idol-profiles/` 下的图片。
- * `.png/.jpg/.jpeg` 未命中时回退到同名 `.webp`。
+ * 图片已统一转成 WebP，资料里仍登记旧的 `.png/.jpg/.jpeg` 名，所以先取 WebP，
+ * 省掉每张图一次落空的存储查询。
  */
 export function createHandleServeProfileImage<E extends Env>(resolve: IdolProfileServicesResolver<E>) {
     return async (context: Context<E>): Promise<Response> => {
@@ -26,7 +27,7 @@ export function createHandleServeProfileImage<E extends Env>(resolve: IdolProfil
         const storage = (await resolve(context)).storage;
         if (!storage) return context.text("Not Found", 404);
         const candidates = RASTER_SUFFIX.test(relative)
-            ? [relative, relative.replace(RASTER_SUFFIX, ".webp")]
+            ? [`${relative}.webp`, relative.replace(RASTER_SUFFIX, ".webp"), relative]
             : [relative];
         for (const candidate of candidates) {
             const object = await storage.get(storageKeyForImage(candidate));

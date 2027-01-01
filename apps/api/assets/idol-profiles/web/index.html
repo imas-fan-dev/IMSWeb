@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>偶像个人档案 · 偶像大师交流站</title>
+  <link rel="icon" type="image/png" href="/images/common/favicon.png">
+  <link rel="stylesheet" href="/web/home/site.css?v=20261231c">
+</head>
+<body data-franchise="765" data-lang="cn">
+  <div class="bg-canvas" aria-hidden="true"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="home-back" href="/" data-info-home-link aria-label="返回资讯站">
+          <span class="home-back-arrow" aria-hidden="true">←</span>
+          <span class="home-back-label">返回资讯站</span>
+        </a>
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-title">偶像个人档案</span>
+          <span class="brand-sub">IDOL ARCHIVE</span>
+        </div>
+      </div>
+
+      <div class="topbar-search" id="topbarSearch" role="search">
+        <label class="sr-only" for="searchInput">搜索偶像姓名、读音、罗马音、声优或组合</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="搜名字 / 假名 / 罗马音 / 声优 / 组合…"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button type="button" class="search-scope-btn" id="searchScopeBtn" title="切换搜索范围：全站或当前企划">全站</button>
+        <button type="button" class="search-clear-btn" id="searchClearBtn" hidden aria-label="清空搜索">×</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="mobile-search-toggle"
+          id="mobileSearchToggle"
+          aria-expanded="false"
+          aria-controls="topbarSearch"
+          aria-label="展开或收起搜索框"
+        >⌕</button>
+        <button type="button" class="action-btn random-btn" id="randomBtn" aria-label="随机偶像">
+          <span class="random-spark" aria-hidden="true">✦</span>
+          <span class="random-label">随机</span><span class="random-label-full">偶像</span>
+        </button>
+        <button
+          type="button"
+          class="action-btn theme-btn"
+          id="themeToggleBtn"
+          aria-pressed="false"
+          aria-label="主题：跟随系统"
+          title="主题：跟随系统"
+        ><span aria-hidden="true">◐&#xFE0E;</span><span class="theme-label">自动</span></button>
+        <div class="lang-toggle" role="group" aria-label="显示语言">
+          <button type="button" class="lang-btn" data-lang-choice="cn" aria-pressed="true">中</button>
+          <button type="button" class="lang-btn" data-lang-choice="jp" aria-pressed="false">日</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="franchise-bar" aria-label="企划切换">
+      <div class="franchise-track" id="franchiseTabs" role="tablist"></div>
+    </nav>
+  </header>
+
+  <main class="page-main" id="pageMain">
+    <section class="franchise-hero" id="franchiseHero">
+      <div class="hero-deco" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-copy" aria-live="polite">
+          <h1 class="hero-title" id="heroTitle">偶像个人档案</h1>
+        </div>
+        <div class="birthday-strip" id="birthdayStrip" role="group" aria-label="今日寿星" hidden>
+          <p class="birthday-head">
+            <span aria-hidden="true">🎂</span>
+            <span class="birthday-label">今日寿星</span>
+            <span class="birthday-date" id="birthdayDateText"></span>
+          </p>
+          <div class="birthday-list" id="birthdayList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="filter-bar" id="filterBar" aria-label="筛选条件">
+      <div class="filter-chips" id="filterChips"></div>
+      <div class="filter-extras" id="filterExtras">
+        <button
+          type="button"
+          id="cgVoicedToggle"
+          class="voiced-toggle-btn"
+          hidden
+          aria-pressed="true"
+        >展示未付声</button>
+        <label class="month-select-wrap" id="monthSelectWrap" hidden>
+          <span class="month-label">生日月</span>
+          <select id="monthSelect" class="month-select">
+            <option value="">全部月</option>
+            <option value="1">1 月</option>
+            <option value="2">2 月</option>
+            <option value="3">3 月</option>
+            <option value="4">4 月</option>
+            <option value="5">5 月</option>
+            <option value="6">6 月</option>
+            <option value="7">7 月</option>
+            <option value="8">8 月</option>
+            <option value="9">9 月</option>
+            <option value="10">10 月</option>
+            <option value="11">11 月</option>
+            <option value="12">12 月</option>
+          </select>
+        </label>
+        <p class="result-count" id="resultCount" role="status"></p>
+      </div>
+    </section>
+
+    <section class="directory-wrap" aria-label="偶像名录">
+      <div class="status-banner" id="statusBanner" role="status">正在读取全部偶像档案…</div>
+      <div class="idol-list" id="idolGrid"></div>
+    </section>
+  </main>
+
+  <button type="button" class="back-top-btn" id="backTopBtn" hidden aria-label="回到顶部">↑</button>
+
+  <dialog class="encounter-dialog" id="encounterDialog" aria-labelledby="encounterName">
+    <div class="encounter-shell" id="encounterShell">
+      <div class="encounter-glow" aria-hidden="true"></div>
+      <div class="encounter-top">
+        <div class="encounter-mode-group" role="group" aria-label="随机范围">
+          <button type="button" class="encounter-mode-btn" data-random-scope="all" aria-pressed="true">全站随机</button>
+          <button type="button" class="encounter-mode-btn" data-random-scope="other" aria-pressed="false">其他企划</button>
+          <button type="button" class="encounter-mode-btn" data-random-scope="current" aria-pressed="false">当前企划</button>
+        </div>
+        <button type="button" class="encounter-close" id="encounterClose" aria-label="关闭窗口">×</button>
+      </div>
+      <div class="encounter-body" id="encounterBody"></div>
+      <div class="encounter-footer">
+        <button type="button" class="encounter-reroll" id="encounterReroll">✦ 再随机一位</button>
+        <div class="encounter-links" id="encounterLinks"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/web/home/app.js?v=20261231a" defer></script>
+</body>
+</html>

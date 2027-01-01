@@ -10,17 +10,26 @@ import { WikiTransformedImage } from "~/components/shared/wiki-transformed-image
 import { Button, buttonVariants } from "~/components/ui/button"
 import { Skeleton } from "~/components/ui/skeleton"
 import { cn } from "~/lib/utils"
-import { safeWikiColor } from "~/pages/wiki/wiki-model"
+import {
+  idolProfileHomeUrl,
+  idolProfileUrl,
+  safeWikiColor,
+} from "~/pages/wiki/wiki-model"
 import { getWikiRandomIdol, isApiError } from "~/lib/api"
 import type { WikiRandomIdol } from "~/lib/api"
 import { NavigationLink } from "~/components/navigation/navigation-link"
 
-function idolStoryHref(idol: NonNullable<WikiRandomIdol["idol"]>) {
+function randomIdolProfileHref(idol: NonNullable<WikiRandomIdol["idol"]>) {
+  const origin = import.meta.env.VITE_IMS_IDOL_PROFILE_ORIGIN
   return (
-    "/story?agency=" +
-    encodeURIComponent(idol.agency.name) +
-    "&idol=" +
-    encodeURIComponent(idol.name)
+    idolProfileUrl(
+      origin,
+      idol.agency.code || idol.agency.name,
+      "idol",
+      idol.name
+    ) ??
+    idolProfileUrl(origin, idol.agency.name, "idol", idol.name) ??
+    idolProfileHomeUrl(origin)
   )
 }
 
@@ -63,7 +72,7 @@ export function RandomIdol() {
             随机担当
           </h2>
           <p className="mt-4 max-w-xl text-sm/6 text-muted-foreground">
-            从剧情站角色档案中邂逅一位新的担当。
+            邂逅一位新的担当，前往偶像个人介绍了解她的档案。
           </p>
         </div>
 
@@ -170,10 +179,10 @@ export function RandomIdol() {
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             {selectedIdol ? (
               <NavigationLink
-                to={idolStoryHref(selectedIdol)}
+                href={randomIdolProfileHref(selectedIdol)}
                 className={cn(buttonVariants({ variant: "outline" }), "w-full")}
               >
-                查看剧情档案
+                查看个人介绍
                 <ArrowUpRightIcon data-icon="inline-end" />
               </NavigationLink>
             ) : (

@@ -14,10 +14,13 @@
   --rule: rgba(65, 105, 170, 0.18);
   --idol: #e30f25; /* the idol's colour, set by app.js */
   --idol-soft: rgba(227, 15, 37, 0.14);
+  --idol-ink: #e30f25; /* the same colour, deep enough to read on paper */
+  --on-idol: #fff; /* text on a block of the idol's colour */
   --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-jp: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", var(--font);
   --font-hand: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", "Klee", var(--font);
   --font-latin: "Avenir Next", "Futura", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
 }
 
 *,
@@ -42,7 +45,7 @@ img { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--idol); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--idol-ink); outline-offset: 3px; }
 
 [lang="ja"] { font-family: var(--font-jp); word-break: auto-phrase; }
 
@@ -278,7 +281,7 @@ button { font: inherit; color: inherit; }
   margin: 0;
   padding: 10px 18px 10px 28px;
   background: var(--idol);
-  color: #fff;
+  color: var(--on-idol);
   font-family: var(--font-latin);
   font-size: 11px;
   font-weight: 800;
@@ -305,7 +308,7 @@ button { font: inherit; color: inherit; }
 
 .id-card__eng {
   margin: 0;
-  color: var(--idol);
+  color: var(--idol-ink);
   font-family: var(--font-latin);
   font-size: 12px;
   font-weight: 800;
@@ -417,7 +420,7 @@ button { font: inherit; color: inherit; }
 .datum dt {
   flex-shrink: 0;
   min-width: 3.5em;
-  color: var(--idol);
+  color: var(--idol-ink);
   font-size: 13px;
   font-weight: 700;
   line-height: var(--row);
@@ -455,7 +458,7 @@ button { font: inherit; color: inherit; }
 
 .tab:hover { transform: translateY(-2px); }
 
-.tab.is-primary { background: var(--idol); color: #fff; box-shadow: 0 6px 10px -8px rgba(60, 40, 20, 0.6); }
+.tab.is-primary { background: var(--idol); color: var(--on-idol); box-shadow: 0 6px 10px -8px rgba(60, 40, 20, 0.6); }
 
 .status { margin: 0; padding: 0 16px 24px; text-align: center; color: var(--muted); }
 
@@ -508,7 +511,7 @@ button { font: inherit; color: inherit; }
 /* Phones: one page after another                                     */
 /* ------------------------------------------------------------------ */
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .planner { grid-template-columns: minmax(0, 1fr); width: calc(100% - 20px); }
 
   .spiral {
@@ -525,8 +528,10 @@ button { font: inherit; color: inherit; }
 
   .snap { width: min(100%, 330px); }
 
-  .top__brand { max-width: calc(100% - 132px); font-size: 11px; letter-spacing: 0.14em; }
+  .top__brand { max-width: calc(100% - 166px); font-size: 11px; letter-spacing: 0.14em; }
   .top__mark { flex: 0 0 14px; }
+  .top__brand { letter-spacing: 0.1em; }
+  .lang-switch button { min-width: 32px; padding: 0 8px; }
 
   .id-card__no { position: static; grid-column: 1 / -1; justify-self: end; margin: -6px 0 0; font-size: 22px; }
 
@@ -668,7 +673,7 @@ body {
   border: 3px solid #fff;
   border-radius: 999px;
   background: var(--idol);
-  color: #fff;
+  color: var(--on-idol);
   font-size: 13px;
   letter-spacing: 0.12em;
   transform: rotate(-14deg);
@@ -740,7 +745,7 @@ body {
 .tab { border-radius: 999px; }
 .tab.is-primary { box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--idol), 0 8px 14px -8px rgba(60, 40, 20, 0.6); }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .planner { box-shadow: 0 0 0 8px color-mix(in srgb, var(--idol) 85%, #000), 0 30px 40px -26px rgba(60, 30, 20, 0.6); }
   .planner::before { inset: -4px; }
   .strap { right: -12px; width: 16px; }
@@ -766,10 +771,18 @@ body {
   .id-card__body { grid-template-columns: auto minmax(0, 1fr); }
   .id-card__marks { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (orientation: portrait) {
   .planner { width: calc(100% - 40px); }
   .snap { width: min(90%, 330px); }
 }
+@media (min-width: 600px) and (orientation: portrait) {
+  .planner { width: min(calc(100% - 48px), 920px); margin-bottom: 48px; }
+  .page.is-left { padding: 40px 48px 36px 76px; }
+  .page.is-right { padding: 38px 48px 52px; }
+  .snap { width: min(76%, 460px); }
+  .data { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (min-width: 1600px) {
   .page { padding-inline: clamp(48px, 3vw, 104px); }
   .memo, .data { --row: clamp(32px, 2vw, 60px); }
@@ -784,9 +797,9 @@ body {
   width: fit-content;
   margin: 8px 0 0;
   padding: 2px 10px;
-  border: 1.5px solid var(--idol);
+  border: 1.5px solid var(--idol-ink);
   border-radius: 4px;
-  color: var(--idol);
+  color: var(--idol-ink);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -872,4 +885,173 @@ body {
 @keyframes gk-stamp-in {
   from { opacity: 0; transform: translate(-50%, -50%) rotate(var(--h-rot, -10deg)) scale(1.7); }
   to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--h-rot, -10deg)) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-hanamaru { animation: none; }
+}
+
+/* 回到顶部按钮：用本页自己的材质 */
+body {
+  --top-border: 3px solid #fff;
+  --top-ink: var(--on-idol);
+  --top-bg: var(--idol);
+  --top-shadow: 0 6px 14px -4px rgba(60, 40, 20, 0.55);
+}
+
+
+/* ================================================================== */
+/* Dark mode: Hatsuboshi Night Planner (深夜学园手账 · 全元素高对比精修) */
+/* ================================================================== */
+:root[data-theme="dark"] {
+  --ink: #f2eef8;
+  --muted: #bbb4c8;
+  --paper: #1e1d27;
+  --desk: #121118;
+  --rule: rgba(154, 182, 232, 0.14);
+  --idol-ink: color-mix(in srgb, var(--idol) 58%, #ffffff);
+  --idol-soft: color-mix(in srgb, var(--idol) 28%, #262332);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--idol) 12%, transparent) 50%, transparent 50%) 0 0 / 44px 44px,
+    linear-gradient(0deg, color-mix(in srgb, var(--idol) 12%, transparent) 50%, transparent 50%) 0 0 / 44px 44px,
+    var(--desk);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .page,
+:root[data-theme="dark"] .page.is-right {
+  background-color: var(--paper);
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 活页装订孔：由刺眼亮白改为暗金属质感 */
+:root[data-theme="dark"] .spiral {
+  background:
+    radial-gradient(circle at 50% 50%, #3a3748 0 5px, transparent 5.5px) center top / 34px 32px repeat-y,
+    linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45) 50%, rgba(0, 0, 0, 0.25));
+}
+:root[data-theme="dark"] .spiral::before {
+  background: radial-gradient(ellipse 13px 5px at 50% 50%, transparent 0 9px, #68627a 9.5px 11px, transparent 11.5px) center 2px / 22px 32px repeat-y;
+}
+@media (max-width: 860px), (orientation: portrait) {
+  :root[data-theme="dark"] .spiral {
+    background:
+      radial-gradient(circle at 50% 50%, #3a3748 0 5px, transparent 5.5px) left center / 32px 30px repeat-x,
+      linear-gradient(180deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45) 50%, rgba(0, 0, 0, 0.25));
+  }
+}
+
+/* 拍立得相框与背后叠放相纸：温润深炭相纸，不再一大块刺眼纯白 */
+:root[data-theme="dark"] .snap {
+  background: #282534;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 28px -14px rgba(0, 0, 0, 0.78);
+}
+:root[data-theme="dark"] .snap::before {
+  background: #211e2b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 10px 22px -12px rgba(0, 0, 0, 0.72);
+}
+:root[data-theme="dark"] .snap__caption {
+  color: #dfd9ec;
+}
+:root[data-theme="dark"] .tape {
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--idol) 46%, #2a2636) 0 8px, rgba(255, 255, 255, 0.14) 8px 16px), rgba(38, 34, 52, 0.6);
+  opacity: 0.9;
+}
+
+/* 台词便签条：保留三色纸张层次，正文与日文副文均清晰高对比 */
+:root[data-theme="dark"] .note {
+  background: #3a321e;
+  color: #fff6dc;
+  border: 1px solid rgba(255, 230, 150, 0.24);
+  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.78);
+}
+:root[data-theme="dark"] .note:nth-child(3n + 2) {
+  background: #3d2431;
+  color: #ffe8f0;
+  border-color: rgba(255, 178, 206, 0.24);
+}
+:root[data-theme="dark"] .note:nth-child(3n) {
+  background: #1f3145;
+  color: #e4f3ff;
+  border-color: rgba(154, 212, 255, 0.24);
+}
+:root[data-theme="dark"] .note .t-sub {
+  color: rgba(248, 244, 255, 0.76);
+}
+
+/* 学生证：用完整 background 覆盖原白色渐变，彻底消除白底白字 */
+:root[data-theme="dark"] .id-card {
+  background:
+    linear-gradient(90deg, var(--idol) 0 10px, transparent 10px),
+    linear-gradient(160deg, #2a2736, #1f1d2a);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 16px 28px -16px rgba(0, 0, 0, 0.8);
+}
+:root[data-theme="dark"] .id-card__photo {
+  background: #2e2b3b;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="dark"] .id-card__name {
+  color: #f8f6fc;
+}
+:root[data-theme="dark"] .id-card__jp {
+  color: #c5bed4;
+}
+:root[data-theme="dark"] .id-card__cv {
+  color: #f0ecf8;
+}
+:root[data-theme="dark"] .id-card__cv b {
+  background: var(--idol);
+  color: var(--on-idol);
+}
+:root[data-theme="dark"] .id-card__eng { color: color-mix(in srgb, var(--idol) 55%, #fff); }
+
+:root[data-theme="dark"] .id-card__no {
+  color: rgba(255, 255, 255, 0.34);
+}
+:root[data-theme="dark"] .stamp {
+  mix-blend-mode: normal;
+  border-color: rgba(255, 118, 130, 0.72);
+  color: rgba(255, 128, 140, 0.85);
+}
+
+:root[data-theme="dark"] .snap__photo {
+  background: #282633;
+}
+
+:root[data-theme="dark"] .lang-switch,
+:root[data-theme="dark"] .tab {
+  background: rgba(28, 26, 38, 0.92);
+  color: #efeaf6;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 6px 12px -8px rgba(0, 0, 0, 0.7);
+}
+:root[data-theme="dark"] .tab.is-primary {
+  background: var(--idol);
+  color: var(--on-idol);
+  box-shadow: 0 0 0 3px #1e1d27, 0 0 0 4px var(--idol), 0 8px 16px -8px rgba(0, 0, 0, 0.75);
+}
+
+:root[data-theme="dark"] .lang-switch button:not([aria-pressed="true"]) {
+  color: #d7d0e2;
+}
+
+:root[data-theme="dark"] .data {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .memo-title span {
+  background: linear-gradient(100deg, transparent 2%, color-mix(in srgb, var(--idol) 40%, #262332) 4%, color-mix(in srgb, var(--idol) 34%, #262332) 94%, transparent 97%) 0 62% / 100% 52% no-repeat;
+  color: #f6f3fb;
+}
+
+:root[data-theme="dark"] .lightbox__btn {
+  background: #262432;
+  color: #f4f1f8;
 }

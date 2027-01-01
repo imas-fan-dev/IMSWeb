@@ -17,6 +17,25 @@ export interface WebpConversionOptions extends ImageInputOptions {
     maxOutputPixels?: number;
 }
 
+export interface ImageRegion {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
+export interface WebpRenderOptions extends ImageInputOptions {
+    width: number;
+    quality: number;
+    region?: ImageRegion;
+}
+
+export interface RenderedWebp {
+    body: Uint8Array;
+    width: number;
+    height: number;
+}
+
 export class ImagePixelLimitError extends Error {
     constructor(readonly maxPixels: number) {
         super(`Input image exceeds ${maxPixels} pixel limit`);
@@ -58,6 +77,13 @@ export interface ImageProcessor {
         width: number,
         options?: ImageInputOptions
     ): Promise<Uint8Array>;
+    /**
+     * Puts the artwork on a white background, optionally cuts out `region`,
+     * scales it to at most `width` and reports the resulting size. Optional so
+     * lightweight stand-ins keep working; callers refuse the upload when it is
+     * missing.
+     */
+    renderWebp?(body: Uint8Array, options: WebpRenderOptions): Promise<RenderedWebp>;
     /**
      * Turns the artwork by a multiple of 90 degrees and re-encodes it. Optional
      * so lightweight stand-ins keep working; callers refuse the operation when

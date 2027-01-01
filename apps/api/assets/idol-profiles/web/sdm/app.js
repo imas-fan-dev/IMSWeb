@@ -1,4 +1,4 @@
-const { columnize, createLanguage, isBirthdayToday, queryParam, renderVerticalText, requestJson, setOutboundLink } = window.IdolArchive;
+const { columnize, createLanguage, infoHomeUrl, isBirthdayToday, queryParam, renderVerticalText, requestJson, safeUrl, setOutboundLink } = window.IdolArchive;
 
 const language = createLanguage({ storageKey: "sdm-profile-lang" });
 
@@ -14,7 +14,13 @@ function setText(selector, value) {
 
 function setImage(selector, src, alt = "") {
   const image = document.querySelector(selector);
-  image.src = src || "";
+  if (src) {
+    image.src = src;
+    image.hidden = false;
+  } else {
+    image.removeAttribute("src");
+    image.hidden = true;
+  }
   image.alt = alt;
 }
 
@@ -94,7 +100,9 @@ function applyIdol(idol) {
   document.title = `${displayName} | SideM 偶像资料`;
   setImage("#name-background", idol.image_name);
   setImage("#character-pc", idol.image_up, displayName);
-  document.querySelector("#character-mobile").srcset = idol.image_mobile;
+  const mobileSource = document.querySelector("#character-mobile");
+  if (idol.image_mobile) mobileSource.srcset = idol.image_mobile;
+  else mobileSource.removeAttribute("srcset");
   // The full-body image only loads when the visitor switches to it.
   const full = document.querySelector("#character-full");
   full.dataset.src = idol.image_full || "";
@@ -106,7 +114,6 @@ function applyIdol(idol) {
   setText("#idol-introduction-jp", normalizeJapanese(idol.introduction));
   setText("#idol-introduction-cn", idol.introduction_cn || idol.introduction);
   setText("#idol-reading", idol.name_romaji);
-  setText("#idol-cv", idol.cv_cn || idol.cv);
 
   const steps = careerSteps(idol.introduction_cn, idol.introduction);
   setText("#name-ghost", idol.name_romaji);
@@ -137,12 +144,15 @@ function applyIdol(idol) {
   }
 
   // 对照 / 中 / 日: the layout stays; only which language shows changes.
+  const cvEl = document.querySelector("#idol-cv");
   language.bindCustom(() => {
     document.body.dataset.lang = language.lang;
     renderCareer(steps, language.lang);
     typeTag.textContent = language.pick(idol.category_cn, idol.category);
     const jp = language.lang === "jp";
     setText("#idol-name", jp ? idol.name || displayName : displayName);
+    cvEl.textContent = language.pick(idol.cv_cn, idol.cv);
+    cvEl.lang = jp && idol.cv ? "ja" : "zh-CN";
     for (const [selector, key] of [
       ["#idol-age", "age"],
       ["#idol-blood", "blood_type"],
@@ -167,7 +177,7 @@ function applyIdol(idol) {
   } else {
     storyLink.hidden = true;
   }
-  setOutboundLink(document.querySelector("#info-home-link"), idol.info_home_url || "/");
+  setOutboundLink(document.querySelector("#info-home-link"), idol.info_home_url || infoHomeUrl());
   // 秋月涼 also has a page for his Dearly Stars days at 876 PRODUCTION.
   if (idol.idol_id === "ryo") {
     const era = document.createElement("a");
@@ -176,10 +186,12 @@ function applyIdol(idol) {
     era.textContent = "876 时期个人介绍";
     document.querySelector(".detail-actions").append(era);
   }
-  if (idol.moegirl_url) {
-    moegirlLink.href = idol.moegirl_url;
+  const moegirlUrl = safeUrl(idol.moegirl_url);
+  if (moegirlUrl) {
+    moegirlLink.href = moegirlUrl;
     moegirlLink.hidden = false;
   } else {
+    moegirlLink.removeAttribute("href");
     moegirlLink.hidden = true;
   }
 
@@ -226,7 +238,7 @@ async function loadIdol() {
   try {
     const idol = await requestJson(`/sdm/api/idol?id=${encodeURIComponent(idolId)}`);
     applyIdol(idol);
-    window.IdolArchive.announce({ page: "sdm", idolId, name: idol.name_cn || "", data: idol });
+    window.IdolArchive.announce({ page: "sdm", idolId: idol.idol_id || idolId, name: idol.name_cn || "", data: idol });
   } catch (error) {
     console.error(error);
     detail.hidden = true;
@@ -250,6 +262,6 @@ loadIdol();
       entry.target.classList.add("is-in");
       watcher.unobserve(entry.target);
     }
-  }, { threshold: 0.45 });
+  }, { threshold: 0.05 });
   targets.forEach((target) => watcher.observe(target));
 })();

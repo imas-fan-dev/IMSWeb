@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 
 import { installFetchMock } from "@/tests/unit/support/api-client"
 import { ActivityHighlights } from "~/pages/home/components/activity-highlights"
+import { PortalDirectory } from "~/pages/home/components/home-navigation"
 import { RandomIdol } from "~/pages/home/components/random-idol"
 import { SiteSupport } from "~/pages/home/components/site-support"
 import { HomepageLinksProvider } from "~/pages/home/hooks/use-homepage-links"
@@ -92,7 +93,8 @@ function randomIdolPayload(
 
 function stubInformation(
   cards: unknown[],
-  randomIdols: unknown[] = [randomIdolPayload()]
+  randomIdols: unknown[] = [randomIdolPayload()],
+  navigation: unknown[] = []
 ) {
   let randomRequest = 0
   const fetchMock = installFetchMock(async (input: RequestInfo | URL) => {
@@ -102,7 +104,7 @@ function stubInformation(
       url.pathname === "/api/wiki/random_idol"
         ? randomIdols[Math.min(randomRequest++, randomIdols.length - 1)]
         : url.pathname === "/api/homepage-links"
-          ? homepageLinks
+          ? { sections: { ...homepageLinks.sections, navigation } }
           : url.pathname === "/api/community-posts/spotlight"
             ? { items: cards }
             : { cards: [] }
@@ -239,12 +241,12 @@ describe("home supporting sections", () => {
       objectPosition: "50% 50%",
     })
     expect(
-      screen.getByText("从剧情站角色档案中邂逅一位新的担当。")
+      screen.getByText("邂逅一位新的担当，前往偶像个人介绍了解她的档案。")
     ).toBeVisible()
     expect(screen.queryByText(/剧情站收录/)).not.toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "查看剧情档案" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "查看个人介绍" })).toHaveAttribute(
       "href",
-      "/story?agency=765PRO&idol=%E5%A4%A9%E6%B5%B7%E6%98%A5%E9%A6%99"
+      "/idols/profile?agency=765&idol=%E5%A4%A9%E6%B5%B7%E6%98%A5%E9%A6%99"
     )
 
     await user.click(screen.getByRole("button", { name: "随机选择" }))
@@ -257,9 +259,9 @@ describe("home supporting sections", () => {
     expect(
       screen.getByTestId("random-idol-agency-marker").querySelector("img")
     ).toHaveAttribute("src", "/icon/agencies/6.webp")
-    expect(screen.getByRole("link", { name: "查看剧情档案" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "查看个人介绍" })).toHaveAttribute(
       "href",
-      "/story?agency=%E9%97%AA%E8%80%80%E8%89%B2%E5%BD%A9&idol=%E6%A8%B1%E6%9C%A8%E7%9C%9F%E4%B9%83"
+      "/idols/profile?agency=sc&idol=%E6%A8%B1%E6%9C%A8%E7%9C%9F%E4%B9%83"
     )
     expect(
       fetchMock.mock.calls.filter(([input]) => {
@@ -270,5 +272,55 @@ describe("home supporting sections", () => {
         )
       })
     ).toHaveLength(2)
+  })
+
+  it("includes idol profiles and four-panel comic links in the portal directory without duplicates", async () => {
+    stubInformation([])
+    render(
+      <MemoryRouter>
+        <HomepageLinksProvider>
+          <PortalDirectory />
+        </HomepageLinksProvider>
+      </MemoryRouter>
+    )
+
+    const profileLink = await screen.findByRole("link", {
+      name: /偶像个人介绍/,
+    })
+    expect(profileLink).toHaveAttribute("href", "/idols/")
+    const komaLink = screen.getByRole("link", { name: /四格漫画/ })
+    expect(komaLink).toHaveAttribute("href", "/koma/")
+  })
+
+  it("adds only the portal entries that staff have not configured", async () => {
+    const link = (id: string, title: string, href: string) => ({
+      id,
+      section: "navigation",
+      title,
+      description: title,
+      href,
+      icon: "external-link",
+      accent: "info",
+      displayOrder: 0,
+    })
+    stubInformation([], undefined, [
+      link("nav-1", "官方网站", "https://idolmaster-official.jp/"),
+      link("nav-2", "四格站", "https://www.example.test/koma/"),
+    ])
+    render(
+      <MemoryRouter>
+        <HomepageLinksProvider>
+          <PortalDirectory />
+        </HomepageLinksProvider>
+      </MemoryRouter>
+    )
+
+    expect(
+      await screen.findByRole("link", { name: /偶像个人介绍/ })
+    ).toHaveAttribute("href", "/idols/")
+    expect(screen.getByRole("link", { name: /四格站/ })).toBeVisible()
+    expect(
+      screen.queryByRole("link", { name: /四格漫画/ })
+    ).not.toBeInTheDocument()
   })
 })

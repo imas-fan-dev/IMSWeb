@@ -1,4 +1,4 @@
-const { attachSwipe, columnize, createLanguage, escapeHtml, formatVerticalHtml, isBirthdayToday, outboundLinkAttributes, queryParam, requestJson } = window.IdolArchive;
+const { attachSwipe, columnize, createLanguage, createLightbox, escapeHtml, formatVerticalHtml, infoHomeUrl, isBirthdayToday, outboundLinkAttributes, queryParam, requestJson, safeUrl } = window.IdolArchive;
 
 const language = createLanguage({ storageKey: "sc-profile-lang" });
 /* Vertical lines: even columns broken after punctuation, so no column is
@@ -57,11 +57,18 @@ function galleryItems(items, displayName) {
 
 function officialMainImages(idol) {
   const pcItems = Array.isArray(idol.official_main_pc_images)
-    ? idol.official_main_pc_images.filter((item) => item.path)
+    ? idol.official_main_pc_images.filter((item) => item?.path)
     : [];
   const mobileItems = Array.isArray(idol.official_main_images)
-    ? idol.official_main_images.filter((item) => item.path)
+    ? idol.official_main_images.filter((item) => item?.path)
     : [];
+
+  if (!pcItems.length) {
+    return mobileItems.map((item) => ({
+      ...item,
+      mobilePath: item.path,
+    }));
+  }
 
   return pcItems.map((item, index) => ({
     ...item,
@@ -127,11 +134,15 @@ function renderProfile(idol) {
   const cards = Array.isArray(idol.official_cards)
     ? idol.official_cards.filter((item) => item.path)
     : [];
+  const safeColor = /^#[0-9a-f]{3,8}$/i.test(String(idol.idol_color || "").trim())
+    ? String(idol.idol_color).trim()
+    : "#2b9ac8";
+  const moegirlUrl = safeUrl(idol.moegirl_url);
   document.title = `${displayName} | SHINY COLORS`;
-  document.documentElement.style.setProperty("--idol-color", idol.idol_color);
+  document.documentElement.style.setProperty("--idol-color", safeColor);
 
   profileRoot.innerHTML = `
-    <article class="official-idol-detail" style="--unit-color:${escapeHtml(idol.idol_color)}">
+    <article class="official-idol-detail" style="--unit-color:${escapeHtml(safeColor)}">
       <section class="official-hero">
         <div class="official-sky" aria-hidden="true">
           <span class="official-sky__feather official-sky__feather--a"></span>
@@ -178,7 +189,7 @@ function renderProfile(idol) {
         </div>
 
         <div class="official-profile">
-          <img class="official-profile__ghost" src="${escapeHtml(bgImages[defaultVisual]?.path || "")}" alt="" aria-hidden="true">
+          ${bgImages[defaultVisual]?.path ? `<img class="official-profile__ghost" src="${escapeHtml(bgImages[defaultVisual].path)}" alt="" aria-hidden="true">` : ""}
           ${unit ? `
             <div class="sc-unit">
               <img class="sc-unit__logo" src="${unitBase}-logo.webp" alt="${escapeHtml(unit.name)}" decoding="async">
@@ -190,7 +201,7 @@ function renderProfile(idol) {
               <span>${escapeHtml(jpName.family)}</span>
               <span>${escapeHtml(jpName.given)}</span>
             </p>
-            <h2>
+            <h2 id="nameMain">
               <span>${escapeHtml(cnName.family)}</span>
               <span>${escapeHtml(cnName.given)}</span>
             </h2>
@@ -198,7 +209,7 @@ function renderProfile(idol) {
           </div>
           <div class="official-cv">
             <span>CV</span>
-            <strong>${escapeHtml(displayCast)}</strong>
+            <strong id="cvText">${escapeHtml(displayCast)}</strong>
           </div>
           <p class="official-summary">
             <span class="summary-jp" lang="ja">${escapeHtml(idol.introduction)}</span>
@@ -207,9 +218,9 @@ function renderProfile(idol) {
           <ul class="official-profile__list" id="profileList"></ul>
           <div class="official-links">
             ${idol.story_url ? `<a class="official-link" ${outboundLinkAttributes(idol.story_url)}>偶像剧情</a>` : ""}
-            <a class="official-link" ${outboundLinkAttributes(idol.info_home_url || "/")}>返回资讯站主页</a>
-            ${idol.moegirl_url ? `
-              <a class="official-link" href="${escapeHtml(idol.moegirl_url)}" target="_blank" rel="noopener noreferrer">
+            <a class="official-link" ${outboundLinkAttributes(idol.info_home_url || infoHomeUrl())}>返回资讯站</a>
+            ${moegirlUrl ? `
+              <a class="official-link" href="${escapeHtml(moegirlUrl)}" target="_blank" rel="noopener noreferrer">
                 萌娘百科个人页
               </a>
             ` : ""}
@@ -234,16 +245,22 @@ function renderProfile(idol) {
       <button class="official-preview__shade" type="button" aria-label="关闭预览"></button>
       <div class="official-preview__panel" role="dialog" aria-modal="true" aria-label="图片预览">
         <button class="official-preview__close" type="button" aria-label="关闭">×</button>
-        <img src="" alt="">
+        <img alt="">
       </div>
     </div>`;
 
   const preview = document.querySelector("#official-preview");
   const previewImg = preview.querySelector("img");
-  const closePreview = () => {
-    preview.hidden = true;
-    previewImg.src = "";
-  };
+  const previewClose = preview.querySelector(".official-preview__close");
+  const lightbox = createLightbox({
+    root: preview,
+    img: previewImg,
+    close: previewClose,
+  });
+  preview.querySelector(".official-preview__shade").addEventListener("click", () => {
+    previewClose.click();
+  });
+  const previewItems = cards.map((item) => ({ src: item.path, alt: displayName }));
   const galleryTrack = document.querySelector("[data-gallery-track]");
   const gallerySlides = Array.from(document.querySelectorAll("[data-gallery-slide]"));
   const galleryPrev = document.querySelector("[data-gallery-prev]");
@@ -279,8 +296,7 @@ function renderProfile(idol) {
           setGallery(index);
           return;
         }
-        previewImg.src = slide.dataset.preview;
-        preview.hidden = false;
+        lightbox.open(previewItems, index, slide);
       });
     });
     galleryPrev?.addEventListener("click", () => setGallery(galleryIndex - 1));
@@ -311,34 +327,39 @@ function renderProfile(idol) {
     }
   };
   const setVisual = (nextIndex) => {
+    if (!visualItems.length) return;
     visualIndex = nextIndex % visualItems.length;
+    const bgIndex = bgItems.length ? visualIndex % bgItems.length : -1;
     loadItem(visualItems[visualIndex]);
-    loadItem(bgItems[visualIndex]);
+    if (bgIndex >= 0) loadItem(bgItems[bgIndex]);
     visualItems.forEach((item, index) => {
       item.classList.toggle("is-current", index === visualIndex);
     });
     bgItems.forEach((item, index) => {
-      item.classList.toggle("is-current", index === visualIndex);
+      item.classList.toggle("is-current", index === bgIndex);
     });
-    const currentBg = bgItems[visualIndex]?.querySelector("img");
+    const currentBg = bgIndex >= 0 ? bgItems[bgIndex]?.querySelector("img") : null;
     const ghost = document.querySelector(".official-profile__ghost");
-    if (currentBg && ghost) ghost.src = currentBg.src;
+    if (currentBg && currentBg.src && ghost) ghost.src = currentBg.src;
     const counter = visualButton?.querySelector("[data-visual-counter]");
     if (counter) counter.textContent = `${visualIndex + 1}/${visualItems.length}`;
   };
   if (visualButton && visualItems.length > 1) {
     visualButton.addEventListener("click", () => setVisual(visualIndex + 1));
   }
-  preview.querySelector(".official-preview__shade").addEventListener("click", closePreview);
-  preview.querySelector(".official-preview__close").addEventListener("click", closePreview);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !preview.hidden) closePreview();
-  });
 
   // 对照 / 中 / 日: the layout stays; only which language shows changes.
   const list = document.querySelector("#profileList");
+  const nameMain = document.querySelector("#nameMain");
+  const cvText = document.querySelector("#cvText");
   language.bindCustom(() => {
     document.body.dataset.lang = language.lang;
+    const isJp = language.lang === "jp";
+    const chosenName = isJp && (jpName.family || jpName.given) ? jpName : cnName;
+    nameMain.lang = isJp && (jpName.family || jpName.given) ? "ja" : "zh-CN";
+    nameMain.innerHTML = `<span>${escapeHtml(chosenName.family)}</span><span>${escapeHtml(chosenName.given)}</span>`;
+    cvText.textContent = language.pick(idol.cv_cn, idol.cv);
+    cvText.lang = isJp && idol.cv ? "ja" : "zh-CN";
     list.innerHTML = profileList(idol);
   });
   language.bindSwitch();
@@ -377,7 +398,7 @@ function addFeatherBurst() {
 requestJson(`/sc/api/idol?id=${encodeURIComponent(idolId)}`)
   .then((idol) => {
     renderProfile(idol);
-    window.IdolArchive.announce({ page: "sc", idolId, name: idol.name_cn || "", data: idol });
+    window.IdolArchive.announce({ page: "sc", idolId: idol.idol_id || idolId, name: idol.name_cn || "", data: idol });
     addFeatherBurst();
   })
   .catch((error) => {

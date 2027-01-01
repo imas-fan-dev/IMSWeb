@@ -1,4 +1,4 @@
-const { createLanguage, escapeHtml, isBirthdayToday, queryParam, requestJson, setOutboundLink } = window.IdolArchive;
+const { createLanguage, escapeHtml, infoHomeUrl, isBirthdayToday, queryParam, requestJson, safeUrl, setOutboundLink } = window.IdolArchive;
 
 const language = createLanguage({ storageKey: "va-profile-lang" });
 
@@ -65,12 +65,12 @@ function basicRow(label, value) {
   return row;
 }
 
-function renderCostumes(idol) {
+function renderCostumes(idol, displayName) {
   const portrait = document.querySelector("#main-portrait");
   const switcher = document.querySelector("#costume-switcher");
   if (!Array.isArray(idol.costumes) || !idol.costumes.length) return;
   portrait.src = idol.costumes[0].image_path;
-  portrait.alt = `${idol.name_cn} ${idol.costumes[0].label_cn}`;
+  portrait.alt = `${displayName} ${idol.costumes[0].label_cn || idol.costumes[0].label || ""}`.trim();
   let switchToken = 0;
 
   for (const [index, costume] of idol.costumes.entries()) {
@@ -79,7 +79,7 @@ function renderCostumes(idol) {
     button.className = "costume-button";
     button.dataset.active = index === 0 ? "true" : "false";
     button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
-    button.setAttribute("aria-label", `切换至${costume.label_cn}`);
+    button.setAttribute("aria-label", `切换至${costume.label_cn || costume.label || ""}`);
     button.innerHTML = `
       <img src="${escapeHtml(costume.thumb_path)}" alt="" loading="lazy" decoding="async">
       <span>${escapeHtml(costume.label)}</span>
@@ -101,7 +101,7 @@ function renderCostumes(idol) {
       const apply = () => {
         if (token !== switchToken) return;
         portrait.src = costume.image_path;
-        portrait.alt = `${idol.name_cn} ${costume.label_cn}`;
+        portrait.alt = `${displayName} ${costume.label_cn || costume.label || ""}`.trim();
         portrait.classList.remove("is-switching");
       };
       loader.addEventListener("load", apply, { once: true });
@@ -188,7 +188,13 @@ function addLiveTouches(idol) {
     toast.className = "live-milestone";
     toast.textContent = text;
     frame.append(toast);
-    toast.addEventListener("animationend", () => toast.remove(), { once: true });
+    const cleanup = () => toast.remove();
+    if (reduce) {
+      window.setTimeout(cleanup, 2400);
+    } else {
+      toast.addEventListener("animationend", cleanup, { once: true });
+      window.setTimeout(cleanup, 2800);
+    }
   };
 
   const addHearts = (amount, clientX, clientY) => {
@@ -289,20 +295,26 @@ async function loadIdol() {
   try {
     const idol = await requestJson(`/va/api/idol?id=${encodeURIComponent(idolId)}`);
 
-    document.title = `${idol.name_cn} | vα-liv`;
-    window.IdolArchive.announce({ page: "va", idolId, name: idol.name_cn, data: idol });
-    document.documentElement.style.setProperty("--theme", idol.theme_color);
-    document.documentElement.style.setProperty("--accent", idol.accent_color);
+    const displayName = idol.name_cn || idol.name || "";
+    const safeHex = (value, fallback) => {
+      const trimmed = String(value ?? "").trim();
+      return /^#[0-9a-f]{3,8}$/i.test(trimmed) ? trimmed : fallback;
+    };
+
+    document.title = `${displayName} | vα-liv`;
+    window.IdolArchive.announce({ page: "va", idolId: idol.idol_id || idolId, name: displayName, data: idol });
+    document.documentElement.style.setProperty("--theme", safeHex(idol.theme_color, "#083c68"));
+    document.documentElement.style.setProperty("--accent", safeHex(idol.accent_color, "#55c9ee"));
     document.documentElement.style.setProperty(
       "--profile-tone",
-      idol.profile_color,
+      safeHex(idol.profile_color, "#07375e"),
     );
 
-    document.querySelector("#idol-name").textContent = idol.name_cn;
+    document.querySelector("#idol-name").textContent = displayName;
     document.querySelector("#idol-romaji").textContent = idol.name_romaji;
     if (isBirthdayToday(idol.birthday)) {
       const chip = document.querySelector("#birthday-chip");
-      chip.textContent = `♪ 今天是${idol.name_cn}的生日`;
+      chip.textContent = `♪ 今天是${displayName}的生日`;
       chip.hidden = false;
     }
     document.querySelector("#catchphrase-ja").innerHTML = lines(idol.catchphrase);
@@ -311,12 +323,14 @@ async function loadIdol() {
     const storyLink = document.querySelector("#story-link");
     storyLink.hidden = !idol.story_url;
     if (idol.story_url) setOutboundLink(storyLink, idol.story_url);
-    setOutboundLink(document.querySelector("#info-home-link"), idol.info_home_url || "/");
+    setOutboundLink(document.querySelector("#info-home-link"), idol.info_home_url || infoHomeUrl());
     const moegirlLink = document.querySelector("#moegirl-link");
-    if (idol.moegirl_url) {
-      moegirlLink.href = idol.moegirl_url;
+    const moegirlUrl = safeUrl(idol.moegirl_url);
+    if (moegirlUrl) {
+      moegirlLink.href = moegirlUrl;
       moegirlLink.hidden = false;
     } else {
+      moegirlLink.removeAttribute("href");
       moegirlLink.hidden = true;
     }
     for (const [selector, url] of [
@@ -324,26 +338,35 @@ async function loadIdol() {
       ["#youtube-link", idol.youtube_url],
     ]) {
       const link = document.querySelector(selector);
-      if (url) link.href = url;
-      else link.hidden = true;
+      const safe = safeUrl(url);
+      if (safe) {
+        link.href = safe;
+        link.hidden = false;
+      } else {
+        link.removeAttribute("href");
+        link.hidden = true;
+      }
     }
 
     // The profile backdrop is a large photo far below the first screen:
     // only fetch it when the visitor scrolls near it.
     const backdrop = document.querySelector(".profile-backdrop");
-    const showBackdrop = () => {
-      backdrop.style.backgroundImage = `url("${idol.profile_background}")`;
-    };
-    if ("IntersectionObserver" in window) {
-      const watcher = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          showBackdrop();
-          watcher.disconnect();
-        }
-      }, { rootMargin: "600px 0px" });
-      watcher.observe(document.querySelector("#profile"));
-    } else {
-      showBackdrop();
+    const backdropUrl = safeUrl(idol.profile_background);
+    if (backdropUrl) {
+      const showBackdrop = () => {
+        backdrop.style.backgroundImage = `url("${backdropUrl.replace(/["\\\n\r]/g, encodeURIComponent)}")`;
+      };
+      if ("IntersectionObserver" in window) {
+        const watcher = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            showBackdrop();
+            watcher.disconnect();
+          }
+        }, { rootMargin: "600px 0px" });
+        watcher.observe(document.querySelector("#profile"));
+      } else {
+        showBackdrop();
+      }
     }
 
     // The official "LIVE STREAMER IDOL" key visual (images/va/official).
@@ -362,12 +385,12 @@ async function loadIdol() {
         if (event.target === viewer) viewer.close();
       });
       poster.querySelector("img").src = kv;
-      poster.querySelector("img").alt = `${idol.name_cn} 官方主视觉`;
+      poster.querySelector("img").alt = `${displayName} 官方主视觉`;
       poster.hidden = false;
       document.body.classList.add("has-kv");
     }
 
-    renderCostumes(idol);
+    renderCostumes(idol, displayName);
     renderProfile(idol);
     addLiveTouches(idol);
     addStatementAvatars(idol);
@@ -376,7 +399,9 @@ async function loadIdol() {
     const nameNode = document.querySelector("#idol-name");
     language.bindCustom(() => {
       document.body.dataset.lang = language.lang;
-      nameNode.textContent = language.lang === "jp" && idol.name ? idol.name : idol.name_cn;
+      const useJp = Boolean(idol.name) && (language.lang === "jp" || !idol.name_cn);
+      nameNode.textContent = useJp ? idol.name : displayName;
+      nameNode.lang = useJp ? "ja" : "zh-CN";
     });
     language.bindSwitch();
 

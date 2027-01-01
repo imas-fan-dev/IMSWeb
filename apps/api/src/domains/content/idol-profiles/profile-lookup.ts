@@ -62,18 +62,25 @@ export function resolveProfileTarget(
 ): IdolProfileDetailRecord | undefined {
     const key = query.key?.trim();
     if (key) return snapshot.byKey.get(key);
+    const canonical = canonicalAgency(query.agency ?? "");
     const catalogId = query.catalog_id?.trim();
     if (catalogId) {
         const id = Number(catalogId);
-        return snapshot.records.find((record) => record.catalogCharacterId === id);
+        const byCatalog = snapshot.records.filter((record) => record.catalogCharacterId === id);
+        // 同一角色可能有两个企划的页面（如天海春香的本家页与百万页），按来源企划挑。
+        const sameAgency = byCatalog.find((record) => agenciesOf(record).has(canonical));
+        if (byCatalog.length) return sameAgency ?? byCatalog[0];
     }
-    const canonical = canonicalAgency(query.agency ?? "");
     const wanted = comparableName(query.idol);
     if (!canonical || !wanted) return undefined;
-    const byName = snapshot.records.find(
-        (record) => agenciesOf(record).has(canonical) && namesOf(record).has(wanted),
-    );
-    if (byName) return byName;
+    const fallbackWanted = comparableName(baseName(query.idol ?? ""));
+    const targets = fallbackWanted && fallbackWanted !== wanted ? [wanted, fallbackWanted] : [wanted];
+    for (const target of targets) {
+        const byName = snapshot.records.find(
+            (record) => agenciesOf(record).has(canonical) && namesOf(record).has(target),
+        );
+        if (byName) return byName;
+    }
     if (canonical === "sidem") {
         // SideM 剧情页按组合单元进入：打开该单元的第一位成员。
         return snapshot.records.find(

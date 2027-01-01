@@ -698,8 +698,8 @@ test.describe("home smoke", () => {
       await expect(randomIdol.getByRole("link")).toHaveCount(1)
       await expect(randomIdol.getByTestId("random-idol-avatar")).toBeVisible()
       await expect(
-        randomIdol.getByRole("link", { name: "查看剧情档案" })
-      ).toHaveAttribute("href", /^\/story\?agency=.+&idol=.+/)
+        randomIdol.getByRole("link", { name: "查看个人介绍" })
+      ).toHaveAttribute("href", /^\/idols\/profile\?agency=.+&idol=.+/)
       await expect(randomIdol.getByText(/剧情站收录/)).toHaveCount(0)
 
       const siteSupport = page.getByRole("region", { name: "网站支持" })

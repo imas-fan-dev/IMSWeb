@@ -35,6 +35,7 @@ capability 内的技术角色。
 | Content | `editorial` | 社区帖子、编年史与首页聚焦编排 | `posts` `chronicle` `spotlight` `assets` |
 | Content | `about` | 关于页和图片 | `page` `media` |
 | Content | `community-content` | 制作人社区整页配置与图片 | 扁平 |
+| Content | `koma` | 四格漫画的译文与后台新增的话 | 扁平 |
 | Content | `producer-map` | 制作人地图和图片 | `map` `media` |
 | Content | `live-schedule` | 直播日程读取 | `schedule` |
 | Content | `homepage-links` | 首页链接编排 | `links` |

@@ -102,7 +102,7 @@
         : "资料暂时无法加载，请稍后重试";
     const wrap = el("div", "archive-error-fallback");
     wrap.style.cssText =
-      "display:inline-flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:360px;";
+      "display:inline-flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:360px;letter-spacing:normal;text-transform:none;";
     const text = el("p", "", message);
     text.style.cssText = "margin:0;line-height:1.6;";
     const actions = el("div", "");
@@ -115,7 +115,7 @@
       retryBtn.addEventListener("click", () => window.location.reload());
       actions.append(retryBtn);
     }
-    const backLink = el("a", "", "返回交流站主页");
+    const backLink = el("a", "", "返回资讯站");
     setOutboundLink(backLink, infoHomeUrl());
     backLink.style.cssText =
       "display:inline-flex;align-items:center;padding:7px 14px;border-radius:8px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:14px;";
@@ -164,7 +164,9 @@
   }
 
   function queryParam(name, fallback = "") {
-    return new URLSearchParams(window.location.search).get(name) || fallback;
+    const value = new URLSearchParams(window.location.search).get(name);
+    const trimmed = value == null ? "" : value.trim();
+    return trimmed || fallback;
   }
 
   function el(tag, className, text) {
@@ -471,7 +473,12 @@
       if (!active || (event && event.pointerId !== pointerId)) return;
       active = false;
       element.classList.remove("is-dragging");
-      if (dragged) onRelease?.(dx, element.getBoundingClientRect().width);
+      if (dragged) {
+        onRelease?.(dx, element.getBoundingClientRect().width);
+        window.setTimeout(() => {
+          dragged = false;
+        }, 0);
+      }
     };
     element.addEventListener("pointerup", finish);
     element.addEventListener("pointercancel", finish);
@@ -542,18 +549,26 @@
    * `storyLink` when there is a story page, and adds one more button of the
    * same class after it for each extra story page.
    */
-  async function bindRegistryLinks(key, { storyLink, homeLink }) {
+  async function bindRegistryLinks(key, { storyLink, homeLink } = {}) {
     const profile = await lookupProfile(key).catch(() => null);
     if (!profile) return;
-    if (profile.info_home_url) setOutboundLink(homeLink, profile.info_home_url);
+    if (homeLink && profile.info_home_url) setOutboundLink(homeLink, profile.info_home_url);
+    if (!storyLink) return;
     if (profile.story_url) {
       setOutboundLink(storyLink, profile.story_url);
       storyLink.hidden = false;
+    }
+    const parent = storyLink.parentNode;
+    if (parent) {
+      for (const old of parent.querySelectorAll('[data-extra-story-link="1"]')) {
+        old.remove();
+      }
     }
     let last = storyLink;
     for (const extra of profile.extra_story_links || []) {
       if (!extra?.url) continue;
       const link = el("a", storyLink.className, extra.label || "剧情页");
+      link.dataset.extraStoryLink = "1";
       setOutboundLink(link, extra.url);
       last.after(link);
       last = link;

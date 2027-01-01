@@ -541,6 +541,7 @@ export const routeDescriptors: readonly RouteDescriptor[] = Object.freeze([
     WEB_TARGET,
     "spa"
   ),
+  route("koma", "pages/admin/koma/index.tsx", "admin", WEB_TARGET, "spa"),
   route(
     "community/exchange",
     "pages/admin/community/exchange/admin-community-exchange-page.tsx",

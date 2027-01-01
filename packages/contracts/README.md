@@ -197,4 +197,6 @@ CJS `require` / ESM `import` 两种 fresh-process loader probe。
 
 `@imsweb/contracts/community-content` exports community landing content, revisioned admin snapshots and updates, image upload responses, and HTTP errors. The root namespace is `communityContent`.
 
+`@imsweb/contracts/koma` 定义四格漫画的公开叠加目录、后台译文与新增四格的读写、上传资料和错误响应，以及静态页面目录 `data/<企划>.json` 的结构。根命名空间为 `koma`。
+
 - `@imsweb/contracts/fudaba/messages`: V2 mixed wall, torn-paper messages, author and moderation request/response contracts.

@@ -65,7 +65,7 @@ describe("Web route metadata", () => {
     )
 
     expect(manifest).toEqual(descriptors)
-    expect(manifest).toHaveLength(78)
+    expect(manifest).toHaveLength(79)
   })
 
   it("registers every Web prerender and preserves the 32-document set", () => {

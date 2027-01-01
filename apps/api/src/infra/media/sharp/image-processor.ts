@@ -6,7 +6,9 @@ import {
     type ImageInputOptions,
     type ImageProcessor,
     type ImageValidationOptions,
-    type WebpConversionOptions
+    type RenderedWebp,
+    type WebpConversionOptions,
+    type WebpRenderOptions
 } from '@/ports/media';
 import { mimeMatchesImageInfo } from '@/utils/media/image-upload';
 
@@ -68,8 +70,8 @@ export class SharpImageProcessor implements ImageProcessor {
             if (!contentType) throw new Error('不支持的图片格式');
             const info = {
                 format: metadata.format,
-                width: metadata.width,
-                height: metadata.height,
+                width: metadata.autoOrient?.width ?? metadata.width,
+                height: metadata.autoOrient?.height ?? metadata.height,
                 contentType
             };
             if (declaredType && !mimeMatchesImageInfo(declaredType, info)) {
@@ -159,6 +161,20 @@ export class SharpImageProcessor implements ImageProcessor {
         return new Uint8Array(await image
             .resize({ width, fit: 'inside', withoutEnlargement: true })
             .webp({ quality: 82 }).toBuffer());
+    }
+
+    async renderWebp(
+        body: Uint8Array,
+        { width, quality, region, ...input }: WebpRenderOptions
+    ): Promise<RenderedWebp> {
+        const image = sharp(body, inputOptions(maxInputPixels(input))).rotate();
+        if (region) image.extract(region);
+        const { data, info } = await image
+            .flatten({ background: '#ffffff' })
+            .resize({ width, withoutEnlargement: true })
+            .webp({ quality })
+            .toBuffer({ resolveWithObject: true });
+        return { body: new Uint8Array(data), width: info.width, height: info.height };
     }
 
     async dominantColor(body: Uint8Array): Promise<string | null> {

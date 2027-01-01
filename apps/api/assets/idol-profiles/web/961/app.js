@@ -3,7 +3,7 @@
  * Data: /idols/961/api/idol?id=…
  * Text is written with textContent only.
  */
-const { createLanguage, createLightbox, el, lookupProfile, queryParam, requestJson, setOutboundLink } = window.IdolArchive;
+const { createLanguage, createLightbox, el, infoHomeUrl, isBirthdayToday, lookupProfile, queryParam, requestJson, safeUrl, setOutboundLink } = window.IdolArchive;
 
 // Under ARCHIVE_PATH_PREFIX the server rewrites HTML/CSS paths, not JS ones.
 const prefix = document.documentElement.dataset.archivePrefix || "";
@@ -88,13 +88,15 @@ function renderHeadline(id, idol) {
     renderExtraStoryLinks(idol.extra_story_links);
   }
   const moegirlLink = $("moegirlLink");
-  if (idol.moegirl_url) {
-    moegirlLink.href = idol.moegirl_url;
+  const moegirl = safeUrl(idol.moegirl_url);
+  if (moegirl) {
+    moegirlLink.href = moegirl;
     moegirlLink.hidden = false;
   } else {
+    moegirlLink.removeAttribute("href");
     moegirlLink.hidden = true;
   }
-  setOutboundLink($("infoHomeLink"), idol.info_home_url || "/");
+  setOutboundLink($("infoHomeLink"), idol.info_home_url || infoHomeUrl());
 }
 
 function renderProfile(idol) {
@@ -150,10 +152,7 @@ function renderAppearances(idol) {
 
 /* On her birthday, a gold badge under the name. */
 function renderBirthday(idol) {
-  if (!idol.birthday) return;
-  const [month, day] = idol.birthday;
-  const today = new Date();
-  if (today.getMonth() + 1 !== month || today.getDate() !== day) return;
+  if (!isBirthdayToday(idol.birthday)) return;
   const badge = $("birthday");
   badge.hidden = false;
   language.bindText(badge, `今天是${idol.name.cn}的生日`, `今日は${idol.name.jp}の誕生日`);
@@ -172,15 +171,16 @@ function numberChapters() {
 const id = queryParam("id", "leon");
 requestJson(`/961/api/idol?id=${encodeURIComponent(id)}`)
   .then((idol) => {
-    renderHeadline(id, idol);
-    window.IdolArchive.announce({ page: "961", idolId: id, name: idol.name.cn, data: idol });
+    const resolvedId = idol.idol_id || id;
+    renderHeadline(resolvedId, idol);
+    window.IdolArchive.announce({ page: "961", idolId: resolvedId, name: idol.name.cn, data: idol });
     renderProfile(idol);
     renderVisual(idol);
     renderAppearances(idol);
     renderBirthday(idol);
     numberChapters();
     if (!Array.isArray(idol.extra_story_links)) {
-      void lookupProfile(`961:${id}`)
+      void lookupProfile(`961:${resolvedId}`)
         .then((reg) => {
           if (reg?.extra_story_links?.length) renderExtraStoryLinks(reg.extra_story_links);
         })
@@ -191,6 +191,7 @@ requestJson(`/961/api/idol?id=${encodeURIComponent(id)}`)
     $("page").removeAttribute("aria-busy");
   })
   .catch((error) => {
-    document.querySelector("[aria-busy]")?.removeAttribute("aria-busy");
+    $("page").hidden = true;
+    $("page").removeAttribute("aria-busy");
     window.IdolArchive.renderError($("status"), error);
   });

@@ -18,6 +18,7 @@ import {
     stringOf,
     textOf,
 } from "@/domains/content/idol-profiles/detail-fields";
+import { extraStoryLinks } from "@/domains/content/idol-profiles/story-links";
 
 type Detail = IdolProfileDetailRecord;
 
@@ -51,6 +52,9 @@ export function dsDetail(record: Detail, settings: IdolProfileRuntimeConfig): Id
         birthday: birthTuple(record) ?? [1, 1],
         top_screen: publicImagePath(stringOf(extra.top_screen_object_key)),
         shots: numberOf(extra.shots, 0),
+        blog_url:
+            stringOf(extra.blog_url) ||
+            (record.slug === "eri" ? "https://ds.idolmaster.top/" : ""),
         moegirl_url: record.profileUrl ?? "",
         later: laterPresent
             ? {
@@ -103,6 +107,11 @@ export function ds961Detail(record: Detail, settings: IdolProfileRuntimeConfig):
             jp: visual?.labelJa ?? "",
             cn: visual?.labelCn ?? "",
         },
+        extra_story_links: extraStoryLinks(
+            settings.storyDetailBaseUrl,
+            record.pageCode,
+            record.slug,
+        ),
         ...detailLinkFields(settings, record),
     };
 }

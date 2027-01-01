@@ -93,6 +93,20 @@ export function communityContentAssetObjectKey(filename: string): string {
     return `community/landing/assets/${file.stem}/image.${file.extension}`;
 }
 
+export function komaObjectKey(series: string): string {
+    return `editorial/koma/${normalizeObjectKey(series)}/config.json`;
+}
+
+export function komaImageObjectKey(filename: string): string {
+    const file = fileParts(filename);
+    return `editorial/koma/assets/${file.stem}/image.${file.extension}`;
+}
+
+export function komaThumbnailObjectKey(filename: string): string {
+    const file = fileParts(filename);
+    return `editorial/koma/assets/${file.stem}/thumbnail.${file.extension}`;
+}
+
 export function producerMapAssetObjectKey(filename: string): string {
     const file = fileParts(filename);
     return `community/producer-map/assets/${file.stem}/image.${file.extension}`;
@@ -311,6 +325,10 @@ export function publicMediaObjectKey(value: string): string {
             return aboutMemberAvatarObjectKey(filename);
         case 'uploads/community-content':
             return communityContentAssetObjectKey(filename);
+        case 'uploads/koma':
+            return komaImageObjectKey(filename);
+        case 'uploads/koma/thumb':
+            return komaThumbnailObjectKey(filename);
         case 'uploads/producer-map':
             return producerMapAssetObjectKey(filename);
         default:

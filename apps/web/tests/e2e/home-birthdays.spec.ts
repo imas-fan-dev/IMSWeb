@@ -64,20 +64,19 @@ test("homepage birthday calendar and today notice render current role data witho
     path: testInfo.outputPath("catalog-birthday-calendar.png"),
     fullPage: false,
   })
-  const storyLink = calendar.getByRole("link", {
-    name: "档案中的最新姓名的剧情",
+  const profileLink = calendar.getByRole("link", {
+    name: "档案中的最新姓名的个人介绍",
   })
-  await expect(storyLink).toBeVisible()
-  await expect(
-    calendar.getByRole("link", { name: "舞滨步的剧情" })
-  ).toHaveCount(0)
-  await storyLink.click()
-  await expect(page).toHaveURL(/\/story\?/)
-  const target = new URL(page.url())
+  await expect(profileLink).toBeVisible()
+  const target = new URL(
+    (await profileLink.getAttribute("href"))!,
+    "https://example.test"
+  )
+  expect(target.pathname).toBe("/idols/profile")
   expect(target.searchParams.get("agency")).toBe("765")
   expect(target.searchParams.get("idol")).toBe("天海春香")
   await expect(
-    page.getByRole("heading", { name: "天海春香", exact: true })
+    calendar.getByRole("link", { name: "舞滨步的个人介绍" })
   ).toBeVisible()
 })
 

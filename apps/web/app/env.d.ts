@@ -29,6 +29,12 @@ interface ImportMetaEnv {
    */
   readonly VITE_IMS_IDOL_PROFILE_ORIGIN?: string
   /**
+   * Address of the static four-panel comic site. The admin koma page reads its
+   * `data/<series>.json` catalog and original images from there. Defaults to
+   * `/koma` on this site's host.
+   */
+  readonly VITE_IMS_KOMA_ORIGIN?: string
+  /**
    * Build-time target switch. `"app"` produces the Tauri-packaged route
    * manifest with admin routes excluded; unset or any other value produces
    * the web manifest unchanged. See `app/routes.ts`.

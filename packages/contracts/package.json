@@ -327,6 +327,16 @@
         "default": "./dist/cjs/community-content.js"
       }
     },
+    "./koma": {
+      "import": {
+        "types": "./dist/esm/koma.d.ts",
+        "default": "./dist/esm/koma.js"
+      },
+      "require": {
+        "types": "./dist/cjs/koma.d.ts",
+        "default": "./dist/cjs/koma.js"
+      }
+    },
     "./producer-map": {
       "import": {
         "types": "./dist/esm/producer-map.d.ts",
