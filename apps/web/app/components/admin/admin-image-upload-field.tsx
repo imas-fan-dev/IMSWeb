@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { AdminFileUploadField } from "./admin-file-upload-field"
 
 const adminImageAccept =
-  "image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif"
+  "image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif,.jfif,.heic,.heif"
 
 export function AdminImageUploadField({
   id,

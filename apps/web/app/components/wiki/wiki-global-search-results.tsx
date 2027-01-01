@@ -41,13 +41,21 @@ export function WikiGlobalSearchResults({
   className?: string
   onNavigate?: () => void
 }) {
+  const indexedEntries = useMemo(
+    () =>
+      entries.map((entry) => ({
+        entry,
+        searchText: entrySearchText(entry),
+      })),
+    [entries]
+  )
   const normalizedQuery = normalizeSearchText(query)
   const matches = useMemo(() => {
     if (!normalizedQuery) return []
-    return entries.filter((entry) =>
-      entrySearchText(entry).includes(normalizedQuery)
-    )
-  }, [entries, normalizedQuery])
+    return indexedEntries
+      .filter((item) => item.searchText.includes(normalizedQuery))
+      .map((item) => item.entry)
+  }, [indexedEntries, normalizedQuery])
 
   const visibleMatches = matches.slice(0, MAX_VISIBLE_SEARCH_RESULTS)
   const hiddenCount = matches.length - visibleMatches.length

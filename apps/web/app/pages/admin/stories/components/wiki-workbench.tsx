@@ -46,6 +46,7 @@ import {
   StoryOutline,
   StoryOutlineControls,
 } from "~/pages/admin/stories/components/story-outline"
+import { StoryOrderDialog } from "~/pages/admin/stories/components/story-order-dialog"
 import { StorySourceCatalogDialog } from "~/pages/admin/stories/components/story-source-catalog-dialog"
 import { WikiHierarchyExplorer } from "~/pages/admin/stories/components/wiki-hierarchy-explorer"
 import { useWikiWorkbenchState } from "./wiki-workbench-hooks"
@@ -82,6 +83,8 @@ export function WikiWorkbench() {
     setStoryEditor,
     categoryEditor,
     setCategoryEditor,
+    orderEditor,
+    setOrderEditor,
     sourceCatalogOpen,
     setSourceCatalogOpen,
     chooseAgency,
@@ -249,6 +252,11 @@ export function WikiWorkbench() {
               query={storyQuery}
               onQueryChange={setStoryQuery}
               onCreateCategory={() => setCategoryEditor({ category: null })}
+              onReorderCategories={
+                stories.categories.length > 1
+                  ? () => setOrderEditor({ category: null })
+                  : undefined
+              }
               onCreate={openCreateStory}
             />
           </div>
@@ -310,6 +318,7 @@ export function WikiWorkbench() {
                       setCategoryEditor({ category: null })
                     }
                     onCreate={openCreateStory}
+                    onReorderCards={(category) => setOrderEditor({ category })}
                     onEditCategory={(category) =>
                       setCategoryEditor({ category })
                     }
@@ -397,6 +406,9 @@ export function WikiWorkbench() {
       {selectedAgency && selectedIdol && storyEditor ? (
         <StoryEditorDialog
           key={[
+            storyEditor.story && "id" in storyEditor.story
+              ? storyEditor.story.id
+              : "no-story",
             storyEditor.story?.cardId ?? "new",
             storyEditor.mode,
             storyEditor.defaults.category ?? "",
@@ -444,6 +456,18 @@ export function WikiWorkbench() {
           category={categoryEditor.category}
           onOpenChange={(open) => {
             if (!open) setCategoryEditor(null)
+          }}
+          onSaved={reloadStories}
+        />
+      ) : null}
+
+      {stories && orderEditor ? (
+        <StoryOrderDialog
+          key={`${stories.agency.id}-${stories.idol.id}-${orderEditor.category?.id ?? "categories"}`}
+          stories={stories}
+          category={orderEditor.category}
+          onOpenChange={(open) => {
+            if (!open) setOrderEditor(null)
           }}
           onSaved={reloadStories}
         />

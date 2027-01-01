@@ -19,6 +19,7 @@ type StoryCardLayout = {
   columns: string
   gap: string
   portrait: boolean
+  wide: boolean
 }
 
 const DEFAULT_STORY_CARD_LAYOUT: StoryCardLayout = {
@@ -26,12 +27,14 @@ const DEFAULT_STORY_CARD_LAYOUT: StoryCardLayout = {
   columns: "repeat(auto-fill, minmax(240px, 1fr))",
   gap: "18px",
   portrait: false,
+  wide: false,
 }
 
-const PORTRAIT_GRID = "repeat(5, minmax(0, 1fr))"
+const PORTRAIT_GRID = "repeat(auto-fill, minmax(140px, 1fr))"
 const WIDE_BANNER: Partial<StoryCardLayout> = {
   aspectRatio: "2.8 / 1",
   columns: "repeat(auto-fill, minmax(280px, 1fr))",
+  wide: true,
 }
 
 /**
@@ -57,6 +60,7 @@ const STORY_CARD_LAYOUTS: Record<string, Partial<StoryCardLayout>> = {
     aspectRatio: "1 / 1",
     columns: "repeat(auto-fill, minmax(160px, 1fr))",
     gap: "12px",
+    portrait: true,
   },
   enza主线: WIDE_BANNER,
   enza组合剧情: WIDE_BANNER,
@@ -130,6 +134,21 @@ export function isPortraitStoryCategory(
   agencyCode?: string
 ) {
   return storyCardLayout(categoryName, agencyCode).portrait
+}
+
+export function isWideBannerStoryCategory(
+  categoryName: string,
+  agencyCode?: string
+) {
+  return storyCardLayout(categoryName, agencyCode).wide
+}
+
+export function nonEmptyStoryCategories(
+  stories: WikiPublicStories | null | undefined
+): WikiPublicStoryCategory[] {
+  return (stories?.categories ?? []).filter(
+    (category) => category.cards.length > 0
+  )
 }
 
 export function storyCardGap(categoryName: string, agencyCode?: string) {
@@ -224,18 +243,54 @@ export function safeExternalStoryUrl(value: string) {
   }
 }
 
-/** Projects whose people the idol profile pages cover. */
-const IDOL_PROFILE_AGENCY_CODES = new Set([
-  "765",
-  "876",
-  "961",
-  "cg",
-  "ml",
-  "sc",
-  "sidem",
-  "gk",
-  "va",
+/** Agency code/name aliases accepted by idol profile lookup. */
+const IDOL_PROFILE_AGENCY_ALIASES: ReadonlyMap<string, string> = new Map([
+  ["765", "765"],
+  ["765pro", "765"],
+  ["765as", "765"],
+  ["本家", "765"],
+  ["876", "876"],
+  ["876pro", "876"],
+  ["961", "961"],
+  ["961pro", "961"],
+  ["cg", "cg"],
+  ["灰姑娘女孩", "cg"],
+  ["ml", "ml"],
+  ["百万现场", "ml"],
+  ["sc", "sc"],
+  ["闪耀色彩", "sc"],
+  ["sidem", "sidem"],
+  ["sdm", "sidem"],
+  ["gk", "gk"],
+  ["学园偶像大师", "gk"],
+  ["va", "va"],
+  ["vα-liv", "va"],
 ])
+
+function canonicalIdolProfileAgency(raw: string): string | null {
+  const key = raw.normalize("NFKC").trim().toLowerCase()
+  return IDOL_PROFILE_AGENCY_ALIASES.get(key) ?? null
+}
+
+function idolProfileBaseUrl(
+  configuredOrigin: string | undefined
+): string | null {
+  const origin = configuredOrigin?.trim() || IDOL_PROFILE_PATH_PREFIX
+  if (origin.startsWith("/") && !origin.startsWith("//")) {
+    // Same host: "/" or a path prefix such as the profile prefix.
+    return origin.replace(/\/+$/, "")
+  }
+  const url = safeExternalStoryUrl(origin)
+  return url ? url.replace(/\/+$/, "") : null
+}
+
+/** Home page URL of the idol profile archive (defaults to `/idols/`). */
+export function idolProfileHomeUrl(
+  configuredOrigin: string | undefined
+): string {
+  const base = idolProfileBaseUrl(configuredOrigin)
+  return base ? `${base}/` : `${IDOL_PROFILE_PATH_PREFIX}/`
+}
 
 /**
  * Link to the idol profile lookup for one content page, or `null` when the
@@ -244,26 +299,27 @@ const IDOL_PROFILE_AGENCY_CODES = new Set([
  */
 export function idolProfileUrl(
   configuredOrigin: string | undefined,
-  agencyCode: string,
+  agencyCodeOrName: string,
   entryKind: string,
-  idolName: string
+  idolName: string,
+  catalogId?: number | null
 ) {
   if (!idolName.trim()) return null
-  if (!IDOL_PROFILE_AGENCY_CODES.has(agencyCode)) return null
+  const agency = canonicalIdolProfileAgency(agencyCodeOrName)
+  if (!agency) return null
   if (entryKind === "story" || entryKind === "unit") {
     return null
   }
-  const origin = configuredOrigin?.trim() || IDOL_PROFILE_PATH_PREFIX
-  let base: string
-  if (origin.startsWith("/") && !origin.startsWith("//")) {
-    // Same host: "/" or a path prefix such as the profile prefix.
-    base = origin.replace(/\/+$/, "")
-  } else {
-    const url = safeExternalStoryUrl(origin)
-    if (!url) return null
-    base = url.replace(/\/+$/, "")
+  const base = idolProfileBaseUrl(configuredOrigin)
+  if (base === null) return null
+  const query = new URLSearchParams({ agency, idol: idolName.trim() })
+  if (
+    typeof catalogId === "number" &&
+    Number.isInteger(catalogId) &&
+    catalogId > 0
+  ) {
+    query.set("catalog_id", String(catalogId))
   }
-  const query = new URLSearchParams({ agency: agencyCode, idol: idolName })
   return `${base}/profile?${query}`
 }
 

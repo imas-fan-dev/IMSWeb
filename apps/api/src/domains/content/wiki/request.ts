@@ -117,6 +117,12 @@ export interface WikiLayoutRequest {
     groups: Array<{ id: number; idolIds: number[] }>;
 }
 
+export interface WikiStoryOrderRequest {
+    categoryId: number | null;
+    ids: number[];
+    expectedIds: number[];
+}
+
 export interface WikiBilibiliRequest {
     url: string;
 }
@@ -295,6 +301,19 @@ function groupIds(value: unknown): number[] {
         invalidRequest("栏目列表无效或包含重复项");
     }
     return ids;
+}
+
+function requiredHttpUrl(value: unknown, label: string): string {
+    const normalized = requiredText(value, label, 2048);
+    try {
+        const parsed = new URL(normalized);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+            invalidRequest(`${label}必须是有效的 HTTP 或 HTTPS 地址`);
+        }
+        return normalized;
+    } catch {
+        invalidRequest(`${label}必须是有效的 HTTP 或 HTTPS 地址`);
+    }
 }
 
 function optionalHttpUrl(value: unknown): string | null {
@@ -549,7 +568,7 @@ export function validateWikiStorySourcesRequest(
                     `第 ${index + 1} 个来源标题`,
                     500,
                 ),
-                url: requiredText(item.url, `第 ${index + 1} 个来源链接`, 2048),
+                url: requiredHttpUrl(item.url, `第 ${index + 1} 个来源链接`),
                 contentTypeId: optionalCatalogId(
                     item.contentTypeId,
                     `第 ${index + 1} 个来源内容类型`,
@@ -689,6 +708,52 @@ export function validateWikiLayoutRequest(value: unknown): WikiLayoutRequest {
             return { id, idolIds };
         }),
     };
+}
+
+function uniqueIds(value: unknown): number[] {
+    if (!Array.isArray(value) || !value.length) {
+        invalidRequest("排序内容无效");
+    }
+    const ids: number[] = [];
+    for (const item of value) {
+        if (
+            typeof item !== "number" ||
+            !Number.isSafeInteger(item) ||
+            item <= 0
+        ) {
+            invalidRequest("排序内容无效");
+        }
+        ids.push(item);
+    }
+    if (new Set(ids).size !== ids.length) {
+        invalidRequest("排序内容无效");
+    }
+    return ids;
+}
+
+export function validateWikiStoryOrderRequest(
+    value: unknown,
+): WikiStoryOrderRequest {
+    const body = jsonObject(value);
+    const ids = uniqueIds(body.ids);
+    const expectedIds = uniqueIds(body.expectedIds);
+    const expected = new Set(expectedIds);
+    if (
+        ids.length !== expectedIds.length ||
+        ids.some((id) => !expected.has(id))
+    ) {
+        invalidRequest("排序内容无效");
+    }
+    const rawCategoryId = body.categoryId;
+    if (
+        rawCategoryId !== null &&
+        (typeof rawCategoryId !== "number" ||
+            !Number.isSafeInteger(rawCategoryId) ||
+            rawCategoryId <= 0)
+    ) {
+        invalidRequest("分类 ID 无效");
+    }
+    return { categoryId: rawCategoryId, ids, expectedIds };
 }
 
 export function validateWikiBilibiliRequest(

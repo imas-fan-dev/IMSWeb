@@ -233,6 +233,18 @@ export type WikiLayoutSaveResult =
     | { status: "saved"; revision: number }
     | { status: "conflict"; revision: number };
 
+export interface SaveWikiStoryOrderInput {
+    agencyId: number;
+    idolId: number;
+    /** 为 null 时保存分类顺序，否则保存该分类下的卡片顺序。 */
+    categoryId: number | null;
+    ids: number[];
+    /** 编辑者看到的原顺序；与库里不一致说明期间有人改过。 */
+    expectedIds: number[];
+}
+
+export type WikiStoryOrderSaveResult = { status: "saved" | "conflict" };
+
 export interface StoryRecord {
     id: number;
     card_id: number;
@@ -587,6 +599,9 @@ export interface StoryRepository {
         name: string,
     ): Promise<WikiCategoryRecord | null>;
     saveWikiLayout(input: WikiLayoutInput): Promise<WikiLayoutSaveResult>;
+    saveWikiStoryOrder(
+        input: SaveWikiStoryOrderInput,
+    ): Promise<WikiStoryOrderSaveResult>;
     listStoryCards(
         agencyCode: string,
         idolId: number,

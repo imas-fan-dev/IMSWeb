@@ -540,7 +540,7 @@ function InteractiveWikiAgencyDial({
             alt=""
             draggable={false}
             transform={triggerAgency.imageTransform}
-            className="size-9 bg-transparent p-1"
+            className="size-9 rounded-full bg-transparent p-1 dark:bg-white/90"
           />
         ) : (
           <OrbitIcon className="size-5" aria-hidden="true" />
@@ -662,7 +662,7 @@ function InteractiveWikiAgencyDial({
                         aria-pressed={isSelected}
                         data-wiki-agency-selected={isSelected || undefined}
                         data-wiki-agency-preview={isPreview || undefined}
-                        className="absolute flex size-(--wiki-dial-option-size) items-center justify-center overflow-hidden rounded-full border-2 bg-background p-1 shadow-md transition-[transform,border-color,box-shadow] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
+                        className="absolute flex size-(--wiki-dial-option-size) items-center justify-center overflow-hidden rounded-full border-2 bg-background p-1 shadow-md transition-[transform,border-color,box-shadow] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none dark:bg-white/90"
                         style={{
                           borderColor: isSelected
                             ? agencyAccent
@@ -713,7 +713,7 @@ function InteractiveWikiAgencyDial({
                 alt=""
                 draggable={false}
                 transform={previewAgency.imageTransform}
-                className="size-(--wiki-dial-hub-icon-size) bg-transparent object-contain p-1"
+                className="size-(--wiki-dial-hub-icon-size) rounded-full bg-transparent object-contain p-1 dark:bg-white/90"
               />
             ) : (
               <OrbitIcon

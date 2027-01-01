@@ -16,12 +16,14 @@ export function createHandleListWikiIdolMedia<E extends Env>(
             services.story!.listAgencies(),
             services.story!.listIdolsWithAgencies()
         ]);
+        const visibleAgencies = agencyRows.filter((agency) => agency.wiki_enabled);
+        const visibleIdols = idolRows.filter((idol) => idol.wiki_enabled);
         return wikiJson({
             status: 'success',
-            agencies: agencyRows.map((agency) => ({
+            agencies: visibleAgencies.map((agency) => ({
                 code: agency.code,
                 name: agency.name_cn,
-                idols: idolRows.filter((idol) => idol.agency_id === agency.id).map((idol) => ({
+                idols: visibleIdols.filter((idol) => idol.agency_id === agency.id).map((idol) => ({
                     name: idol.name_cn,
                     imageUrl: idol.avatar_object_key
                         ? idolMediaUrl(agency.name_cn, idol.name_cn)

@@ -35,11 +35,11 @@ import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group"
 import { cn } from "~/lib/utils"
 import {
   createWikiStoryCoverAsset,
-  isApiError,
   updateWikiStoryCoverAsset,
   type WikiStoryCoverAsset,
   type WikiStoryCoverPresentationPolicy,
 } from "~/lib/api"
+import { errorMessage } from "./wiki-workbench-model"
 
 type PreviewRatio = "wide" | "standard" | "square"
 
@@ -47,10 +47,6 @@ const PREVIEW_RATIOS: Record<PreviewRatio, string> = {
   wide: "2.8 / 1",
   standard: "16 / 9",
   square: "1 / 1",
-}
-
-function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "保存失败，请稍后重试"
 }
 
 export function StoryCoverAssetDialog({
@@ -121,7 +117,7 @@ export function StoryCoverAssetDialog({
       onOpenChange(false)
       onSaved()
     } catch (error) {
-      toast.error(errorMessage(error))
+      toast.error(errorMessage(error, "保存失败，请稍后重试"))
     } finally {
       setSaving(false)
     }

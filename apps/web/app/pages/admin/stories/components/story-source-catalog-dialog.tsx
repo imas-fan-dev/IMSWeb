@@ -48,12 +48,12 @@ import {
   createWikiStorySourcePlatform,
   deleteWikiStoryContentType,
   deleteWikiStorySourcePlatform,
-  isApiError,
   updateWikiStoryContentType,
   updateWikiStorySourcePlatform,
 } from "~/lib/api"
 import type { WikiStoryContentType, WikiStorySourcePlatform } from "~/lib/api"
 import { NavigationLink } from "~/components/navigation/navigation-link"
+import { errorMessage } from "./wiki-workbench-model"
 
 type CatalogKind = "content-type" | "source-platform"
 type CatalogOption = WikiStoryContentType | WikiStorySourcePlatform
@@ -77,10 +77,6 @@ const emptyForm: OptionForm = {
   homepageUrl: "",
   description: "",
   isActive: true,
-}
-
-function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "保存失败，请稍后重试"
 }
 
 export function StorySourceCatalogDialog({
@@ -120,7 +116,7 @@ export function StorySourceCatalogDialog({
       setDeleteTarget(null)
       onSaved()
     } catch (error) {
-      toast.error(errorMessage(error))
+      toast.error(errorMessage(error, "保存失败，请稍后重试"))
     } finally {
       setDeleting(false)
     }
@@ -293,7 +289,7 @@ function CatalogPanel<Option extends CatalogOption>({
       toast.success(editing ? "目录项已更新" : "目录项已新增")
       startCreate()
     } catch (error) {
-      toast.error(errorMessage(error))
+      toast.error(errorMessage(error, "保存失败，请稍后重试"))
     } finally {
       setSaving(false)
     }

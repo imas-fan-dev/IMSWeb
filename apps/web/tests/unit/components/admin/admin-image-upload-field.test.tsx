@@ -44,7 +44,7 @@ describe("AdminImageUploadField", () => {
     expect(onSelect).toHaveBeenCalledWith(file)
     expect(screen.getByLabelText("封面图片")).toHaveAttribute(
       "accept",
-      "image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif"
+      "image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif,.jfif,.heic,.heif"
     )
     expect(screen.getByRole("group", { name: "图片文件选择" })).toHaveClass(
       "min-h-0"

@@ -49,7 +49,10 @@ export async function validateUploadedImage(
     const expected = IMAGE_TYPES[extension];
     if (!expected) throw badRequest('图片格式不支持');
     const declared = normalizedImageMime(file.contentType);
-    if (!expected.mimes.includes(declared)) {
+    // Windows 浏览器选取 .heic/.heif/.jfif/.avif 等文件时 File.type 常为空，
+    // FormData 会退回 application/octet-stream；此类情况交由后续真实图像解码校验。
+    const isGenericOrEmpty = declared === '' || declared === 'application/octet-stream';
+    if (!isGenericOrEmpty && !expected.mimes.includes(declared)) {
         throw badRequest('图片扩展名与 MIME 类型不匹配');
     }
 

@@ -9,7 +9,7 @@ import {
   SearchIcon,
   UserRoundIcon,
 } from "lucide-react"
-import { useDeferredValue, useEffect, useMemo, useState } from "react"
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useSearchParams } from "react-router"
 
 import { NavigationLink } from "~/components/navigation/navigation-link"
@@ -45,6 +45,7 @@ import {
 import { SCardCastFilter } from "~/pages/wiki/modern/components/s-card-cast-filter"
 import { StoryCategorySection } from "~/pages/wiki/modern/components/story-category-section"
 import { StoryNavigationPanel } from "~/pages/wiki/modern/components/story-navigation-panel"
+import { scrollToWikiSection } from "~/pages/wiki/scroll-to-section"
 import {
   countStoryCards,
   countStoryLinks,
@@ -88,6 +89,7 @@ export function StoryPage() {
     expanded: boolean
   }>({ key: "", selectedCast: GAKUMAS_S_CARD_ALL_CAST, expanded: true })
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
+  const pendingCategoryAnchorRef = useRef<string | null>(null)
   const storyTargetKey = `${agencyName}\u0000${idolName}`
   // The search belongs to one page: switching to another page starts empty.
   const query = queryState.key === storyTargetKey ? queryState.value : ""
@@ -133,6 +135,9 @@ export function StoryPage() {
   const hasActiveFilters = Boolean(
     query || (showsCastFilter && selectedCast !== GAKUMAS_S_CARD_ALL_CAST)
   )
+  const categoryCount =
+    stories?.categories.filter((category) => category.cards.length > 0)
+      .length ?? 0
   const cardCount = countStoryCards(stories)
   const linkCount = countStoryLinks(stories)
   const accentColor = safeWikiColor(
@@ -242,7 +247,7 @@ export function StoryPage() {
                 </h1>
                 <p className="mt-2.5 flex flex-wrap gap-2 text-xs text-muted-foreground sm:mt-3 sm:text-sm">
                   <span className="rounded-md bg-muted/70 px-2 py-0.5">
-                    {stories.categories.length} 个分类
+                    {categoryCount} 个分类
                   </span>
                   <span className="rounded-md bg-muted/70 px-2 py-0.5">
                     {cardCount} 张卡片
@@ -358,13 +363,18 @@ export function StoryPage() {
                 className="hidden min-w-0 flex-1 gap-1.5 overflow-x-auto lg:flex"
               >
                 {visibleCategories.map((category) => (
-                  <a
+                  <button
                     key={category.name}
-                    href={`#${storyCategoryAnchorId(stories.categories, category.name)}`}
-                    className="shrink-0 rounded-lg border bg-background/90 px-3 py-1.5 text-xs font-medium transition-colors duration-150 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    type="button"
+                    onClick={() =>
+                      scrollToWikiSection(
+                        storyCategoryAnchorId(stories.categories, category.name)
+                      )
+                    }
+                    className="shrink-0 cursor-pointer rounded-lg border bg-background/90 px-3 py-1.5 text-xs font-medium transition-colors duration-150 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
                     {category.name}
-                  </a>
+                  </button>
                 ))}
               </nav>
             </div>
@@ -436,7 +446,17 @@ export function StoryPage() {
 
           <Sheet
             open={mobileNavigationOpen}
-            onOpenChange={setMobileNavigationOpen}
+            onOpenChange={(open) => {
+              if (open) pendingCategoryAnchorRef.current = null
+              setMobileNavigationOpen(open)
+            }}
+            onOpenChangeComplete={(open) => {
+              if (open) return
+              const anchorId = pendingCategoryAnchorRef.current
+              if (!anchorId) return
+              pendingCategoryAnchorRef.current = null
+              scrollToWikiSection(anchorId)
+            }}
           >
             <SheetTrigger
               render={
@@ -458,6 +478,7 @@ export function StoryPage() {
             </SheetTrigger>
             <SheetContent
               side="bottom"
+              finalFocus={() => (pendingCategoryAnchorRef.current ? false : true)}
               className={cn(
                 "overflow-y-auto rounded-t-lg",
                 IS_APP_TARGET
@@ -478,6 +499,10 @@ export function StoryPage() {
                   query={query}
                   onQueryChange={setQuery}
                   onNavigate={() => setMobileNavigationOpen(false)}
+                  onSelectCategory={(anchorId) => {
+                    pendingCategoryAnchorRef.current = anchorId
+                    setMobileNavigationOpen(false)
+                  }}
                 />
               </div>
             </SheetContent>

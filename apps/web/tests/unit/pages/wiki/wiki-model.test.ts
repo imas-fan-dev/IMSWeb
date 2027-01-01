@@ -208,6 +208,8 @@ describe("Story card layout rules", () => {
   it("keeps named layouts and defaults other categories", () => {
     expect(storyCardAspectRatio("P卡")).toBe("9 / 16")
     expect(isPortraitStoryCategory("竖卡")).toBe(true)
+    expect(storyCardAspectRatio("亲密度剧情")).toBe("1 / 1")
+    expect(isPortraitStoryCategory("亲密度剧情")).toBe(true)
     expect(storyCardAspectRatio("enza主线")).toBe("2.8 / 1")
     expect(storyCardAspectRatio("enza组合剧情")).toBe("2.8 / 1")
     expect(storyCardAspectRatio("enza节日剧情")).toBe("2.8 / 1")

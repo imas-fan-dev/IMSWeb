@@ -7,6 +7,7 @@ import { WikiViewSwitchIcon } from "~/components/wiki/wiki-view-switch-icon"
 import type { WikiPublicStories } from "~/lib/api"
 import {
   idolProfileUrl,
+  nonEmptyStoryCategories,
   safeExternalStoryUrl,
   wikiCatalogPath,
   wikiStoryPath,
@@ -50,7 +51,7 @@ export function ClassicStoryProfile({
       <dl className="wiki-classic-story-counts">
         <div>
           <dt>分类</dt>
-          <dd>{stories.categories.length}</dd>
+          <dd>{nonEmptyStoryCategories(stories).length}</dd>
         </div>
         <div>
           <dt>卡片</dt>

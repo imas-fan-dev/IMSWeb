@@ -3,7 +3,10 @@ import {
     authorizeWikiWrite,
     cleanupWikiObjects,
     findWikiMutationTarget,
+    hasMeaningfulWikiCardName,
+    isWikiUniqueViolation,
     optionalWikiCatalogId,
+    requiredWikiSourceText,
     singleWikiFile,
     splitStoryUrl,
     resolveWikiStorySources,
@@ -55,13 +58,31 @@ export function createHandleEditWikiStory<E extends Env>(
             const requestedOldCardName = (fields.old_card_name ?? '').trim();
             const requestedOldCategory = (fields.old_category_name ?? '').trim();
             const category = (fields.category_name ?? '').trim();
-            const categoryRecord = await services.story!.ensureWikiCategory(
-                target.agency.id,
-                target.idol.id,
-                category,
-                categoryStorageSlug(category)
-            );
             const cardName = (fields.card_name ?? '').trim();
+            if (!category || category.length > 100) {
+                return wikiJson(wikiErrorBody('剧情分类不能为空且不能超过 100 个字符'), 400);
+            }
+            if (!cardName || !hasMeaningfulWikiCardName(cardName) || cardName.length > 200) {
+                return wikiJson(wikiErrorBody('剧情卡片名称不能为空且不能超过 200 个字符'), 400);
+            }
+            const upName = requiredWikiSourceText(fields.up_name, '投稿者', 100);
+            const videoTitle = requiredWikiSourceText(fields.video_title, '内容标题', 500);
+            const parsedUrl = splitStoryUrl((fields.url ?? '').trim());
+            if (!parsedUrl.url || parsedUrl.url.length > 2048) {
+                return wikiJson(wikiErrorBody('剧情来源链接不能为空且不能超过 2048 个字符'), 400);
+            }
+            if (parsedUrl.url !== '#') {
+                let validHttp = false;
+                try {
+                    const parsed = new URL(parsedUrl.url);
+                    validHttp = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+                } catch {
+                    validHttp = false;
+                }
+                if (!validHttp) {
+                    return wikiJson(wikiErrorBody('剧情来源链接必须是有效的 HTTP 或 HTTPS 地址'), 400);
+                }
+            }
             const storyIdField = (fields.story_id ?? '').trim();
             const storyId = Number(storyIdField);
             if (storyIdField && (!Number.isSafeInteger(storyId) || storyId <= 0)) {
@@ -80,6 +101,12 @@ export function createHandleEditWikiStory<E extends Env>(
                     requestedOldCardName
                 );
             if (!record) return wikiJson(wikiErrorBody('找不到要修改的记录'));
+            const categoryRecord = await services.story!.ensureWikiCategory(
+                target.agency.id,
+                target.idol.id,
+                category,
+                categoryStorageSlug(category)
+            );
             const imageTransform = parseWikiImageTransform(
                 fields,
                 storyImageTransform(record)
@@ -125,10 +152,9 @@ export function createHandleEditWikiStory<E extends Env>(
                     imageFile = location.imageFile;
                 }
             }
-            const parsedUrl = splitStoryUrl((fields.url ?? '').trim());
             const [resolvedSource] = await resolveWikiStorySources(services.story!, [{
-                upName: (fields.up_name ?? '').trim(),
-                videoTitle: (fields.video_title ?? '').trim(),
+                upName,
+                videoTitle,
                 url: parsedUrl.url,
                 contentTypeId: optionalWikiCatalogId(
                     fields.content_type_id,
@@ -172,6 +198,9 @@ export function createHandleEditWikiStory<E extends Env>(
             return wikiJson({ status: 'success' });
         } catch (error) {
             if (createdKey) await cleanupWikiObjects(services, [createdKey]);
+            if (isWikiUniqueViolation(error)) {
+                return wikiJson(wikiErrorBody('同一分类下已存在同名卡片'), 409);
+            }
             const status = wikiStatusOf(error);
             if (status === 413) return wikiJson(wikiErrorBody('上传文件超过大小限制'), 413);
             if (status === 400) {

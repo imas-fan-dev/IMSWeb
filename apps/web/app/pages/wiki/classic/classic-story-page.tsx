@@ -25,6 +25,7 @@ import {
 import {
   contrastingWikiText,
   countStoryCards,
+  nonEmptyStoryCategories,
   readableWikiAccent,
   safeWikiColor,
   storyCardMatches,
@@ -115,12 +116,17 @@ export function ClassicStoryPage() {
       : "经典剧情详情 | IMSWeb"
   }, [stories])
 
+  const visibleCategories = useMemo(
+    () => nonEmptyStoryCategories(stories),
+    [stories]
+  )
+
   const categories = useMemo(() => {
     if (!stories) return []
     const selectedCategories =
       selectedCategory === "all"
-        ? stories.categories
-        : stories.categories.filter(
+        ? visibleCategories
+        : visibleCategories.filter(
             (category) => category.name === selectedCategory
           )
 
@@ -136,7 +142,14 @@ export function ClassicStoryPage() {
       )
       return cards.length ? [{ ...category, cards }] : []
     })
-  }, [deferredQuery, selectedCast, selectedCategory, showsCastFilter, stories])
+  }, [
+    deferredQuery,
+    selectedCast,
+    selectedCategory,
+    showsCastFilter,
+    stories,
+    visibleCategories,
+  ])
   const cardCount = countStoryCards(stories)
   const style = {
     "--classic-story-color": accent,

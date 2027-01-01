@@ -797,6 +797,10 @@
   .wiki-classic-story-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .wiki-classic-story-grid[data-card-layout="wide"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 850px) {
@@ -875,6 +879,15 @@
   .wiki-classic-story-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .wiki-classic-story-grid[data-card-layout="portrait"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .wiki-classic-story-grid[data-card-layout="wide"] {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

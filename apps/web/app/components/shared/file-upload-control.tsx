@@ -94,6 +94,21 @@ export function FileUploadControl({
     selectFile(null)
   }
 
+  function chooseReplacement(input: HTMLInputElement) {
+    // Keep the form's FileList intact until a new selection is confirmed.
+    // An empty picker also lets the user choose the same file again.
+    const picker = document.createElement("input")
+    picker.type = "file"
+    picker.accept = input.accept
+    picker.onchange = () => {
+      const selected = picker.files?.[0]
+      if (!selected || inputRef.current !== input || input.disabled) return
+      input.files = picker.files
+      selectFile(selected)
+    }
+    picker.showPicker()
+  }
+
   const title = preparing
     ? t("upload.preparingTitle", { fileKind })
     : uploading
@@ -126,9 +141,18 @@ export function FileUploadControl({
         aria-required={required}
         aria-invalid={invalid}
         onClick={(event) => {
-          if (!onBrowse) return
-          event.preventDefault()
-          void onBrowse()
+          if (onBrowse) {
+            event.preventDefault()
+            void onBrowse()
+            return
+          }
+          if (
+            event.currentTarget.files?.length &&
+            typeof event.currentTarget.showPicker === "function"
+          ) {
+            event.preventDefault()
+            chooseReplacement(event.currentTarget)
+          }
         }}
         onChange={(event) => selectFile(event.currentTarget.files?.[0] ?? null)}
       />
@@ -165,7 +189,27 @@ export function FileUploadControl({
         onDrop={(event) => {
           event.preventDefault()
           if (inactive || onBrowse) return
-          selectFile(event.dataTransfer.files?.[0] ?? null)
+          const dropped = event.dataTransfer.files?.[0]
+          if (!dropped) {
+            setDragging(false)
+            return
+          }
+          const input = inputRef.current
+          if (input && !resetAfterSelect) {
+            if (typeof DataTransfer !== "undefined") {
+              const transfer = new DataTransfer()
+              transfer.items.add(dropped)
+              input.files = transfer.files
+            } else if (
+              event.dataTransfer.files instanceof FileList &&
+              event.dataTransfer.files.length === 1
+            ) {
+              input.files = event.dataTransfer.files
+            } else {
+              input.value = ""
+            }
+          }
+          selectFile(dropped)
         }}
       >
         <span

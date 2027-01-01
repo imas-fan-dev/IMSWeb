@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode } from "react"
 
 import { WikiTransformedImage } from "~/components/shared/wiki-transformed-image"
 import type { WikiPublicCatalog } from "~/lib/api"
+import { handleWikiAnchorClick } from "~/pages/wiki/scroll-to-section"
 import { contrastingWikiText, safeWikiColor } from "~/pages/wiki/wiki-model"
 
 type PublicGroup = NonNullable<WikiPublicCatalog["selection"]>["groups"][number]
@@ -96,7 +97,11 @@ function ClassicGroupLink({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}
       onClick={(event) => {
-        if (disabled) event.preventDefault()
+        if (disabled) {
+          event.preventDefault()
+          return
+        }
+        handleWikiAnchorClick(event, href)
       }}
       className="wiki-classic-group-filter-button"
       style={

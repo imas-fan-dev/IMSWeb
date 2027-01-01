@@ -4,7 +4,10 @@ import {
     authorizeWikiWrite,
     cleanupWikiObjects,
     findWikiMutationTarget,
+    hasMeaningfulWikiCardName,
+    isWikiUniqueViolation,
     optionalWikiCatalogId,
+    requiredWikiSourceText,
     singleWikiFile,
     splitStoryUrl,
     resolveWikiStorySources,
@@ -33,15 +36,18 @@ interface StorySourceInput {
     sourcePlatformId?: number;
 }
 
-function requiredSourceText(
-    value: unknown,
-    label: string,
-    maximumLength: number
-): string {
-    if (typeof value !== 'string' || !value.trim() || value.trim().length > maximumLength) {
-        throw Object.assign(new Error(`${label}无效`), { status: 400 });
+function requiredSourceHttpUrl(value: unknown, label: string): string {
+    const normalized = requiredWikiSourceText(value, label, 2048);
+    try {
+        const parsed = new URL(normalized);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw Object.assign(new Error(`${label}必须是有效的 HTTP 或 HTTPS 地址`), { status: 400 });
+        }
+        return normalized;
+    } catch (error) {
+        if ((error as { status?: number })?.status === 400) throw error;
+        throw Object.assign(new Error(`${label}必须是有效的 HTTP 或 HTTPS 地址`), { status: 400 });
     }
-    return value.trim();
 }
 
 function storySources(fields: Record<string, string>): {
@@ -50,11 +56,22 @@ function storySources(fields: Record<string, string>): {
 } {
     if (!fields.sources_json) {
         const parsedUrl = splitStoryUrl((fields.url ?? '#').trim());
+        const validatedUrl = parsedUrl.url === '#'
+            ? '#'
+            : requiredSourceHttpUrl(parsedUrl.url, '剧情来源链接');
+        const rawUp = (fields.up_name ?? '默认UP').trim() || '默认UP';
+        if (rawUp.length > 100) {
+            throw Object.assign(new Error('投稿者不能超过 100 个字符'), { status: 400 });
+        }
+        const rawTitle = (fields.video_title ?? '').trim();
+        if (rawTitle.length > 500) {
+            throw Object.assign(new Error('内容标题不能超过 500 个字符'), { status: 400 });
+        }
         return {
             sources: [{
-                upName: (fields.up_name ?? '默认UP').trim(),
-                videoTitle: (fields.video_title ?? '').trim(),
-                url: parsedUrl.url,
+                upName: rawUp,
+                videoTitle: rawTitle,
+                url: validatedUrl,
                 contentTypeId: optionalWikiCatalogId(
                     fields.content_type_id,
                     '内容类型'
@@ -83,13 +100,13 @@ function storySources(fields: Record<string, string>): {
         }
         const record = source as Record<string, unknown>;
         return {
-            upName: requiredSourceText(record.upName, `第 ${index + 1} 个来源投稿者`, 100),
-            videoTitle: requiredSourceText(
+            upName: requiredWikiSourceText(record.upName, `第 ${index + 1} 个来源投稿者`, 100),
+            videoTitle: requiredWikiSourceText(
                 record.videoTitle,
                 `第 ${index + 1} 个来源标题`,
                 500
             ),
-            url: requiredSourceText(record.url, `第 ${index + 1} 个来源链接`, 2048),
+            url: requiredSourceHttpUrl(record.url, `第 ${index + 1} 个来源链接`),
             contentTypeId: optionalWikiCatalogId(
                 record.contentTypeId,
                 `第 ${index + 1} 个来源内容类型`
@@ -145,10 +162,16 @@ export function createHandleAddWikiStory<E extends Env>(
                 (fields.idol ?? '').trim()
             );
             if ('error' in target) return target.error;
-            const category = (fields.category_name ?? '未分类剧情').trim();
+            const category = (fields.category_name ?? '').trim() || '未分类剧情';
+            if (category.length > 100) {
+                throw Object.assign(new Error('剧情分类不能超过 100 个字符'), { status: 400 });
+            }
             const cardName = (fields.card_name ?? '').trim();
-            if (!cardName) {
+            if (!cardName || !hasMeaningfulWikiCardName(cardName)) {
                 throw Object.assign(new Error('卡片名称不能为空'), { status: 400 });
+            }
+            if (cardName.length > 200) {
+                throw Object.assign(new Error('卡片名称不能超过 200 个字符'), { status: 400 });
             }
             const { sources, subtitle } = storySources(fields);
             const resolvedSources = await resolveWikiStorySources(services.story!, sources);
@@ -191,7 +214,7 @@ export function createHandleAddWikiStory<E extends Env>(
             if (createdKey) await cleanupWikiObjects(services, [createdKey]);
             const status = wikiStatusOf(error);
             if (status === 413) return wikiJson(wikiErrorBody('上传文件超过大小限制'), 413);
-            if (status === 409) {
+            if (status === 409 || isWikiUniqueViolation(error)) {
                 return wikiJson(wikiErrorBody(
                     wikiMessageOf(error, '该卡片已经存在且媒体信息不一致')
                 ), 409);

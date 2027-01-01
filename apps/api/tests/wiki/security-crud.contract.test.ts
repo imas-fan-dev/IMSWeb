@@ -31,6 +31,7 @@ const WRITE_ENDPOINTS = [
     { method: 'DELETE', path: '/api/admin/wiki/stories/1' },
     { method: 'PATCH', path: '/api/admin/wiki/categories/1' },
     { method: 'POST', path: '/api/admin/wiki/agencies/6/idols/6/categories' },
+    { method: 'PUT', path: '/api/admin/wiki/agencies/6/idols/6/story-order' },
     { method: 'PATCH', path: '/api/admin/wiki/cards/1' },
     { method: 'POST', path: '/api/admin/wiki/cards/1/sources' },
     { method: 'POST', path: '/api/admin/wiki/agencies/6/story-cover-assets' },
@@ -1445,6 +1446,100 @@ describe('Wiki category and card secondary edit contract', () => {
             failedFixture.storage.copies[0]!.destination
         ));
         assert.equal(failedFixture.story.stories[0]!.category, '测试分类');
+    });
+
+    test('add_story, update-story-card and edit_story reject blank or empty-bracket card names', async () => {
+        const fixture = createWikiFixture();
+        const original = seedOriginal(fixture);
+        const headers = await fixture.authHeaders('editor');
+
+        for (const badName of ['   ', '【】', '【  】', '【【 】】']) {
+            const added = await postMultipart(fixture, '/api/wiki/add_story', {
+                fields: formFields({ card_name: badName }),
+                files: {}
+            }, headers);
+            assert.equal(added.status, 400, `add_story should reject "${badName}"`);
+
+            const patched = await patchMultipart(
+                fixture,
+                `/api/admin/wiki/cards/${original.row.card_id}`,
+                {
+                    fields: formFields({
+                        category_id: '100',
+                        card_name: badName,
+                        expected_revision: '0'
+                    }),
+                    files: {}
+                },
+                headers
+            );
+            assert.equal(patched.status, 400, `update-story-card should reject "${badName}"`);
+
+            const edited = await postMultipart(fixture, '/api/wiki/edit_story', {
+                fields: formFields({
+                    story_id: String(original.row.id),
+                    category_name: '测试分类',
+                    card_name: badName,
+                    old_category_name: '测试分类',
+                    old_card_name: '【existing】'
+                }),
+                files: {}
+            }, headers);
+            assert.equal(edited.status, 400, `edit_story should reject "${badName}"`);
+        }
+        assert.equal(fixture.story.cards.length, 1);
+        assert.equal(fixture.story.cards[0]!.card_name, '【existing】');
+    });
+
+    test('edit_story validates up_name/video_title and maps unique constraint conflicts to 409', async () => {
+        const fixture = createWikiFixture();
+        const original = seedOriginal(fixture);
+        fixture.story.seedStory({
+            idol_id: 6,
+            category: '测试分类',
+            card_name: '【occupied】',
+            up_name: 'other-up',
+            video_title: 'other-title',
+            url: 'https://example.invalid/other'
+        });
+        const headers = await fixture.authHeaders('editor');
+
+        const invalidCases = [
+            { up_name: '   ', video_title: '有效标题' },
+            { up_name: 'a'.repeat(101), video_title: '有效标题' },
+            { up_name: '有效UP', video_title: '   ' },
+            { up_name: '有效UP', video_title: 'b'.repeat(501) }
+        ];
+        for (const fields of invalidCases) {
+            const response = await postMultipart(fixture, '/api/wiki/edit_story', {
+                fields: formFields({
+                    story_id: String(original.row.id),
+                    category_name: '测试分类',
+                    card_name: '【existing】',
+                    old_category_name: '测试分类',
+                    old_card_name: '【existing】',
+                    ...fields
+                }),
+                files: {}
+            }, headers);
+            assert.equal(response.status, 400);
+        }
+
+        const conflict = await postMultipart(fixture, '/api/wiki/edit_story', {
+            fields: formFields({
+                story_id: String(original.row.id),
+                category_name: '测试分类',
+                card_name: '【occupied】',
+                old_category_name: '测试分类',
+                old_card_name: '【existing】'
+            }),
+            files: {}
+        }, headers);
+        assert.equal(conflict.status, 409);
+        assert.deepEqual(await json(conflict), {
+            status: 'error',
+            msg: '同一分类下已存在同名卡片'
+        });
     });
 });
 

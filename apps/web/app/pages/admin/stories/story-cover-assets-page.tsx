@@ -56,20 +56,11 @@ import {
   deleteWikiStoryCoverAsset,
   getAdminWikiCatalog,
   getAdminWikiStoryCoverAssets,
-  isApiError,
   type WikiAdminAgency,
   type WikiStoryCoverAsset,
 } from "~/lib/api"
 import { NavigationLink } from "~/components/navigation/navigation-link"
-
-function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "请求失败，请稍后重试"
-}
-
-function positiveId(value: string | null) {
-  const id = Number(value)
-  return Number.isSafeInteger(id) && id > 0 ? id : null
-}
+import { errorMessage, positiveId } from "~/pages/admin/stories/components/wiki-workbench-model"
 
 export function meta() {
   return [{ title: "企划剧情封面素材库 | IMSWeb" }]

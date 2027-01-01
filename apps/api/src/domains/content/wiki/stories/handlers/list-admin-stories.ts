@@ -2,6 +2,7 @@ import { imagePath } from '@imsweb/contracts/paths';
 import type { Env } from "hono";
 import {
   authorizeWikiRead,
+  revisionedUrl,
   wikiErrorBody,
   wikiJson,
   type WikiServicesResolver,
@@ -23,10 +24,6 @@ import type {
   WikiValidatedInput,
 } from "@/domains/content/wiki/request";
 import type { WikiRouteHandler } from "@/domains/content/wiki/response";
-
-function revisionedUrl(url: string, revision: number): string {
-  return url ? `${url}${url.includes("?") ? "&" : "?"}v=${revision}` : url;
-}
 
 export function createHandleListAdminWikiStories<E extends Env>(
   resolveServices: WikiServicesResolver<E>,
@@ -56,7 +53,7 @@ export function createHandleListAdminWikiStories<E extends Env>(
         services.story!.listStoryContentTypes(),
         services.story!.listStorySourcePlatforms(),
       ]);
-    const [idolImageUrl, resolvedCards, resolvedStories] = await Promise.all([
+    const [idolImageUrl, resolvedCards] = await Promise.all([
       idol.avatar_object_key
         ? resolvePublicObjectUrl(
             services.storage!,
@@ -103,24 +100,17 @@ export function createHandleListAdminWikiStories<E extends Env>(
           revision: card.image_media_revision,
         })),
       ),
-      Promise.all(
-        stories.map(async (story) => ({
-          id: story.id,
-          category: story.category,
-          cardName: story.card_name,
-          upName: story.up_name,
-          videoTitle: story.video_title,
-          url: story.url,
-          contentTypeId: story.content_type_id,
-          contentTypeName: story.content_type_name,
-          sourcePlatformId: story.source_platform_id,
-          sourcePlatformName: story.source_platform_name,
-          subtitle: story.subtitle ?? "",
-          imageFile: story.image_file,
-          coverAssetId: story.cover_asset_id,
-          coverAssetName: story.cover_asset_name,
-          imageUrl:
-            story.cover_asset_object_key || story.image_file
+    ]);
+    const cardImageUrlById = new Map(
+      resolvedCards.map((card) => [card.cardId, card.imageUrl]),
+    );
+    const resolvedStories = await Promise.all(
+      stories.map(async (story) => {
+        const cachedImageUrl = cardImageUrlById.get(story.card_id);
+        const imageUrl =
+          cachedImageUrl !== undefined
+            ? cachedImageUrl
+            : story.cover_asset_object_key || story.image_file
               ? revisionedUrl(
                   story.cover_asset_object_key
                     ? await requirePublicObjectUrl(
@@ -142,14 +132,30 @@ export function createHandleListAdminWikiStories<E extends Env>(
                       ),
                   story.cover_asset_revision ?? story.image_media_revision,
                 )
-              : "",
+              : "";
+        return {
+          id: story.id,
+          category: story.category,
+          cardName: story.card_name,
+          upName: story.up_name,
+          videoTitle: story.video_title,
+          url: story.url,
+          contentTypeId: story.content_type_id,
+          contentTypeName: story.content_type_name,
+          sourcePlatformId: story.source_platform_id,
+          sourcePlatformName: story.source_platform_name,
+          subtitle: story.subtitle ?? "",
+          imageFile: story.image_file,
+          coverAssetId: story.cover_asset_id,
+          coverAssetName: story.cover_asset_name,
+          imageUrl,
           cardId: story.card_id,
           imageTransform: storyImageTransform(story),
           mediaRevision: story.image_media_revision,
           revision: story.image_media_revision,
-        })),
-      ),
-    ]);
+        };
+      }),
+    );
     return wikiJson({
       status: "success",
       agency: {

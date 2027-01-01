@@ -2,6 +2,7 @@ import { iconPath, imagePath } from '@imsweb/contracts/paths';
 import type { Env } from 'hono';
 import {
     authorizeWikiRead,
+    revisionedUrl,
     wikiJson,
     type WikiServicesResolver
 } from '@/domains/content/wiki/handler-support';
@@ -14,10 +15,6 @@ import {
 } from '@/domains/content/wiki/service';
 import { resolvePublicObjectUrl } from '@/utils/storage/public-object-url';
 import type { WikiRouteHandler } from '@/domains/content/wiki/response';
-
-function revisionedUrl(url: string, revision: number): string {
-    return url ? `${url}${url.includes('?') ? '&' : '?'}v=${revision}` : url;
-}
 
 export function createHandleListAdminWikiCatalog<E extends Env>(
     resolveServices: WikiServicesResolver<E>

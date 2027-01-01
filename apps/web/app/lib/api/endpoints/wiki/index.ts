@@ -18,6 +18,7 @@ import {
 } from "../../media-urls"
 import { withBackofficeAuth, withBackofficeCsrf } from "../../types"
 import {
+  bilibiliResultSchema,
   wikiAdminCatalogSchema,
   wikiAdminStoriesSchema,
   wikiAgencyIconResultSchema,
@@ -172,21 +173,31 @@ export function getWikiRandomIdol() {
   )
 }
 
-function normalizedCardName(value: string) {
+export function normalizedCardName(value: string) {
   let cardName = value.trim().replaceAll("|", "｜")
+  if (!cardName.replace(/[【】]/g, "").trim()) return ""
   if (!cardName.startsWith("【")) cardName = `【${cardName}`
   if (!cardName.endsWith("】")) cardName = `${cardName}】`
   return cardName
 }
 
-function appendStoryFields(form: FormData, submission: WikiStorySubmission) {
+function appendStoryFields(
+  form: FormData,
+  submission: WikiStorySubmission,
+  options?: { preserveCardName?: boolean }
+) {
   const subtitle = submission.subtitle.trim().replaceAll("|", "｜")
   const url = submission.url.trim().replaceAll("|", "")
 
   form.append("agency", submission.agency)
   form.append("idol", submission.idol)
   form.append("category_name", submission.category.trim())
-  form.append("card_name", normalizedCardName(submission.cardName))
+  form.append(
+    "card_name",
+    options?.preserveCardName
+      ? submission.cardName
+      : normalizedCardName(submission.cardName)
+  )
   form.append("up_name", submission.upName.trim())
   form.append("video_title", submission.videoTitle.trim())
   form.append("url", `${url}${subtitle ? ` | ${subtitle}` : ""}`)
@@ -676,6 +687,24 @@ export function createWikiCategory(input: {
   )
 }
 
+/** `categoryId` 为 null 时保存分类顺序，否则保存该分类下的卡片顺序。 */
+export function saveWikiStoryOrder(input: {
+  agencyId: number
+  idolId: number
+  categoryId: number | null
+  ids: number[]
+  expectedIds: number[]
+}) {
+  const { agencyId, idolId, ...order } = input
+  return adminApiClient.Put(
+    adminWikiPath(`/agencies/${agencyId}/idols/${idolId}/story-order`),
+    order,
+    parsed(wikiMutationResultSchema, {
+      ...wikiMutationConfig(),
+    })
+  )
+}
+
 export function updateWikiStoryCard(
   cardId: number,
   submission: WikiStoryCardSubmission
@@ -709,7 +738,9 @@ export function updateWikiStory(
   submission: WikiStorySubmission
 ) {
   const form = new FormData()
-  appendStoryFields(form, submission)
+  appendStoryFields(form, submission, {
+    preserveCardName: submission.cardName === original.cardName,
+  })
   form.append("story_id", String(storyId))
   form.append("old_category_name", original.category)
   form.append("old_card_name", original.cardName)
@@ -746,6 +777,18 @@ export function deleteWikiCategory(group: Omit<WikiStoryGroup, "cardName">) {
     form,
     parsed(wikiMutationResultSchema, {
       ...wikiMutationConfig(),
+    })
+  )
+}
+
+/** 把 b23.tv 短链接还原成规范地址（`std_url`）；标题和 UP 主仍由浏览器查询。 */
+export function expandBilibiliShortLink(url: string) {
+  return adminApiClient.Post(
+    wikiPath("/parse_bilibili"),
+    { url },
+    parsed(bilibiliResultSchema, {
+      ...wikiResponseConfig(),
+      meta: withBackofficeCsrf(),
     })
   )
 }

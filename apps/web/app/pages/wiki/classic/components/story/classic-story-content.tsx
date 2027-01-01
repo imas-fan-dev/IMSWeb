@@ -10,6 +10,9 @@ import type {
 import { cn } from "~/lib/utils"
 import {
   hasStorySource,
+  isPortraitStoryCategory,
+  isWideBannerStoryCategory,
+  nonEmptyStoryCategories,
   storyCardAccessibleLabel,
   storyCardAspectRatio,
   storyCardColumns,
@@ -116,7 +119,7 @@ export function ClassicStoryContent({
               全部展开
               <small>{cardCount}</small>
             </button>
-            {stories.categories.map((category) => (
+            {nonEmptyStoryCategories(stories).map((category) => (
               <button
                 key={category.name}
                 type="button"
@@ -158,6 +161,16 @@ export function ClassicStoryContent({
               {category.cards.length ? (
                 <div
                   className="wiki-classic-story-grid"
+                  data-card-layout={
+                    isPortraitStoryCategory(category.name, stories.agency.code)
+                      ? "portrait"
+                      : isWideBannerStoryCategory(
+                            category.name,
+                            stories.agency.code
+                          )
+                        ? "wide"
+                        : "landscape"
+                  }
                   style={
                     {
                       "--classic-story-grid-columns": storyCardColumns(

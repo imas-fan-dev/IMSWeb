@@ -27,6 +27,11 @@ export type CategoryEditorState = {
   category: WikiAdminCategory | null
 }
 
+/** `category` 为 null 时调整分类顺序，否则调整该分类下的卡片顺序。 */
+export type OrderEditorState = {
+  category: WikiAdminCategory | null
+}
+
 export type DeleteTarget =
   | {
       kind: "card"
@@ -50,14 +55,14 @@ export type DeleteTarget =
       mediaRevision: number
     }
 
-export function errorMessage(error: unknown) {
-  return isApiError(error) ? error.message : "请求失败，请稍后重试"
+export function errorMessage(error: unknown, fallback = "请求失败，请稍后重试") {
+  return isApiError(error) ? error.message : fallback
 }
 
 export function positiveId(value: string | null) {
   if (!value) return null
   const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null
 }
 
 export function positiveIds(value: string) {

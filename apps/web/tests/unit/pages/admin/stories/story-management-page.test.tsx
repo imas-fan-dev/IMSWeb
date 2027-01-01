@@ -266,6 +266,48 @@ describe("StoryManagementPage", () => {
     setCsrfCookie("legacy", "wiki-workbench-test")
   })
 
+  it("reorders categories from the toolbar and shows the saved order", async () => {
+    let categories = [
+      stories.categories[0]!,
+      { ...stories.categories[0]!, id: 2, name: "活动", storageSlug: "event" },
+    ]
+    installFetchMock((...args) => {
+      const request = requestDetails(args)
+      const { pathname } = new URL(request.url, window.location.origin)
+      if (pathname === "/api/admin/wiki/catalog") return json(catalog)
+      if (pathname === "/api/admin/wiki/stories") {
+        return json({ ...stories, categories })
+      }
+      if (pathname === "/api/admin/wiki/agencies/1/idols/10/story-order") {
+        const { ids } = JSON.parse(String(request.body)) as { ids: number[] }
+        categories = ids.map((id) => categories.find((row) => row.id === id)!)
+        return json({ status: "success" })
+      }
+      return Promise.reject(new Error(`Unexpected request: ${request.url}`))
+    })
+    const router = createMemoryRouter(
+      [{ path: "/admin/stories", element: <StoryManagementPage /> }],
+      { initialEntries: ["/admin/stories?agencyId=1&idolId=10"] }
+    )
+    const user = userEvent.setup()
+    render(<RouterProvider router={router} />)
+    const names = () =>
+      screen
+        .getAllByRole("button", { name: /^编辑分类 / })
+        .map((button) => button.getAttribute("aria-label"))
+
+    await user.click(await screen.findByRole("button", { name: "分类排序" }))
+    await user.click(screen.getByRole("button", { name: "上移 活动" }))
+    await user.click(screen.getByRole("button", { name: "保存顺序" }))
+
+    await waitFor(() =>
+      expect(names()).toEqual(["编辑分类 活动", "编辑分类 主线"])
+    )
+    expect(
+      screen.getByRole("button", { name: "调整 主线 的卡片顺序" })
+    ).toBeDisabled()
+  })
+
   it("persists outline state in the URL and sends the current card revision", async () => {
     const deleteForms: FormData[] = []
     installFetchMock((...args) => {
@@ -339,5 +381,70 @@ describe("StoryManagementPage", () => {
     await user.click(screen.getByRole("button", { name: "确认删除" }))
     await waitFor(() => expect(deleteForms).toHaveLength(1))
     expect(deleteForms[0]?.get("expected_revision")).toBe("7")
+  })
+
+  it("closes open editor and order dialogs when switching to another idol page", async () => {
+    const multiIdolCatalog = structuredClone(catalog)
+    const secondIdol = {
+      ...multiIdolCatalog.agencies[0]!.idols[0]!,
+      id: 11,
+      name: "如月千早",
+      folderName: "kisaragi_chihaya",
+    }
+    multiIdolCatalog.agencies[0]!.idols.push(secondIdol)
+    multiIdolCatalog.agencies[0]!.groups[0]!.idolIds.push(11)
+    multiIdolCatalog.agencies[0]!.groups[0]!.idols.push(secondIdol)
+
+    const twoCategories = [
+      stories.categories[0]!,
+      { ...stories.categories[0]!, id: 2, name: "活动", storageSlug: "event" },
+    ]
+    installFetchMock((...args) => {
+      const request = requestDetails(args)
+      const url = new URL(request.url, window.location.origin)
+      if (url.pathname === "/api/admin/wiki/catalog")
+        return json(multiIdolCatalog)
+      if (url.pathname === "/api/admin/wiki/story-source-catalog") {
+        return json({
+          status: "success",
+          contentTypes: [],
+          sourcePlatforms: [],
+        })
+      }
+      if (url.pathname.endsWith("/story-cover-assets")) {
+        return json({
+          status: "success",
+          agency: { id: 1, code: "765pro", name: "765PRO" },
+          assets: [],
+        })
+      }
+      if (url.pathname === "/api/admin/wiki/stories") {
+        const idolName = url.searchParams.get("idol")
+        return json({
+          ...stories,
+          idol:
+            idolName === "如月千早"
+              ? { ...stories.idol, id: 11, name: "如月千早" }
+              : stories.idol,
+          categories: idolName === "如月千早" ? [] : twoCategories,
+        })
+      }
+      return Promise.reject(new Error(`Unexpected request: ${request.url}`))
+    })
+    const router = createMemoryRouter(
+      [{ path: "/admin/stories", element: <StoryManagementPage /> }],
+      { initialEntries: ["/admin/stories?agencyId=1&idolId=10"] }
+    )
+    const user = userEvent.setup()
+    render(<RouterProvider router={router} />)
+
+    await user.click(await screen.findByRole("button", { name: "分类排序" }))
+    expect(screen.getByRole("dialog")).toBeVisible()
+
+    // 模拟浏览器导航到另一个内容页，排序弹窗应立即关闭
+    await router.navigate("/admin/stories?agencyId=1&idolId=11")
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    )
   })
 })

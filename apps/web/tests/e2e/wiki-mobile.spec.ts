@@ -734,7 +734,7 @@ test.describe("wiki mobile", () => {
   )
 
   test(
-    "classic story portrait cards use two readable mobile columns",
+    "classic story portrait cards use three readable mobile columns",
     {
       tag: "@mobile",
     },
@@ -755,8 +755,8 @@ test.describe("wiki mobile", () => {
       const columns = await portraitGrid.evaluate((element) =>
         getComputedStyle(element).gridTemplateColumns.split(" ")
       )
-      expect(columns).toHaveLength(2)
-      expect(Number.parseFloat(columns[0])).toBeGreaterThan(120)
+      expect(columns).toHaveLength(3)
+      expect(Number.parseFloat(columns[0])).toBeGreaterThan(95)
     }
   )
 

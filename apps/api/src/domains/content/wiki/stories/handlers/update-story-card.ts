@@ -3,6 +3,9 @@ import {
     authorizeWikiWrite,
     cleanupWikiObjects,
     findWikiMutationTarget,
+    hasMeaningfulWikiCardName,
+    isWikiUniqueViolation,
+    requiredPositiveWikiId,
     singleWikiFile,
     wikiErrorBody,
     wikiJson,
@@ -29,17 +32,9 @@ import {
     validateAndConvertStoryImage
 } from '@/domains/content/wiki/service';
 
-function positiveId(value: string | undefined, label: string): number {
-    const id = Number(value);
-    if (!Number.isSafeInteger(id) || id <= 0) {
-        throw Object.assign(new Error(`${label} ID 无效`), { status: 400 });
-    }
-    return id;
-}
-
 function cardNameValue(value: string | undefined, fallback: string): string {
     const name = value === undefined ? fallback : value.trim();
-    if (!name || name.length > 200) {
+    if (!name || !hasMeaningfulWikiCardName(name) || name.length > 200) {
         throw Object.assign(new Error('卡片名称无效'), { status: 400 });
     }
     return name;
@@ -102,19 +97,20 @@ export function createHandleUpdateWikiStoryCard<E extends Env>(
             );
             const categoryId = fields.category_id === undefined || fields.category_id === ''
                 ? currentCategory?.id
-                : positiveId(fields.category_id, '分类');
+                : requiredPositiveWikiId(fields.category_id, '分类');
             const category = categories.find((candidate) => candidate.id === categoryId);
             if (!category) {
                 return wikiJson(wikiErrorBody('分类不属于所选内容页'), 400);
             }
             const file = singleWikiFile(upload, 'image');
             const removeImage = removeImageValue(fields.remove_image);
+            const explicitCoverAsset = fields.cover_asset_id !== undefined && fields.cover_asset_id !== '';
             const coverAssetId = fields.cover_asset_id === undefined
                 ? record.cover_asset_id
                 : fields.cover_asset_id === ''
                     ? null
-                    : positiveId(fields.cover_asset_id, '共享封面素材');
-            if (file?.filename && (removeImage || coverAssetId !== null)) {
+                    : requiredPositiveWikiId(fields.cover_asset_id, '共享封面素材');
+            if (file?.filename && (removeImage || explicitCoverAsset)) {
                 return wikiJson(
                     wikiErrorBody('不能同时上传独立图片并选择或移除共享素材'),
                     400
@@ -225,7 +221,7 @@ export function createHandleUpdateWikiStoryCard<E extends Env>(
         } catch (error) {
             if (createdKey) await cleanupWikiObjects(services, [createdKey]);
             const status = wikiStatusOf(error);
-            const duplicate = error instanceof Error && /unique|duplicate/i.test(error.message);
+            const duplicate = isWikiUniqueViolation(error);
             if (status === 413) {
                 return wikiJson(wikiErrorBody('上传文件超过大小限制'), 413);
             }

@@ -555,23 +555,122 @@ interface BilibiliResponse {
   data?: BilibiliPayload;
 }
 
+function bilibiliStartTime(
+  searchParams: URLSearchParams | null,
+  rawTarget: string,
+): string | null {
+  const candidate = (
+    searchParams?.get("t") ??
+    /[?&]t=(\d+(?:\.\d+)?)/.exec(rawTarget)?.[1] ??
+    ""
+  ).trim();
+  if (!/^\d+(?:\.\d+)?$/.test(candidate)) return null;
+  const seconds = Number(candidate);
+  return Number.isFinite(seconds) && seconds > 0 ? candidate : null;
+}
+
+function bilibiliVideoUrl(
+  videoId: string,
+  pageNumber: number,
+  startTime: string | null,
+): string {
+  const params = new URLSearchParams();
+  if (pageNumber > 1) params.set("p", String(pageNumber));
+  if (startTime) params.set("t", startTime);
+  const query = params.toString();
+  return `https://www.bilibili.com/video/${videoId}${query ? `?${query}` : ""}`;
+}
+
+// 短码是随机字母数字，可能碰巧含有 av12、ml12，所以要先于编号识别。
+const BILIBILI_SHORT_LINK =
+  /\bb23\.tv\/(?!(?:BV[0-9A-Za-z]{10}|(?:av|ml)\d+)\b)([0-9A-Za-z]+)/i;
+
+/**
+ * 短链接只还原成规范地址，不查标题：服务端的出网 IP 会被 api.bilibili.com 拦截，
+ * 标题由后台页面在浏览器里用还原后的地址查询。只读跳转地址，不跟随跳转。
+ */
+async function expandBilibiliShortLink(
+  code: string,
+  fetchImpl: typeof globalThis.fetch,
+  signal: AbortSignal,
+): Promise<WikiBilibiliResponse> {
+  const response = await fetchImpl(`https://b23.tv/${code}`, {
+    headers: { "User-Agent": "Mozilla/5.0" },
+    redirect: "manual",
+    signal,
+  });
+  await response.body?.cancel();
+  const location = response.headers.get("location");
+  if (!location) {
+    if (response.status >= 400 && response.status !== 404)
+      throw new Error(`b23.tv responded with ${response.status}`);
+    return { status: "error", msg: "短链接无效或已失效" };
+  }
+  const target = URL.canParse(location) ? new URL(location) : null;
+  const onBilibili =
+    target !== null && /(?:^|\.)bilibili\.com$/i.test(target.hostname);
+  const pathMatch = onBilibili
+    ? /\/(BV[0-9A-Za-z]{10}|(?:av|ml)\d+)/i.exec(target.pathname)?.[1]
+    : undefined;
+  const fid =
+    onBilibili && target.hostname.toLowerCase() === "space.bilibili.com"
+      ? /^\d+$/.exec(target.searchParams.get("fid") ?? "")?.[0]
+      : undefined;
+  const id = pathMatch
+    ? pathMatch.startsWith("BV")
+      ? pathMatch
+      : pathMatch.toLowerCase()
+    : fid
+      ? `ml${fid}`
+      : undefined;
+  if (!target || !id)
+    return { status: "error", msg: "短链接没有指向视频或收藏夹" };
+  const pageNumber = Number(/[?&]p=(\d+)/.exec(target.search)?.[1] ?? "1");
+  const startTime = bilibiliStartTime(target.searchParams, target.search);
+  return {
+    status: "success",
+    title: "",
+    up: "",
+    std_url: id.startsWith("ml")
+      ? `https://www.bilibili.com/list/${id}`
+      : bilibiliVideoUrl(id, pageNumber, startTime),
+    cover_url: "",
+  };
+}
+
 export async function parseBilibili(
   input: string,
   fetchImpl: typeof globalThis.fetch,
   timeoutMs = 5000,
 ): Promise<WikiBilibiliResponse> {
-  const bv = /(BV[a-zA-Z0-9]{10})/.exec(input);
-  const av = /av(\d+)/i.exec(input);
-  const ml = /ml(\d+)/i.exec(input);
-  if (!bv && !av && !ml)
+  const trimmed = input.trim();
+  const target = /https?:\/\/[^\s【】]+/i.exec(trimmed)?.[0] ?? trimmed;
+  const shortCode = BILIBILI_SHORT_LINK.exec(target)?.[1];
+  const parsedUrl = URL.canParse(target) ? new URL(target) : null;
+  // av/ml 只在路径里找，避免把分享标题或跟踪参数里的字母数字（如 ML10）误认成编号。
+  const path = parsedUrl?.pathname ?? target;
+  const favorites =
+    parsedUrl?.hostname.toLowerCase() === "space.bilibili.com"
+      ? parsedUrl.searchParams.get("fid")
+      : null;
+  const bv = /(BV[0-9A-Za-z]{10})/.exec(target)?.[1];
+  const av = /av(\d+)/i.exec(path)?.[1];
+  const ml = /ml(\d+)/i.exec(path)?.[1] ?? /^\d+$/.exec(favorites ?? "")?.[0];
+  if (!shortCode && !bv && !av && !ml)
     return { status: "error", msg: "未检测到有效的 BV号/av号/收藏夹链接" };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    if (shortCode)
+      return await expandBilibiliShortLink(
+        shortCode,
+        fetchImpl,
+        controller.signal,
+      );
     const apiUrl =
       bv || av
-        ? `https://api.bilibili.com/x/web-interface/view?${bv ? `bvid=${bv[1]}` : `aid=${av![1]}`}`
-        : `https://api.bilibili.com/x/v3/fav/folder/info?media_id=${ml![1]}`;
+        ? `https://api.bilibili.com/x/web-interface/view?${bv ? `bvid=${bv}` : `aid=${av}`}`
+        : `https://api.bilibili.com/x/v3/fav/folder/info?media_id=${ml}`;
     const response = await fetchImpl(apiUrl, {
       headers: { "User-Agent": "Mozilla/5.0" },
       signal: controller.signal,
@@ -579,27 +678,42 @@ export async function parseBilibili(
     const payload = (await response.json()) as BilibiliResponse;
     if (payload.code !== 0)
       return { status: "error", msg: payload.message || "未知错误" };
-    if (ml) {
+    if (!bv && !av && ml) {
       return {
         status: "success",
         title: String(payload.data?.title ?? ""),
         up: String(payload.data?.upper?.name ?? ""),
-        std_url: `https://www.bilibili.com/list/ml${ml[1]}`,
+        std_url: `https://www.bilibili.com/list/ml${ml}`,
         cover_url: normalizeBilibiliCoverUrl(payload.data?.cover),
       };
     }
-    const pageNumber = Number(/[?&]p=(\d+)/.exec(input)?.[1] ?? "1");
+    const pageNumber = Number(/[?&]p=(\d+)/.exec(target)?.[1] ?? "1");
+    const startTime = bilibiliStartTime(parsedUrl?.searchParams ?? null, target);
     const pages = Array.isArray(payload.data?.pages) ? payload.data.pages : [];
-    const page =
-      pages.find((candidate: BilibiliPage) => candidate.page === pageNumber) ??
-      pages[0];
+    const matchedPage = pages.find(
+      (candidate: BilibiliPage) => candidate.page === pageNumber,
+    );
+    if (pageNumber > 1 && !matchedPage) {
+      return {
+        status: "error",
+        msg:
+          pages.length > 0
+            ? `该视频没有第 ${pageNumber} P（共 ${pages.length} P），请核对链接`
+            : `该视频没有第 ${pageNumber} P，请核对链接`,
+      };
+    }
+    const page = matchedPage ?? pages[0];
     const title =
       pages.length > 1 && page?.part ? page.part : payload.data?.title;
+    const videoId =
+      (typeof payload.data?.bvid === "string" && payload.data.bvid.trim()) ||
+      bv ||
+      (av ? `av${av}` : "");
     return {
       status: "success",
       title: String(title ?? ""),
       up: String(payload.data?.owner?.name ?? ""),
-      std_url: `https://www.bilibili.com/video/${String(payload.data?.bvid ?? bv?.[1] ?? "")}${pageNumber > 1 ? `?p=${pageNumber}` : ""}`,
+      std_url: bilibiliVideoUrl(videoId, pageNumber, startTime),
       cover_url: normalizeBilibiliCoverUrl(payload.data?.pic),
     };
   } finally {

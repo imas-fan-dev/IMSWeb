@@ -665,9 +665,18 @@ describe("StoryPage", () => {
     )
     expect(within(drawer).getByLabelText("快速搜索剧情")).toBeVisible()
 
-    await user.click(within(drawer).getByRole("link", { name: /enzaP卡/ }))
+    const targetSection = document.getElementById("story-category-0")
+    expect(targetSection).not.toBeNull()
+    const scrollIntoView = vi.fn()
+    targetSection!.scrollIntoView = scrollIntoView
+
+    await user.click(within(drawer).getByRole("button", { name: /enzaP卡/ }))
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     })
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    })
+    expect(window.location.hash).toBe("")
   })
 })
