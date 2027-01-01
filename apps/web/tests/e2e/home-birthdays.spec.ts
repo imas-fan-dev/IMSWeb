@@ -15,14 +15,10 @@ test("homepage birthday calendar and today notice render current role data witho
   api,
 }, testInfo) => {
   await page.clock.install({ time: new Date("2026-07-23T12:00:00+08:00") })
-  installSeededPublicApis(api, [
-    ...homeSeededApis
-      .filter((r) => r.path !== "/api/birthdays")
-      .map((r) =>
-        r.path === "/api/wiki/catalog" ? { ...r, times: { min: 1, max: 2 } } : r
-      ),
-    { path: "/api/wiki/stories", times: 1 },
-  ])
+  installSeededPublicApis(
+    api,
+    homeSeededApis.filter((r) => r.path !== "/api/birthdays")
+  )
   const data = createCatalogBirthdays()
   data.items = data.items.filter((p) => p.month === 7 && p.day === 23)
   data.items[0].name = "档案中的最新姓名"
